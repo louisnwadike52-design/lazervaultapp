@@ -143,6 +143,30 @@ end
 # ("bundle version already used"). Passing FLUTTER_BUILD_NUMBER/NAME on the gym
 # xcargs command line overrides the stale xcconfig (command-line build settings
 # win over .xcconfig), so the build number always tracks pubspec.
+# testflight_changelog is the note internal testers see in TestFlight.
+#
+# Prefers the purpose-written customer copy the Android lane already ships, so
+# the two stores cannot describe the same build differently. Returns the commit
+# subject when there is no file for this build — the previous behaviour, kept so
+# a notes-less run still uploads.
+def testflight_changelog
+  # pubspec_version returns an ARRAY [name, build], not a hash. Written as
+  # pubspec_version[:build] this raised TypeError, the rescue swallowed it, and
+  # the note fell back to the commit subject EVERY time — the fix would have
+  # been silently inert, which is the failure shape it exists to prevent.
+  _name, build = pubspec_version
+  if build && !build.empty?
+    path = File.join(FLUTTER_DIR, "android", "fastlane", "metadata",
+                     "android", "en-US", "changelogs", "#{build}.txt")
+    if File.exist?(path)
+      text = File.read(path).strip
+      return text unless text.empty?
+    end
+    UI.important("No changelogs/#{build}.txt — TestFlight note falls back to the commit subject")
+  end
+  `git log -1 --pretty=%s`.strip
+end
+
 def pubspec_version
   raw = File.read(File.join(FLUTTER_DIR, "pubspec.yaml"))[/^version:\s*(\S+)/, 1]
   UI.user_error!("Could not parse 'version:' from pubspec.yaml") if raw.nil?
@@ -188,7 +212,21 @@ def ship_to_testflight(ipa:, groups: nil)
     # App Store Connect when desired. (A valid `pilot` option, unlike
     # `run_precheck_before_submit`, which belongs to `deliver`.)
     submit_beta_review:                false,
-    changelog:                         (`git log -1 --pretty=%s`.strip),
+    # WHAT A TESTER IS ACTUALLY TOLD.
+    #
+    # This was `git log -1 --pretty=%s` — the last commit SUBJECT. On a real
+    # release that is whatever happened to be committed last, which for a
+    # tagged build is usually the release-notes commit itself: testers opened
+    # TestFlight and read "chore(release): notes for build 562". A note that
+    # describes the commit rather than the change tells a tester nothing about
+    # what to try.
+    #
+    # The Android lane already reads purpose-written customer copy from
+    # android/fastlane/metadata/.../changelogs/<build>.txt. Reusing the SAME
+    # file means one set of notes serves both stores and cannot drift between
+    # them. Falls back to the commit subject when no file exists, so a lane run
+    # without notes behaves exactly as it did before rather than failing.
+    changelog:                         testflight_changelog,
   }
   # Omitted, never passed as nil: internal TestFlight groups AUTO-receive every
   # processed build, and the ASC API REJECTS an explicit build->internal-group
