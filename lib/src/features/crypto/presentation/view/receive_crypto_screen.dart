@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../widgets/asset_deposit_routing_row.dart';
+import 'deposit_routing_gate.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
@@ -313,6 +315,19 @@ class _ReceiveCryptoScreenState extends State<ReceiveCryptoScreen> {
               ]),
             )
           else ...[
+            // WHERE AN ARRIVING DEPOSIT GOES, before the address it would be
+            // sent to. Every surface printing a deposit address carries this,
+            // pinned by check 19 in check_deposit_routing_wiring.sh.
+            //
+            // This screen currently has no call site — it is the older receive
+            // flow, superseded by the asset wallet sheet. The row goes in
+            // anyway rather than the guard gaining an exception: an exception
+            // list is what lets the NEXT surface be missed, and if this screen
+            // is ever wired back up it is already correct.
+            if (cryptoDepositRoutingVisible(context)) ...[
+              AssetDepositRoutingRow(symbol: widget.holding.cryptoSymbol),
+              SizedBox(height: 12.h),
+            ],
             // Scannable QR of the deposit address (qr_flutter is already a
             // dependency and used across the app) — the address-only rendering
             // forced recipients to copy-paste, defeating the send-flow scanner.

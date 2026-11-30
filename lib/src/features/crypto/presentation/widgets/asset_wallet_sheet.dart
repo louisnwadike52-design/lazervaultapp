@@ -22,14 +22,10 @@ import 'asset_network_badge.dart';
 import 'crypto_shimmer_loading.dart';
 import 'package:lazervault/src/features/crypto/presentation/widgets/crypto_kyc_gate.dart';
 import 'package:lazervault/core/widgets/app_bottom_sheet.dart';
-import '../view/deposit_routing_gate.dart';
-import '../view/deposit_routing_screen.dart';
-import 'deposit_destination_choice.dart';
-import 'package:lazervault/core/services/injection_container.dart';
+import 'asset_deposit_routing_row.dart';
 
 // The per-asset routing row. Kept out of this file, which is already far
 // past the 200-line guideline.
-part 'asset_deposit_routing_row.dart';
 
 // AssetWalletSheet — bottom-sheet view of a single asset's wallet.
 // Renders:

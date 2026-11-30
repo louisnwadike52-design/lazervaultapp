@@ -45,7 +45,7 @@ class CryptoWalletDetailScreen extends StatelessWidget {
             SizedBox(height: 24.h),
 
             // Deposit Address Section
-            _buildDepositAddressSection(),
+            _buildDepositAddressSection(context),
             SizedBox(height: 24.h),
 
             // Wallet Info
@@ -112,7 +112,7 @@ class CryptoWalletDetailScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildDepositAddressSection() {
+  Widget _buildDepositAddressSection(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -125,6 +125,24 @@ class CryptoWalletDetailScreen extends StatelessWidget {
           ),
         ),
         SizedBox(height: 16.h),
+        // ABOVE THE ADDRESS, DELIBERATELY. This screen is the second place the
+        // platform prints a deposit address with a QR code, and it was the one
+        // that said nothing about what happens to an arriving deposit — so a
+        // customer with a standing "sell it and send the naira to my bank"
+        // instruction could scan the code here and send coin that was about to
+        // be sold, with nothing on the screen telling them.
+        //
+        // It renders nothing when the feature is hidden or unresolved, so the
+        // section is unchanged for everyone else.
+        // THE GAP IS INSIDE THE GATE. The row renders SizedBox.shrink() for a
+        // customer the feature is hidden from, so a sibling SizedBox outside
+        // the condition would leave 12.h of dead space on everyone else's
+        // screen. Asking the gate here costs nothing — it reads the auth state
+        // the widget tree already holds, and makes no call.
+        if (cryptoDepositRoutingVisible(context)) ...[
+          AssetDepositRoutingRow(symbol: wallet.cryptoSymbol),
+          SizedBox(height: 12.h),
+        ],
         Container(
           padding: EdgeInsets.all(20.w),
           decoration: BoxDecoration(

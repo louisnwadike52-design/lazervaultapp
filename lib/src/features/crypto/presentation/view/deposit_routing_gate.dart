@@ -21,9 +21,22 @@ import 'package:lazervault/src/features/authentication/cubit/authentication_stat
 /// still loading. Deliberate, and the safe direction: the control authorises
 /// unattended selling, so an unknown customer is not offered it.
 bool cryptoDepositRoutingVisible(BuildContext context) {
-  final auth = context.read<AuthenticationCubit>().state;
-  final email = auth is AuthenticationSuccess ? auth.profile.user.email : null;
-  final userId = auth is AuthenticationSuccess ? auth.profile.user.id : null;
-  return FeatureFlags.cryptoDepositRoutingAvailable(
-      email: email, userId: userId);
+  // A MISSING PROVIDER IS A FALSE, NOT A CRASH. context.read throws
+  // ProviderNotFoundException when AuthenticationCubit is not above the
+  // caller, and this helper is now asked from four places — including two
+  // deposit-address screens that previously had no bloc dependency at all. A
+  // thrown exception there would take down a screen showing a customer their
+  // deposit address, to decide whether to draw one optional row. Refusing is
+  // both safer and the same answer the gate gives when it cannot identify the
+  // customer.
+  try {
+    final auth = context.read<AuthenticationCubit>().state;
+    final email =
+        auth is AuthenticationSuccess ? auth.profile.user.email : null;
+    final userId = auth is AuthenticationSuccess ? auth.profile.user.id : null;
+    return FeatureFlags.cryptoDepositRoutingAvailable(
+        email: email, userId: userId);
+  } catch (_) {
+    return false;
+  }
 }

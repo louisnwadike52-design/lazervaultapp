@@ -1,4 +1,14 @@
-part of 'asset_wallet_sheet.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:get/get.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:lazervault/core/services/injection_container.dart';
+import 'package:lazervault/src/core/grpc/crypto_grpc_client.dart';
+import 'package:lazervault/src/generated/crypto.pb.dart' as cpb;
+
+import '../view/deposit_routing_gate.dart';
+import '../view/deposit_routing_screen.dart';
+import 'deposit_destination_choice.dart' show maskAccountNumber;
 
 /// "When USDT arrives → Keep in wallet / Send to GTBank ••••1234".
 ///
@@ -6,9 +16,15 @@ part of 'asset_wallet_sheet.dart';
 /// thinking about an incoming deposit, and the sheet already owns a per-asset
 /// choice control (the network selector).
 ///
-/// A top-level widget in a part file rather than another method on the sheet's
-/// State: asset_wallet_sheet.dart is already 1,200+ lines. The part shares the
-/// library's imports and private scope, so the compiled program is identical.
+/// ITS OWN LIBRARY, not a part of the deposit sheet, because the sheet is not
+/// the only place a customer is shown a deposit address: the wallet detail
+/// screen (CryptoWalletDetailScreen) prints one with a QR code beside it. That
+/// surface had no statement at all about where an arriving deposit goes, so a
+/// customer with a bank instruction set could scan a code and send coin that
+/// was about to be sold, with nothing on the screen saying so.
+///
+/// It depends on no private identifier from either host, which is what makes
+/// promoting it from a part to a library a zero-behaviour-change move.
 class AssetDepositRoutingRow extends StatefulWidget {
   const AssetDepositRoutingRow({super.key, required this.symbol});
 

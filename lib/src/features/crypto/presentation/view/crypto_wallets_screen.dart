@@ -11,6 +11,8 @@ import '../../cubit/crypto_state.dart';
 import '../../data/models/crypto_wallet_model.dart';
 import '../../domain/entities/crypto_entity.dart';
 import 'package:lazervault/core/shared_widgets/lazer_vault_loader.dart';
+import '../widgets/asset_deposit_routing_row.dart';
+import 'deposit_routing_gate.dart';
 part 'crypto_wallets_screen_widgets.dart';
 
 /// Screen showing user's crypto wallets with deposit addresses and balances.
