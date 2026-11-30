@@ -19,12 +19,30 @@ class DepositRoutingCubit extends Cubit<DepositRoutingState> {
 
   final CryptoGrpcClient _client;
 
+  /// Emits only while this cubit is alive.
+  ///
+  /// EVERY emit here follows an await, and the screen can be popped during any
+  /// of them — the destination sheet and the PIN sheet alone are two chances.
+  /// BlocProvider disposes the cubit on pop, and flutter_bloc's emit throws
+  /// StateError once closed, so an unguarded emit surfaces as an unhandled
+  /// async error AFTER the customer has left: no screen to show it on, and on
+  /// the save path, after their PIN was accepted.
+  ///
+  /// One helper rather than a check at each site, so a method added later
+  /// cannot forget it. The codebase convention (AccountVerificationCubit) is
+  /// the same test, written per method.
+  void _safeEmit(DepositRoutingState next) {
+    if (isClosed) return;
+    emit(next);
+  }
+
   /// The currency token standing for "every asset I have not set
   /// individually". Must match repository.DepositRoutingGlobalCurrency.
   static const String globalCurrency = '*';
 
   Future<void> load({bool withReceipts = true}) async {
-    emit(state.copyWith(status: DepositRoutingStatus.loading));
+    if (isClosed) return;
+    _safeEmit(state.copyWith(status: DepositRoutingStatus.loading));
     try {
       final res = await _client.getDepositRouting();
       var next = state.copyWith(
@@ -38,10 +56,10 @@ class DepositRoutingCubit extends Cubit<DepositRoutingState> {
         defaultPref: res.hasDefaultPref() ? res.defaultPref : null,
         clearDefaultPref: !res.hasDefaultPref(),
       );
-      emit(next);
+      _safeEmit(next);
       if (withReceipts) await refreshReceipts();
     } catch (e) {
-      emit(state.copyWith(
+      _safeEmit(state.copyWith(
         status: DepositRoutingStatus.failure,
         error: _readable(e, 'We could not load your deposit settings.'),
       ));
@@ -52,6 +70,7 @@ class DepositRoutingCubit extends Cubit<DepositRoutingState> {
   /// failure: a customer must still be able to change where their deposits go
   /// when the history query is having a bad day.
   Future<void> refreshReceipts({int? limit}) async {
+    if (isClosed) return;
     final want = limit ?? state.receiptsLimit;
     try {
       // ASKED FOR ONE MORE THAN WE SHOW. That extra row is the whole
@@ -63,7 +82,7 @@ class DepositRoutingCubit extends Cubit<DepositRoutingState> {
       final page = res.routings.toList();
       final more = page.length > want;
       if (more) page.removeRange(want, page.length);
-      emit(state.copyWith(
+      _safeEmit(state.copyWith(
         routings: page,
         receiptsLimit: want,
         moreReceipts: more,
@@ -73,7 +92,7 @@ class DepositRoutingCubit extends Cubit<DepositRoutingState> {
       // Left silent on purpose: there is nothing for the customer to do about
       // it and the settings above are unaffected. The spinner is cleared, or
       // a failed "show more" would spin for ever.
-      emit(state.copyWith(loadingMoreReceipts: false));
+      _safeEmit(state.copyWith(loadingMoreReceipts: false));
     }
   }
 
@@ -84,7 +103,7 @@ class DepositRoutingCubit extends Cubit<DepositRoutingState> {
   /// invalidated on each of those and buys nothing at this size.
   Future<void> showMoreReceipts() async {
     if (state.loadingMoreReceipts || !state.moreReceipts) return;
-    emit(state.copyWith(loadingMoreReceipts: true));
+    _safeEmit(state.copyWith(loadingMoreReceipts: true));
     await refreshReceipts(
       limit: state.receiptsLimit + DepositRoutingState.receiptsPageSize,
     );
@@ -155,16 +174,17 @@ class DepositRoutingCubit extends Cubit<DepositRoutingState> {
       );
 
   Future<void> _write(Future<void> Function() call, {String? notice}) async {
+    if (isClosed) return;
     if (state.saving) return; // a double-tap must not send two writes
-    emit(state.copyWith(saving: true));
+    _safeEmit(state.copyWith(saving: true));
     try {
       await call();
       // Re-read BEFORE reporting success, so what the customer is shown is
       // what the server now holds rather than what we asked for.
       await load(withReceipts: false);
-      emit(state.copyWith(saving: false, notice: notice));
+      _safeEmit(state.copyWith(saving: false, notice: notice));
     } catch (e) {
-      emit(state.copyWith(
+      _safeEmit(state.copyWith(
         saving: false,
         error: _readable(e, 'We could not save that. Please try again.'),
       ));

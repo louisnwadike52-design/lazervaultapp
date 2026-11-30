@@ -86,13 +86,28 @@ class _AssetDepositRoutingRowState extends State<AssetDepositRoutingRow> {
       final effective = own ?? (res.hasDefaultPref() ? res.defaultPref : null);
       setState(() {
         _resolved = true;
-        if (effective == null || effective.mode != 'bank') {
-          _answer = 'Keep in wallet';
-        } else {
-          final tail = effective.accountNumber.trim().isNotEmpty
-              ? ' ${maskAccountNumber(effective.accountNumber)}'
-              : '';
-          _answer = 'Send to your bank$tail';
+        // SWITCHED ON THE MODE, not on "is it bank". Written as `!= 'bank'`
+        // this said "Keep in wallet" for a WALLET instruction — telling the
+        // customer their coin would be kept when it was about to be sold,
+        // directly beside the address they were about to send it to. A wrong
+        // claim here is a claim about their money, which is why this widget
+        // stays silent rather than guessing when it cannot resolve an answer.
+        switch (effective?.mode) {
+          case 'bank':
+            final tail = effective!.accountNumber.trim().isNotEmpty
+                ? ' ${maskAccountNumber(effective.accountNumber)}'
+                : '';
+            _answer = 'Sold → your bank$tail';
+          case 'wallet':
+            _answer = 'Sold → your Lazervault wallet';
+          case 'hold':
+          case null:
+            _answer = 'Kept as crypto';
+          default:
+            // A mode this build does not know: say NOTHING rather than pick
+            // one of three answers. The row renders "Choose", which is honest,
+            // and tapping through shows the real state from the server.
+            _answer = null;
         }
       });
     } catch (_) {
