@@ -25,10 +25,40 @@ class _AssetDepositRoutingRowState extends State<AssetDepositRoutingRow> {
 
   String get _currency => widget.symbol.trim().toLowerCase();
 
+  bool _gated = false;
+
   @override
   void initState() {
     super.initState();
-    _resolve();
+    // THE GATE IS CHECKED BEFORE THE RPC, not only in build().
+    //
+    // This widget sits on the deposit sheet, which every customer opens to see
+    // a deposit address — including every customer the feature is hidden from.
+    // Resolving unconditionally spent a GetDepositRouting round trip on each of
+    // them to render nothing: on a feature that ships dark, that is one wasted
+    // call per deposit-sheet open across the whole platform.
+    //
+    // In a post-frame callback rather than initState's body, because
+    // context.read is not safe there, and not in build(), which must stay free
+    // of side effects.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      if (!_routingVisible()) {
+        setState(() => _gated = true);
+        return;
+      }
+      _resolve();
+    });
+  }
+
+  /// Whether this customer may see the control at all.
+  bool _routingVisible() {
+    final auth = context.read<AuthenticationCubit>().state;
+    final email =
+        auth is AuthenticationSuccess ? auth.profile.user.email : null;
+    final userId = auth is AuthenticationSuccess ? auth.profile.user.id : null;
+    return FeatureFlags.cryptoDepositRoutingAvailable(
+        email: email, userId: userId);
   }
 
   /// Reads the stored answer for this coin — its own instruction if it has
@@ -72,17 +102,11 @@ class _AssetDepositRoutingRowState extends State<AssetDepositRoutingRow> {
 
   @override
   Widget build(BuildContext context) {
-    final auth = context.read<AuthenticationCubit>().state;
-    final email =
-        auth is AuthenticationSuccess ? auth.profile.user.email : null;
-    final userId = auth is AuthenticationSuccess ? auth.profile.user.id : null;
-    if (!FeatureFlags.cryptoDepositRoutingAvailable(
-        email: email, userId: userId)) {
-      return const SizedBox.shrink();
-    }
-    // Absent until the read settles, rather than a placeholder that could be
-    // read as the answer.
-    if (!_resolved) return const SizedBox.shrink();
+    // Gated, or the read has not settled. Absent either way rather than a
+    // placeholder that could be read as the answer — this row sits beside a
+    // deposit address, and a wrong answer there is the one genuinely harmful
+    // outcome.
+    if (_gated || !_resolved) return const SizedBox.shrink();
 
     return InkWell(
       borderRadius: BorderRadius.circular(10.r),

@@ -51,14 +51,43 @@ class DepositRoutingCubit extends Cubit<DepositRoutingState> {
   /// The receipts are loaded separately and their failure is NOT the screen's
   /// failure: a customer must still be able to change where their deposits go
   /// when the history query is having a bad day.
-  Future<void> refreshReceipts() async {
+  Future<void> refreshReceipts({int? limit}) async {
+    final want = limit ?? state.receiptsLimit;
     try {
-      final res = await _client.listDepositRoutings(limit: 20);
-      emit(state.copyWith(routings: res.routings.toList()));
+      // ASKED FOR ONE MORE THAN WE SHOW. That extra row is the whole
+      // "is there more" signal, and it is computed from the RAW page before
+      // anything is trimmed or merged — deriving it afterwards is how a list
+      // silently stops, which is precisely how this app's transaction history
+      // stopped at a date and was reported as missing transactions.
+      final res = await _client.listDepositRoutings(limit: want + 1);
+      final page = res.routings.toList();
+      final more = page.length > want;
+      if (more) page.removeRange(want, page.length);
+      emit(state.copyWith(
+        routings: page,
+        receiptsLimit: want,
+        moreReceipts: more,
+        loadingMoreReceipts: false,
+      ));
     } catch (_) {
-      // Left silent on purpose. There is nothing for the customer to do about
-      // it and the settings above it are unaffected.
+      // Left silent on purpose: there is nothing for the customer to do about
+      // it and the settings above are unaffected. The spinner is cleared, or
+      // a failed "show more" would spin for ever.
+      emit(state.copyWith(loadingMoreReceipts: false));
     }
+  }
+
+  /// Shows the next page of receipts.
+  ///
+  /// Grows the window rather than appending a page, because the list is small,
+  /// strictly ordered and re-read on every save — a cursor would have to be
+  /// invalidated on each of those and buys nothing at this size.
+  Future<void> showMoreReceipts() async {
+    if (state.loadingMoreReceipts || !state.moreReceipts) return;
+    emit(state.copyWith(loadingMoreReceipts: true));
+    await refreshReceipts(
+      limit: state.receiptsLimit + DepositRoutingState.receiptsPageSize,
+    );
   }
 
   /// Switches an asset — or the `*` default — back to keeping deposits in the

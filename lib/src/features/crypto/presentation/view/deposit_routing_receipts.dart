@@ -224,6 +224,17 @@ Future<void> _chooseAndSave(
   // payout the customer never approved.
   if (pin == null || pin.trim().isEmpty) return;
 
+  // AND THE SCREEN MAY BE GONE. The destination sheet and the PIN sheet are
+  // two awaits; a customer can leave in either, and `cubit` was captured
+  // before them. Emitting on a closed cubit throws StateError, which on this
+  // path would surface as a crash AFTER they had entered their PIN — and
+  // before the write, so they would not know whether it saved.
+  //
+  // isClosed, not context.mounted: the cubit's own lifetime is what makes the
+  // emit legal, and a BlocProvider can dispose it while a context is still
+  // technically mounted.
+  if (cubit.isClosed) return;
+
   if (choice.isLinked) {
     await cubit.routeToLinkedAccount(
       currency: currency,
@@ -249,6 +260,7 @@ class _DepositRoutingReceipts extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final state = context.watch<DepositRoutingCubit>().state;
     if (routings.isEmpty) return const SizedBox.shrink();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -281,6 +293,31 @@ class _DepositRoutingReceipts extends StatelessWidget {
                 ),
               ),
             )),
+        // A LIST THAT STOPS WITHOUT SAYING SO IS A BUG REPORT WAITING. This
+        // one showed the newest twenty and nothing else — the same shape as
+        // the transaction history that stopped at a date and was reported as
+        // missing transactions.
+        if (state.moreReceipts)
+          Padding(
+            padding: EdgeInsets.only(top: 4.h),
+            child: state.loadingMoreReceipts
+                ? Padding(
+                    padding: EdgeInsets.symmetric(vertical: 10.h),
+                    child: const Center(
+                      child: SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      ),
+                    ),
+                  )
+                : TextButton(
+                    onPressed: () =>
+                        context.read<DepositRoutingCubit>().showMoreReceipts(),
+                    child: Text('Show earlier deposits',
+                        style: GoogleFonts.inter(fontSize: 12.sp)),
+                  ),
+          ),
       ],
     );
   }

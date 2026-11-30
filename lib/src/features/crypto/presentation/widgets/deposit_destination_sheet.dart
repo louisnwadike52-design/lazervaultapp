@@ -119,11 +119,24 @@ class DepositDestinationSheet extends StatelessWidget {
     // has already been sold.
     final usable = state.accounts.where((a) => a.isActive).toList();
     if (usable.isEmpty) {
+      // A DEAD END IS NOT AN EMPTY STATE, and the two cases are genuinely
+      // different, so they are worded differently.
+      //
+      // WHY THERE IS NO "LINK A BANK" BUTTON HERE. Linking runs a
+      // virtual-account gate and a CONNECTION-FEE consent before Mono Connect
+      // (showBankConnectionFeeNotice — the chokepoint every link flow on the
+      // platform shares). Reimplementing that in this sheet would be a second
+      // copy of a fee-bearing flow, which is the duplication root CLAUDE.md
+      // forbids; and the one screen that owns it needs a funding account this
+      // sheet does not have. So the copy names the exact path instead of
+      // telling the customer to go and find a screen.
       return _empty(
         'You have no linked bank yet.',
         allowTypedAccount
-            ? 'Send to another bank below, or link one from Withdraw.'
-            : 'Link a bank from Withdraw, then come back here.',
+            ? 'Use “Send to another bank” below to enter an account number, '
+                'or link a bank first from Withdraw → Link a bank.'
+            : 'Link one from Withdraw → Link a bank, then come back here. '
+                'Only linked banks can receive these payouts.',
       );
     }
     return ListView.separated(

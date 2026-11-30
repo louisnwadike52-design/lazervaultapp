@@ -21,9 +21,15 @@ class DepositRoutingState extends Equatable {
     this.assetPrefs = const [],
     this.routings = const [],
     this.saving = false,
+    this.receiptsLimit = receiptsPageSize,
+    this.moreReceipts = false,
+    this.loadingMoreReceipts = false,
     this.error,
     this.notice,
   });
+
+  /// How many receipts one page shows.
+  static const int receiptsPageSize = 20;
 
   final DepositRoutingStatus status;
 
@@ -40,6 +46,24 @@ class DepositRoutingState extends Equatable {
 
   /// Past routed deposits, newest first.
   final List<DepositRouting> routings;
+
+  /// How many receipts are currently requested.
+  final int receiptsLimit;
+
+  /// Whether the server had more than we asked for.
+  ///
+  /// COMPUTED FROM THE RAW PAGE, never from the merged list. Deriving it after
+  /// a merge is how a list silently stops: the merge can shrink the page
+  /// (duplicates dropped) so the count no longer reflects what the server
+  /// holds, and "more" flips to false while rows remain. That exact mistake
+  /// stopped this app's transaction history at a date and was reported as
+  /// missing transactions.
+  final bool moreReceipts;
+
+  /// A page fetch is in flight. Separate from [saving] and from [status] so
+  /// the existing rows stay on screen — a page-level loading state would tear
+  /// the list down and lose the customer's scroll position.
+  final bool loadingMoreReceipts;
 
   /// A save is in flight. Separate from [status] so the list stays on screen
   /// while one row is being written — a page-level loading state would tear
@@ -80,6 +104,9 @@ class DepositRoutingState extends Equatable {
     List<DepositRoutingPref>? assetPrefs,
     List<DepositRouting>? routings,
     bool? saving,
+    int? receiptsLimit,
+    bool? moreReceipts,
+    bool? loadingMoreReceipts,
     String? error,
     String? notice,
   }) {
@@ -93,6 +120,9 @@ class DepositRoutingState extends Equatable {
       assetPrefs: assetPrefs ?? this.assetPrefs,
       routings: routings ?? this.routings,
       saving: saving ?? this.saving,
+      receiptsLimit: receiptsLimit ?? this.receiptsLimit,
+      moreReceipts: moreReceipts ?? this.moreReceipts,
+      loadingMoreReceipts: loadingMoreReceipts ?? this.loadingMoreReceipts,
       // error and notice are NOT carried forward: both describe the last
       // action, and a stale one shown against a new action is a lie.
       error: error,
@@ -108,6 +138,9 @@ class DepositRoutingState extends Equatable {
         assetPrefs,
         routings,
         saving,
+        receiptsLimit,
+        moreReceipts,
+        loadingMoreReceipts,
         error,
         notice,
       ];
