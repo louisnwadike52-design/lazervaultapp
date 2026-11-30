@@ -3,6 +3,13 @@ import 'package:grpc/grpc.dart';
 import 'package:lazervault/core/services/grpc_call_options_helper.dart';
 import '../../generated/crypto.pbgrpc.dart';
 
+// Deposit-routing calls live in a part file rather than here. A `part` shares
+// this library's imports AND its private scope, so _client and
+// _callOptionsHelper resolve exactly as they do above and the compiled program
+// is identical — the zero-behaviour-change split root CLAUDE.md §4 names for
+// Dart. An extension in a separate library could not reach either field.
+part 'crypto_grpc_client_deposit_routing.dart';
+
 /// Wrapper class for Crypto gRPC client
 /// This provides a clean interface to interact with the crypto-microservice
 /// Uses the Investment Gateway (8090) injected from injection_container

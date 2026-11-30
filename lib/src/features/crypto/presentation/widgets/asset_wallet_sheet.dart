@@ -22,6 +22,17 @@ import 'asset_network_badge.dart';
 import 'crypto_shimmer_loading.dart';
 import 'package:lazervault/src/features/crypto/presentation/widgets/crypto_kyc_gate.dart';
 import 'package:lazervault/core/widgets/app_bottom_sheet.dart';
+import 'package:lazervault/core/config/feature_flags.dart';
+import 'package:lazervault/src/features/authentication/cubit/authentication_cubit.dart';
+import 'package:lazervault/src/features/authentication/cubit/authentication_state.dart';
+import '../view/deposit_routing_screen.dart';
+import 'deposit_destination_choice.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:lazervault/core/services/injection_container.dart';
+
+// The per-asset routing row. Kept out of this file, which is already far
+// past the 200-line guideline.
+part 'asset_deposit_routing_row.dart';
 
 // AssetWalletSheet — bottom-sheet view of a single asset's wallet.
 // Renders:
@@ -531,6 +542,8 @@ class _AssetWalletSheetState extends State<AssetWalletSheet> {
                         SizedBox(height: 12.h),
                         _minDepositNotice(symbol),
                       ],
+                      SizedBox(height: 12.h),
+                      AssetDepositRoutingRow(symbol: symbol),
                     ],
                   ],
                   SizedBox(height: 8.h),

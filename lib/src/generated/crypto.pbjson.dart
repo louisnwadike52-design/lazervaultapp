@@ -7777,3 +7777,329 @@ final $typed_data.Uint8List listPayableAssetsResponseDescriptor =
     $convert.base64Decode(
         'ChlMaXN0UGF5YWJsZUFzc2V0c1Jlc3BvbnNlEigKBmFzc2V0cxgBIAMoCzIQLnBiLlBheWFibG'
         'VBc3NldFIGYXNzZXRzEh0KCmFzc2V0X21vZGUYAiABKAlSCWFzc2V0TW9kZQ==');
+
+@$core.Deprecated('Use depositRoutingPrefDescriptor instead')
+const DepositRoutingPref$json = {
+  '1': 'DepositRoutingPref',
+  '2': [
+    {'1': 'currency', '3': 1, '4': 1, '5': 9, '10': 'currency'},
+    {'1': 'mode', '3': 2, '4': 1, '5': 9, '10': 'mode'},
+    {'1': 'destination_kind', '3': 3, '4': 1, '5': 9, '10': 'destinationKind'},
+    {'1': 'linked_account_id', '3': 4, '4': 1, '5': 9, '10': 'linkedAccountId'},
+    {'1': 'bank_code', '3': 5, '4': 1, '5': 9, '10': 'bankCode'},
+    {'1': 'account_number', '3': 6, '4': 1, '5': 9, '10': 'accountNumber'},
+    {'1': 'account_name', '3': 7, '4': 1, '5': 9, '10': 'accountName'},
+    {
+      '1': 'authorised_at',
+      '3': 8,
+      '4': 1,
+      '5': 11,
+      '6': '.google.protobuf.Timestamp',
+      '10': 'authorisedAt'
+    },
+    {
+      '1': 'updated_at',
+      '3': 9,
+      '4': 1,
+      '5': 11,
+      '6': '.google.protobuf.Timestamp',
+      '10': 'updatedAt'
+    },
+  ],
+};
+
+/// Descriptor for `DepositRoutingPref`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List depositRoutingPrefDescriptor = $convert.base64Decode(
+    'ChJEZXBvc2l0Um91dGluZ1ByZWYSGgoIY3VycmVuY3kYASABKAlSCGN1cnJlbmN5EhIKBG1vZG'
+    'UYAiABKAlSBG1vZGUSKQoQZGVzdGluYXRpb25fa2luZBgDIAEoCVIPZGVzdGluYXRpb25LaW5k'
+    'EioKEWxpbmtlZF9hY2NvdW50X2lkGAQgASgJUg9saW5rZWRBY2NvdW50SWQSGwoJYmFua19jb2'
+    'RlGAUgASgJUghiYW5rQ29kZRIlCg5hY2NvdW50X251bWJlchgGIAEoCVINYWNjb3VudE51bWJl'
+    'chIhCgxhY2NvdW50X25hbWUYByABKAlSC2FjY291bnROYW1lEj8KDWF1dGhvcmlzZWRfYXQYCC'
+    'ABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wUgxhdXRob3Jpc2VkQXQSOQoKdXBkYXRl'
+    'ZF9hdBgJIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBSCXVwZGF0ZWRBdA==');
+
+@$core.Deprecated('Use depositRoutingPolicyDescriptor instead')
+const DepositRoutingPolicy$json = {
+  '1': 'DepositRoutingPolicy',
+  '2': [
+    {
+      '1': 'routing_available',
+      '3': 1,
+      '4': 1,
+      '5': 8,
+      '10': 'routingAvailable'
+    },
+    {'1': 'asset_mode', '3': 2, '4': 1, '5': 9, '10': 'assetMode'},
+    {'1': 'selected_assets', '3': 3, '4': 3, '5': 9, '10': 'selectedAssets'},
+    {'1': 'min_fiat_minor', '3': 4, '4': 1, '5': 3, '10': 'minFiatMinor'},
+    {'1': 'max_fiat_minor', '3': 5, '4': 1, '5': 3, '10': 'maxFiatMinor'},
+    {'1': 'daily_cap_minor', '3': 6, '4': 1, '5': 3, '10': 'dailyCapMinor'},
+    {
+      '1': 'routed_today_minor',
+      '3': 7,
+      '4': 1,
+      '5': 3,
+      '10': 'routedTodayMinor'
+    },
+    {
+      '1': 'allow_unlinked_nuban',
+      '3': 8,
+      '4': 1,
+      '5': 8,
+      '10': 'allowUnlinkedNuban'
+    },
+    {'1': 'fiat_currency', '3': 9, '4': 1, '5': 9, '10': 'fiatCurrency'},
+  ],
+};
+
+/// Descriptor for `DepositRoutingPolicy`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List depositRoutingPolicyDescriptor = $convert.base64Decode(
+    'ChREZXBvc2l0Um91dGluZ1BvbGljeRIrChFyb3V0aW5nX2F2YWlsYWJsZRgBIAEoCFIQcm91dG'
+    'luZ0F2YWlsYWJsZRIdCgphc3NldF9tb2RlGAIgASgJUglhc3NldE1vZGUSJwoPc2VsZWN0ZWRf'
+    'YXNzZXRzGAMgAygJUg5zZWxlY3RlZEFzc2V0cxIkCg5taW5fZmlhdF9taW5vchgEIAEoA1IMbW'
+    'luRmlhdE1pbm9yEiQKDm1heF9maWF0X21pbm9yGAUgASgDUgxtYXhGaWF0TWlub3ISJgoPZGFp'
+    'bHlfY2FwX21pbm9yGAYgASgDUg1kYWlseUNhcE1pbm9yEiwKEnJvdXRlZF90b2RheV9taW5vch'
+    'gHIAEoA1IQcm91dGVkVG9kYXlNaW5vchIwChRhbGxvd191bmxpbmtlZF9udWJhbhgIIAEoCFIS'
+    'YWxsb3dVbmxpbmtlZE51YmFuEiMKDWZpYXRfY3VycmVuY3kYCSABKAlSDGZpYXRDdXJyZW5jeQ'
+    '==');
+
+@$core.Deprecated('Use getDepositRoutingRequestDescriptor instead')
+const GetDepositRoutingRequest$json = {
+  '1': 'GetDepositRoutingRequest',
+  '2': [
+    {'1': 'user_id', '3': 1, '4': 1, '5': 9, '10': 'userId'},
+  ],
+};
+
+/// Descriptor for `GetDepositRoutingRequest`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List getDepositRoutingRequestDescriptor =
+    $convert.base64Decode(
+        'ChhHZXREZXBvc2l0Um91dGluZ1JlcXVlc3QSFwoHdXNlcl9pZBgBIAEoCVIGdXNlcklk');
+
+@$core.Deprecated('Use getDepositRoutingResponseDescriptor instead')
+const GetDepositRoutingResponse$json = {
+  '1': 'GetDepositRoutingResponse',
+  '2': [
+    {
+      '1': 'policy',
+      '3': 1,
+      '4': 1,
+      '5': 11,
+      '6': '.pb.DepositRoutingPolicy',
+      '10': 'policy'
+    },
+    {
+      '1': 'default_pref',
+      '3': 2,
+      '4': 1,
+      '5': 11,
+      '6': '.pb.DepositRoutingPref',
+      '10': 'defaultPref'
+    },
+    {
+      '1': 'asset_prefs',
+      '3': 3,
+      '4': 3,
+      '5': 11,
+      '6': '.pb.DepositRoutingPref',
+      '10': 'assetPrefs'
+    },
+  ],
+};
+
+/// Descriptor for `GetDepositRoutingResponse`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List getDepositRoutingResponseDescriptor = $convert.base64Decode(
+    'ChlHZXREZXBvc2l0Um91dGluZ1Jlc3BvbnNlEjAKBnBvbGljeRgBIAEoCzIYLnBiLkRlcG9zaX'
+    'RSb3V0aW5nUG9saWN5UgZwb2xpY3kSOQoMZGVmYXVsdF9wcmVmGAIgASgLMhYucGIuRGVwb3Np'
+    'dFJvdXRpbmdQcmVmUgtkZWZhdWx0UHJlZhI3Cgthc3NldF9wcmVmcxgDIAMoCzIWLnBiLkRlcG'
+    '9zaXRSb3V0aW5nUHJlZlIKYXNzZXRQcmVmcw==');
+
+@$core.Deprecated('Use setDepositRoutingPrefRequestDescriptor instead')
+const SetDepositRoutingPrefRequest$json = {
+  '1': 'SetDepositRoutingPrefRequest',
+  '2': [
+    {'1': 'user_id', '3': 1, '4': 1, '5': 9, '10': 'userId'},
+    {'1': 'currency', '3': 2, '4': 1, '5': 9, '10': 'currency'},
+    {'1': 'mode', '3': 3, '4': 1, '5': 9, '10': 'mode'},
+    {'1': 'destination_kind', '3': 4, '4': 1, '5': 9, '10': 'destinationKind'},
+    {'1': 'linked_account_id', '3': 5, '4': 1, '5': 9, '10': 'linkedAccountId'},
+    {'1': 'bank_code', '3': 6, '4': 1, '5': 9, '10': 'bankCode'},
+    {'1': 'account_number', '3': 7, '4': 1, '5': 9, '10': 'accountNumber'},
+    {'1': 'account_name', '3': 8, '4': 1, '5': 9, '10': 'accountName'},
+    {'1': 'transaction_pin', '3': 9, '4': 1, '5': 9, '10': 'transactionPin'},
+    {'1': 'idempotency_key', '3': 10, '4': 1, '5': 9, '10': 'idempotencyKey'},
+  ],
+};
+
+/// Descriptor for `SetDepositRoutingPrefRequest`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List setDepositRoutingPrefRequestDescriptor = $convert.base64Decode(
+    'ChxTZXREZXBvc2l0Um91dGluZ1ByZWZSZXF1ZXN0EhcKB3VzZXJfaWQYASABKAlSBnVzZXJJZB'
+    'IaCghjdXJyZW5jeRgCIAEoCVIIY3VycmVuY3kSEgoEbW9kZRgDIAEoCVIEbW9kZRIpChBkZXN0'
+    'aW5hdGlvbl9raW5kGAQgASgJUg9kZXN0aW5hdGlvbktpbmQSKgoRbGlua2VkX2FjY291bnRfaW'
+    'QYBSABKAlSD2xpbmtlZEFjY291bnRJZBIbCgliYW5rX2NvZGUYBiABKAlSCGJhbmtDb2RlEiUK'
+    'DmFjY291bnRfbnVtYmVyGAcgASgJUg1hY2NvdW50TnVtYmVyEiEKDGFjY291bnRfbmFtZRgIIA'
+    'EoCVILYWNjb3VudE5hbWUSJwoPdHJhbnNhY3Rpb25fcGluGAkgASgJUg50cmFuc2FjdGlvblBp'
+    'bhInCg9pZGVtcG90ZW5jeV9rZXkYCiABKAlSDmlkZW1wb3RlbmN5S2V5');
+
+@$core.Deprecated('Use setDepositRoutingPrefResponseDescriptor instead')
+const SetDepositRoutingPrefResponse$json = {
+  '1': 'SetDepositRoutingPrefResponse',
+  '2': [
+    {
+      '1': 'pref',
+      '3': 1,
+      '4': 1,
+      '5': 11,
+      '6': '.pb.DepositRoutingPref',
+      '10': 'pref'
+    },
+  ],
+};
+
+/// Descriptor for `SetDepositRoutingPrefResponse`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List setDepositRoutingPrefResponseDescriptor =
+    $convert.base64Decode(
+        'Ch1TZXREZXBvc2l0Um91dGluZ1ByZWZSZXNwb25zZRIqCgRwcmVmGAEgASgLMhYucGIuRGVwb3'
+        'NpdFJvdXRpbmdQcmVmUgRwcmVm');
+
+@$core.Deprecated('Use deleteDepositRoutingPrefRequestDescriptor instead')
+const DeleteDepositRoutingPrefRequest$json = {
+  '1': 'DeleteDepositRoutingPrefRequest',
+  '2': [
+    {'1': 'user_id', '3': 1, '4': 1, '5': 9, '10': 'userId'},
+    {'1': 'currency', '3': 2, '4': 1, '5': 9, '10': 'currency'},
+  ],
+};
+
+/// Descriptor for `DeleteDepositRoutingPrefRequest`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List deleteDepositRoutingPrefRequestDescriptor =
+    $convert.base64Decode(
+        'Ch9EZWxldGVEZXBvc2l0Um91dGluZ1ByZWZSZXF1ZXN0EhcKB3VzZXJfaWQYASABKAlSBnVzZX'
+        'JJZBIaCghjdXJyZW5jeRgCIAEoCVIIY3VycmVuY3k=');
+
+@$core.Deprecated('Use deleteDepositRoutingPrefResponseDescriptor instead')
+const DeleteDepositRoutingPrefResponse$json = {
+  '1': 'DeleteDepositRoutingPrefResponse',
+  '2': [
+    {'1': 'success', '3': 1, '4': 1, '5': 8, '10': 'success'},
+  ],
+};
+
+/// Descriptor for `DeleteDepositRoutingPrefResponse`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List deleteDepositRoutingPrefResponseDescriptor =
+    $convert.base64Decode(
+        'CiBEZWxldGVEZXBvc2l0Um91dGluZ1ByZWZSZXNwb25zZRIYCgdzdWNjZXNzGAEgASgIUgdzdW'
+        'NjZXNz');
+
+@$core.Deprecated('Use depositRoutingDescriptor instead')
+const DepositRouting$json = {
+  '1': 'DepositRouting',
+  '2': [
+    {'1': 'id', '3': 1, '4': 1, '5': 9, '10': 'id'},
+    {
+      '1': 'deposit_reference',
+      '3': 2,
+      '4': 1,
+      '5': 9,
+      '10': 'depositReference'
+    },
+    {'1': 'status', '3': 3, '4': 1, '5': 9, '10': 'status'},
+    {'1': 'currency', '3': 4, '4': 1, '5': 9, '10': 'currency'},
+    {'1': 'deposit_amount', '3': 5, '4': 1, '5': 9, '10': 'depositAmount'},
+    {'1': 'fiat_currency', '3': 6, '4': 1, '5': 9, '10': 'fiatCurrency'},
+    {'1': 'proceeds_minor', '3': 7, '4': 1, '5': 3, '10': 'proceedsMinor'},
+    {'1': 'fee_minor', '3': 8, '4': 1, '5': 3, '10': 'feeMinor'},
+    {'1': 'payout_minor', '3': 9, '4': 1, '5': 3, '10': 'payoutMinor'},
+    {'1': 'destination_kind', '3': 10, '4': 1, '5': 9, '10': 'destinationKind'},
+    {'1': 'bank_code', '3': 11, '4': 1, '5': 9, '10': 'bankCode'},
+    {'1': 'account_number', '3': 12, '4': 1, '5': 9, '10': 'accountNumber'},
+    {'1': 'account_name', '3': 13, '4': 1, '5': 9, '10': 'accountName'},
+    {
+      '1': 'withdrawal_reference',
+      '3': 14,
+      '4': 1,
+      '5': 9,
+      '10': 'withdrawalReference'
+    },
+    {'1': 'reason', '3': 15, '4': 1, '5': 9, '10': 'reason'},
+    {
+      '1': 'created_at',
+      '3': 16,
+      '4': 1,
+      '5': 11,
+      '6': '.google.protobuf.Timestamp',
+      '10': 'createdAt'
+    },
+    {
+      '1': 'sold_at',
+      '3': 17,
+      '4': 1,
+      '5': 11,
+      '6': '.google.protobuf.Timestamp',
+      '10': 'soldAt'
+    },
+    {
+      '1': 'completed_at',
+      '3': 18,
+      '4': 1,
+      '5': 11,
+      '6': '.google.protobuf.Timestamp',
+      '10': 'completedAt'
+    },
+    {'1': 'terminal', '3': 19, '4': 1, '5': 8, '10': 'terminal'},
+  ],
+};
+
+/// Descriptor for `DepositRouting`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List depositRoutingDescriptor = $convert.base64Decode(
+    'Cg5EZXBvc2l0Um91dGluZxIOCgJpZBgBIAEoCVICaWQSKwoRZGVwb3NpdF9yZWZlcmVuY2UYAi'
+    'ABKAlSEGRlcG9zaXRSZWZlcmVuY2USFgoGc3RhdHVzGAMgASgJUgZzdGF0dXMSGgoIY3VycmVu'
+    'Y3kYBCABKAlSCGN1cnJlbmN5EiUKDmRlcG9zaXRfYW1vdW50GAUgASgJUg1kZXBvc2l0QW1vdW'
+    '50EiMKDWZpYXRfY3VycmVuY3kYBiABKAlSDGZpYXRDdXJyZW5jeRIlCg5wcm9jZWVkc19taW5v'
+    'chgHIAEoA1INcHJvY2VlZHNNaW5vchIbCglmZWVfbWlub3IYCCABKANSCGZlZU1pbm9yEiEKDH'
+    'BheW91dF9taW5vchgJIAEoA1ILcGF5b3V0TWlub3ISKQoQZGVzdGluYXRpb25fa2luZBgKIAEo'
+    'CVIPZGVzdGluYXRpb25LaW5kEhsKCWJhbmtfY29kZRgLIAEoCVIIYmFua0NvZGUSJQoOYWNjb3'
+    'VudF9udW1iZXIYDCABKAlSDWFjY291bnROdW1iZXISIQoMYWNjb3VudF9uYW1lGA0gASgJUgth'
+    'Y2NvdW50TmFtZRIxChR3aXRoZHJhd2FsX3JlZmVyZW5jZRgOIAEoCVITd2l0aGRyYXdhbFJlZm'
+    'VyZW5jZRIWCgZyZWFzb24YDyABKAlSBnJlYXNvbhI5CgpjcmVhdGVkX2F0GBAgASgLMhouZ29v'
+    'Z2xlLnByb3RvYnVmLlRpbWVzdGFtcFIJY3JlYXRlZEF0EjMKB3NvbGRfYXQYESABKAsyGi5nb2'
+    '9nbGUucHJvdG9idWYuVGltZXN0YW1wUgZzb2xkQXQSPQoMY29tcGxldGVkX2F0GBIgASgLMhou'
+    'Z29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcFILY29tcGxldGVkQXQSGgoIdGVybWluYWwYEyABKA'
+    'hSCHRlcm1pbmFs');
+
+@$core.Deprecated('Use listDepositRoutingsRequestDescriptor instead')
+const ListDepositRoutingsRequest$json = {
+  '1': 'ListDepositRoutingsRequest',
+  '2': [
+    {'1': 'user_id', '3': 1, '4': 1, '5': 9, '10': 'userId'},
+    {'1': 'limit', '3': 2, '4': 1, '5': 5, '10': 'limit'},
+    {'1': 'status', '3': 3, '4': 1, '5': 9, '10': 'status'},
+  ],
+};
+
+/// Descriptor for `ListDepositRoutingsRequest`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List listDepositRoutingsRequestDescriptor =
+    $convert.base64Decode(
+        'ChpMaXN0RGVwb3NpdFJvdXRpbmdzUmVxdWVzdBIXCgd1c2VyX2lkGAEgASgJUgZ1c2VySWQSFA'
+        'oFbGltaXQYAiABKAVSBWxpbWl0EhYKBnN0YXR1cxgDIAEoCVIGc3RhdHVz');
+
+@$core.Deprecated('Use listDepositRoutingsResponseDescriptor instead')
+const ListDepositRoutingsResponse$json = {
+  '1': 'ListDepositRoutingsResponse',
+  '2': [
+    {
+      '1': 'routings',
+      '3': 1,
+      '4': 3,
+      '5': 11,
+      '6': '.pb.DepositRouting',
+      '10': 'routings'
+    },
+  ],
+};
+
+/// Descriptor for `ListDepositRoutingsResponse`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List listDepositRoutingsResponseDescriptor =
+    $convert.base64Decode(
+        'ChtMaXN0RGVwb3NpdFJvdXRpbmdzUmVzcG9uc2USLgoIcm91dGluZ3MYASADKAsyEi5wYi5EZX'
+        'Bvc2l0Um91dGluZ1IIcm91dGluZ3M=');

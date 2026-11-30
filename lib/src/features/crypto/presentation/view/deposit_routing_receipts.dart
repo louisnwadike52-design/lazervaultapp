@@ -1,0 +1,390 @@
+part of 'deposit_routing_screen.dart';
+
+/// The `*` instruction — the answer for every asset without one of its own.
+class _DefaultRow extends StatelessWidget {
+  const _DefaultRow({required this.state});
+  final DepositRoutingState state;
+
+  @override
+  Widget build(BuildContext context) {
+    return _RoutingCard(
+      title: 'All coins',
+      subtitle: _describe(state.defaultPref),
+      saving: state.saving,
+      isBank: state.defaultIsBank,
+      onKeep: () => context
+          .read<DepositRoutingCubit>()
+          .holdInWallet(DepositRoutingCubit.globalCurrency),
+      onSendToBank: () => _chooseAndSave(
+        context,
+        state,
+        DepositRoutingCubit.globalCurrency,
+      ),
+    );
+  }
+}
+
+/// A per-asset override.
+class _AssetRow extends StatelessWidget {
+  const _AssetRow({required this.pref});
+  final DepositRoutingPref pref;
+
+  @override
+  Widget build(BuildContext context) {
+    final state = context.watch<DepositRoutingCubit>().state;
+    return Padding(
+      padding: EdgeInsets.only(bottom: 8.h),
+      child: _RoutingCard(
+        title: pref.currency.toUpperCase(),
+        subtitle: _describe(pref),
+        saving: state.saving,
+        isBank: pref.mode == 'bank',
+        onKeep: () =>
+            context.read<DepositRoutingCubit>().holdInWallet(pref.currency),
+        onSendToBank: () => _chooseAndSave(context, state, pref.currency),
+        onFollowDefault: () => context
+            .read<DepositRoutingCubit>()
+            .clearAssetOverride(pref.currency),
+      ),
+    );
+  }
+}
+
+/// One instruction, with the two answers side by side.
+class _RoutingCard extends StatelessWidget {
+  const _RoutingCard({
+    required this.title,
+    required this.subtitle,
+    required this.saving,
+    required this.isBank,
+    required this.onKeep,
+    required this.onSendToBank,
+    this.onFollowDefault,
+  });
+
+  final String title;
+  final String subtitle;
+  final bool saving;
+
+  /// true = send to bank, false = keep in wallet, NULL = this row has made no
+  /// choice of its own and is inheriting the default.
+  ///
+  /// Null is a real third state, not a missing bool. A coin following a 'bank'
+  /// default rendered with isBank:false would highlight "Keep in wallet" —
+  /// reporting the opposite of what will actually happen to the money.
+  final bool? isBank;
+  final VoidCallback onKeep;
+  final VoidCallback onSendToBank;
+  final VoidCallback? onFollowDefault;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: EdgeInsets.all(14.w),
+      decoration: BoxDecoration(
+        color: _card,
+        borderRadius: BorderRadius.circular(14.r),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(title,
+                    style: GoogleFonts.inter(
+                        fontSize: 14.sp,
+                        fontWeight: FontWeight.w600,
+                        color: Colors.white)),
+              ),
+              if (onFollowDefault != null)
+                TextButton(
+                  onPressed: saving ? null : onFollowDefault,
+                  child: Text('Follow default',
+                      style: GoogleFonts.inter(fontSize: 11.sp)),
+                ),
+            ],
+          ),
+          SizedBox(height: 2.h),
+          Text(subtitle,
+              style:
+                  GoogleFonts.inter(fontSize: 12.sp, height: 1.4, color: _sub)),
+          SizedBox(height: 12.h),
+          Row(
+            children: [
+              Expanded(
+                child: _choice(
+                  label: 'Keep in wallet',
+                  selected: isBank == false,
+                  onTap: saving ? null : onKeep,
+                ),
+              ),
+              SizedBox(width: 8.w),
+              Expanded(
+                child: _choice(
+                  label: isBank == true ? 'Change bank' : 'Send to bank',
+                  selected: isBank == true,
+                  onTap: saving ? null : onSendToBank,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _choice({
+    required String label,
+    required bool selected,
+    required VoidCallback? onTap,
+  }) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(10.r),
+      child: Container(
+        padding: EdgeInsets.symmetric(vertical: 11.h),
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: selected ? _accent : Colors.white.withValues(alpha: 0.06),
+          borderRadius: BorderRadius.circular(10.r),
+        ),
+        child: Text(label,
+            style: GoogleFonts.inter(
+                fontSize: 12.sp,
+                fontWeight: FontWeight.w600,
+                color: onTap == null ? _sub : Colors.white)),
+      ),
+    );
+  }
+}
+
+/// Says what an instruction currently does, in the customer's terms.
+String _describe(DepositRoutingPref? pref) {
+  if (pref == null || pref.mode != 'bank') {
+    return 'Deposits stay in your crypto wallet.';
+  }
+  final where = pref.accountName.trim().isNotEmpty
+      ? pref.accountName.trim()
+      : 'your bank';
+  final tail = pref.accountNumber.trim().isNotEmpty
+      ? ' · ${maskAccountNumber(pref.accountNumber)}'
+      : '';
+  return 'Sold on arrival, naira sent to $where$tail. '
+      'The transfer fee comes out of the proceeds.';
+}
+
+/// Picks a destination, takes the PIN, and saves.
+///
+/// THE PIN IS COLLECTED HERE AND NOWHERE LATER. There is nobody present when a
+/// deposit arrives, so this is the authorisation every subsequent payout rests
+/// on — which is also why the destination is fixed now and never carried on
+/// the message that triggers a payout.
+Future<void> _chooseAndSave(
+  BuildContext context,
+  DepositRoutingState state,
+  String currency,
+) async {
+  final cubit = context.read<DepositRoutingCubit>();
+  final openBanking = serviceLocator<OpenBankingCubit>();
+  // From the WIDGET TREE, not the service locator: AccountVerificationCubit is
+  // provided by main.dart's MultiBlocProvider and was never registered in the
+  // locator, so serviceLocator<AccountVerificationCubit>() throws at runtime —
+  // and it would throw here, after the customer tapped "Send to bank", which
+  // is the worst place to find out. Read before the first await, so an unmount
+  // mid-flow cannot invalidate the context we need.
+  final verification = context.read<AccountVerificationCubit>();
+
+  final auth = context.read<AuthenticationCubit>().state;
+  if (auth is AuthenticationSuccess) {
+    openBanking.fetchLinkedAccounts(
+      userId: auth.profile.user.id,
+      accessToken: auth.profile.session.accessToken,
+    );
+  }
+
+  final choice = await DepositDestinationSheet.show(
+    context,
+    openBanking: openBanking,
+    verification: verification,
+    allowTypedAccount: state.allowsTypedAccount,
+  );
+  if (choice == null || !context.mounted) return;
+
+  final pin = await showTransactionPinModal(
+    context,
+    title: 'Confirm this destination',
+    message: 'Deposits will be sold and the naira sent to '
+        '${choice.displayBank} ${choice.displayNumber}. '
+        'We will not ask for your PIN again when a deposit arrives.',
+  );
+  // An abandoned PIN sheet saves NOTHING. The destination is not stored
+  // half-authorised — the server's CHECK constraint refuses a bank
+  // instruction without an authorisation anyway, and storing one would be a
+  // payout the customer never approved.
+  if (pin == null || pin.trim().isEmpty) return;
+
+  if (choice.isLinked) {
+    await cubit.routeToLinkedAccount(
+      currency: currency,
+      linkedAccountId: choice.linkedAccountId!,
+      accountName: choice.accountName,
+      transactionPin: pin,
+    );
+  } else {
+    await cubit.routeToTypedAccount(
+      currency: currency,
+      bankCode: choice.bankCode!,
+      accountNumber: choice.accountNumber!,
+      accountName: choice.accountName,
+      transactionPin: pin,
+    );
+  }
+}
+
+/// The receipts. Empty is the normal state until a deposit actually arrives.
+class _DepositRoutingReceipts extends StatelessWidget {
+  const _DepositRoutingReceipts({required this.routings});
+  final List<DepositRouting> routings;
+
+  @override
+  Widget build(BuildContext context) {
+    if (routings.isEmpty) return const SizedBox.shrink();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _SectionLabel('Recent deposits'),
+        SizedBox(height: 8.h),
+        ...routings.map((r) => Padding(
+              padding: EdgeInsets.only(bottom: 8.h),
+              child: Container(
+                padding: EdgeInsets.all(14.w),
+                decoration: BoxDecoration(
+                  color: _card,
+                  borderRadius: BorderRadius.circular(12.r),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '${r.depositAmount} ${r.currency.toUpperCase()}',
+                      style: GoogleFonts.inter(
+                          fontSize: 13.sp,
+                          fontWeight: FontWeight.w600,
+                          color: Colors.white),
+                    ),
+                    SizedBox(height: 4.h),
+                    Text(_outcome(r),
+                        style: GoogleFonts.inter(
+                            fontSize: 12.sp, height: 1.45, color: _sub)),
+                  ],
+                ),
+              ),
+            )),
+      ],
+    );
+  }
+}
+
+/// One plain sentence per outcome.
+///
+/// The two that read like failures and are NOT get said in full, because the
+/// money is the customer's and is already in their wallet: a vague "failed"
+/// here would have them chasing a refund that must never run.
+String _outcome(DepositRouting r) {
+  // The server's own reason wins whenever it set one — it is written for the
+  // customer and knows things this screen does not (which cap, which bank).
+  final reason = r.reason.trim();
+  switch (r.status) {
+    case 'paid_out':
+      return 'Sold for ${_naira(r.proceedsMinor.toInt())}. '
+          '${_naira(r.feeMinor.toInt())} transfer fee. '
+          '${_naira(r.payoutMinor.toInt())} sent to '
+          '${r.accountName.isNotEmpty ? r.accountName : 'your bank'}.';
+    case 'proceeds_in_wallet':
+      return 'Sold for ${_naira(r.proceedsMinor.toInt())}. The transfer to '
+          'your bank did not go through, so the money is in your Lazervault '
+          'wallet.';
+    case 'payout_failed':
+      return 'Sold for ${_naira(r.proceedsMinor.toInt())}. The bank transfer '
+          'was not completed, so the money is in your Lazervault wallet.'
+          '${reason.isEmpty ? '' : ' $reason'}';
+    case 'below_minimum':
+      return reason.isNotEmpty
+          ? reason
+          : 'Too small for the exchange to sell, so it stayed in your crypto '
+              'wallet.';
+    case 'skipped_policy':
+      return reason.isNotEmpty ? reason : 'Left in your crypto wallet.';
+    case 'sell_failed':
+      return 'We could not sell this one, so it is still in your crypto '
+          'wallet.${reason.isEmpty ? '' : ' $reason'}';
+    case 'selling':
+    case 'paying_out':
+    case 'pending':
+      return 'In progress.';
+    default:
+      return reason.isNotEmpty ? reason : 'In progress.';
+  }
+}
+
+/// The per-coin section: existing overrides, plus a row for the coin the
+/// customer came here to set if it has none yet.
+///
+/// The focused coin is placed FIRST, because it is the reason the screen was
+/// opened — a customer who tapped "when USDT arrives" on a deposit address
+/// should not have to find USDT in a list.
+List<Widget> _perCoinSection(DepositRoutingState state, String? focus) {
+  final focused = (focus ?? '').trim().toLowerCase();
+  final prefs = state.assetPrefs.toList();
+  final hasFocused =
+      focused.isNotEmpty && prefs.any((p) => p.currency == focused);
+
+  if (prefs.isEmpty && focused.isEmpty) return const [];
+
+  if (focused.isNotEmpty && hasFocused) {
+    prefs.sort((a, b) {
+      if (a.currency == focused) return -1;
+      if (b.currency == focused) return 1;
+      return a.currency.compareTo(b.currency);
+    });
+  }
+
+  return [
+    _SectionLabel('Per coin'),
+    SizedBox(height: 8.h),
+    // A coin with no override of its own, shown so it CAN be given one. It
+    // follows the default until then, which is what the row says.
+    if (focused.isNotEmpty && !hasFocused) _NewAssetRow(currency: focused),
+    ...prefs.map((p) => _AssetRow(pref: p)),
+    SizedBox(height: 20.h),
+  ];
+}
+
+/// A coin that currently follows the `*` default.
+class _NewAssetRow extends StatelessWidget {
+  const _NewAssetRow({required this.currency});
+  final String currency;
+
+  @override
+  Widget build(BuildContext context) {
+    final state = context.watch<DepositRoutingCubit>().state;
+    return Padding(
+      padding: EdgeInsets.only(bottom: 8.h),
+      child: _RoutingCard(
+        title: currency.toUpperCase(),
+        subtitle: 'Follows your default — '
+            '${state.defaultIsBank ? 'sold and sent to your bank.' : 'stays in your crypto wallet.'}',
+        saving: state.saving,
+        // NEITHER choice selected: this coin has made no choice of its own.
+        // Highlighting one would misreport an inherited answer as a decision
+        // the customer made for this coin — and if the default is 'bank', it
+        // would highlight the wrong one.
+        isBank: null,
+        onKeep: () =>
+            context.read<DepositRoutingCubit>().holdInWallet(currency),
+        onSendToBank: () => _chooseAndSave(context, state, currency),
+      ),
+    );
+  }
+}

@@ -2814,6 +2814,14 @@ service CryptoService {
   rpc AdminListLearnLessons(AdminListLearnLessonsRequest)                 returns (AdminListLearnLessonsResponse);
   rpc AdminUpsertLearnLesson(AdminUpsertLearnLessonRequest)               returns (AdminUpsertLearnLessonResponse);
   rpc AdminDeleteLearnLesson(AdminDeleteLearnLessonRequest)               returns (AdminDeleteLearnLessonResponse);
+
+  // Deposit routing: the standing "sell an arriving deposit and pay the naira
+  // to my bank" instruction, and the receipt for each one. Setting a pref is
+  // PIN-authorised because there is no PIN at payout time.
+  rpc GetDepositRouting(GetDepositRoutingRequest)                         returns (GetDepositRoutingResponse);
+  rpc SetDepositRoutingPref(SetDepositRoutingPrefRequest)                 returns (SetDepositRoutingPrefResponse);
+  rpc DeleteDepositRoutingPref(DeleteDepositRoutingPrefRequest)           returns (DeleteDepositRoutingPrefResponse);
+  rpc ListDepositRoutings(ListDepositRoutingsRequest)                     returns (ListDepositRoutingsResponse);
 }
 
 // ── Pay with Crypto ────────────────────────────────────────────────────────
@@ -2884,3 +2892,129 @@ message ListPayableAssetsResponse {
   // customer holds is absent rather than appearing to lose it.
   string asset_mode            = 2;
 }
+
+// ── Deposit routing ────────────────────────────────────────────────────────
+//
+// A standing instruction, per asset: when a deposit of this coin arrives,
+// either leave it in the crypto wallet (today's behaviour, and the default) or
+// sell it and send the naira to a bank account the customer attached.
+//
+// The destination is fixed WHEN THE CUSTOMER AUTHORISES IT and is never carried
+// on whatever triggers the payout later, because the payout runs with nobody
+// present. That is also why authorised_at exists: there is no PIN at execution
+// time, so the PIN accepted at configuration is the authorisation the payouts
+// rest on, and changing the destination clears it and asks again.
+
+message DepositRoutingPref {
+  // Lowercase asset symbol, or "*" for "every asset I have not set
+  // individually" — so a coin that arrives before the customer has thought
+  // about it still has an answer.
+  string currency = 1;
+  string mode = 2;                // "hold" | "bank"
+  // "" when mode is "hold"; otherwise "linked" (a Mono-verified account) or
+  // "nuban" (a bank code + account number the customer typed).
+  string destination_kind = 3;
+  string linked_account_id = 4;
+  string bank_code = 5;
+  // The FULL account number, not masked — it is the customer's own saved
+  // destination and the app masks it for display, the same way the withdraw
+  // screen handles linked accounts. Do not assume masking from the name.
+  string account_number = 6;
+  string account_name = 7;
+  // When the transaction PIN was accepted for this instruction.
+  google.protobuf.Timestamp authorised_at = 8;
+  google.protobuf.Timestamp updated_at = 9;
+}
+
+// DepositRoutingPolicy is the OPERATOR's half, sent so the app can explain
+// itself instead of refusing without a reason.
+message DepositRoutingPolicy {
+  // Whether this customer's deposits would be routed right now
+  // (crypto.deposit_routing.enabled, or their presence on the pilot list).
+  // Distinct from the app's feature flag: the flag hides the control, this
+  // decides whether a deposit is actually sold.
+  bool routing_available = 1;
+  string asset_mode = 2;                  // selected | stablecoins | all
+  repeated string selected_assets = 3;    // lowercase, when asset_mode=selected
+  int64 min_fiat_minor = 4;               // 0 = the exchange floor is the only floor
+  int64 max_fiat_minor = 5;               // 0 = no ceiling
+  int64 daily_cap_minor = 6;              // 0 = no cap
+  int64 routed_today_minor = 7;           // what this customer has used of it
+  bool allow_unlinked_nuban = 8;          // may a typed NUBAN receive an auto-payout
+  string fiat_currency = 9;               // the currency the minors above are in
+}
+
+message GetDepositRoutingRequest { string user_id = 1; }
+
+message GetDepositRoutingResponse {
+  DepositRoutingPolicy policy = 1;
+  // The "*" row. Absent means the customer has never configured anything,
+  // which reads as "hold" everywhere.
+  DepositRoutingPref default_pref = 2;
+  // Per-asset overrides only — the "*" row is NOT repeated here.
+  repeated DepositRoutingPref asset_prefs = 3;
+}
+
+message SetDepositRoutingPrefRequest {
+  string user_id = 1;
+  string currency = 2;            // lowercase symbol, or "*" for the default
+  string mode = 3;                // "hold" | "bank"
+  string destination_kind = 4;    // required when mode="bank"
+  string linked_account_id = 5;   // destination_kind="linked"
+  string bank_code = 6;           // destination_kind="nuban"
+  string account_number = 7;      // destination_kind="nuban"
+  string account_name = 8;        // captured at name enquiry
+  // Raw transaction PIN or a pre-minted verification token — the same field
+  // carries either, as everywhere else in this service.
+  string transaction_pin = 9;
+  // Binds a verification token to this change. Supply the same value used to
+  // mint the token.
+  string idempotency_key = 10;
+}
+
+message SetDepositRoutingPrefResponse { DepositRoutingPref pref = 1; }
+
+// Removing a per-asset override makes that asset fall back to the "*" default.
+// Removing "*" itself returns the customer to "hold" everywhere.
+message DeleteDepositRoutingPrefRequest { string user_id = 1; string currency = 2; }
+message DeleteDepositRoutingPrefResponse { bool success = 1; }
+
+// DepositRouting is one deposit's outcome — the receipt.
+message DepositRouting {
+  string id = 1;
+  // "DEP-{provider_event_id}" — the deposit that caused this, and the key that
+  // makes a second attempt a no-op rather than a second sale.
+  string deposit_reference = 2;
+  string status = 3;
+  string currency = 4;
+  // The crypto in its own units, as a decimal STRING. An 18-dp coin does not
+  // survive a float.
+  string deposit_amount = 5;
+  string fiat_currency = 6;
+  int64 proceeds_minor = 7;       // what settlement credited: fill minus spread
+  int64 fee_minor = 8;            // the bank transfer's fee, quoted on the proceeds
+  int64 payout_minor = 9;         // proceeds - fee
+  string destination_kind = 10;
+  string bank_code = 11;
+  string account_number = 12;
+  string account_name = 13;
+  string withdrawal_reference = 14;
+  // Written for the customer and shown verbatim. Non-empty on below_minimum,
+  // skipped_policy, sell_failed and payout_failed.
+  string reason = 15;
+  google.protobuf.Timestamp created_at = 16;
+  google.protobuf.Timestamp sold_at = 17;
+  google.protobuf.Timestamp completed_at = 18;
+  // True once nothing further will happen to this row. proceeds_in_wallet and
+  // payout_failed are BOTH terminal and both mean the money is the customer's
+  // and is in their Lazervault wallet — neither is a loss, and neither owes a
+  // refund.
+  bool terminal = 19;
+}
+
+message ListDepositRoutingsRequest {
+  string user_id = 1;
+  int32 limit = 2;                // 0 = server default
+  string status = 3;              // optional filter; "" or "all" = every status
+}
+message ListDepositRoutingsResponse { repeated DepositRouting routings = 1; }

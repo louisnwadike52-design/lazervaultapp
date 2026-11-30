@@ -1766,6 +1766,59 @@ class FeatureFlags {
     return gateAvailable(cryptoPayPrefix, defaultOn: false);
   }
 
+  // ---------------------------------------------------------------------
+  // CRYPTO DEPOSIT ROUTING — "sell an arriving deposit, send the naira to my
+  // bank".
+  //
+  //   feature_cryptodepositrouting_available   "true" enables it (DEFAULT OFF)
+  //   feature_cryptodepositrouting_whitelist   digests of the pilot cohort
+  //
+  // DEFAULT OFF, `defaultOn: false`, for a stronger reason than Pay with
+  // Crypto: that one spends crypto a customer is sitting in front of, on a
+  // payment they just asked for. This one sells crypto that arrived while they
+  // were asleep. A key that failed to reach the handset must leave the control
+  // ABSENT.
+  //
+  // THIS GATE HIDES THE CONTROL; IT DOES NOT STOP A PAYOUT. Forcing it true in
+  // a tampered app gains nothing — crypto-service reads
+  // crypto.deposit_routing.enabled on EVERY deposit, so a customer this flag
+  // was never meant to reach has nothing routed even if they manage to store a
+  // preference. Conversely, turning this off does not stop deposits already
+  // configured from being routed; that is the server switch's job, and the two
+  // are deliberately separate so hiding a surface is never mistaken for
+  // stopping money.
+  static const String cryptoDepositRoutingPrefix =
+      'feature_cryptodepositrouting';
+
+  /// Whether the deposit-routing control may be offered at all.
+  static bool cryptoDepositRoutingAvailable({String? email, String? userId}) {
+    // Digests, not addresses — the same treatment and the same reason as
+    // payWithCryptoAvailable above: this list rides the public settings poll
+    // while naming the people in a money pilot, so admin-gateway hashes it
+    // (digestedWhitelistKeys) and the comparison happens here.
+    final digests =
+        (_prefs?.getString('${cryptoDepositRoutingPrefix}_whitelist') ?? '')
+            .split(RegExp(r'[,\s]+'))
+            .map((e) => e.trim().toLowerCase())
+            .where((e) => e.length == 64 && _isHex(e))
+            .toSet();
+    if (digests.isNotEmpty) {
+      // User id FIRST, and both compared. A digest of an email address is not
+      // opaque — an address is guessable, so hashing one you already suspect
+      // answers the question. A user id is a random UUID. Comparing the email
+      // only would silently never match an operator who followed the
+      // dashboard's own advice to whitelist by id.
+      for (final raw in [userId, email]) {
+        final v = (raw ?? '').trim().toLowerCase();
+        if (v.isEmpty) continue;
+        final d = sha256.convert(utf8.encode(v)).toString();
+        // The whitelist OVERRIDES the switch — that is how the pilot runs.
+        if (digests.contains(d)) return true;
+      }
+    }
+    return gateAvailable(cryptoDepositRoutingPrefix, defaultOn: false);
+  }
+
   /// Whether Lazerfunds should show the FULL first-run guide card on its tabs,
   /// instead of the one-line info link that is now the standing state.
   ///

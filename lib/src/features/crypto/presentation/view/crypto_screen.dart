@@ -38,7 +38,16 @@ import '../widgets/crypto_shimmer_loading.dart';
 import '../widgets/crypto_asset_avatar.dart';
 import '../widgets/watchlist_manager_sheet.dart';
 import '../../../../generated/crypto.pb.dart' show PriceAlert;
+import 'package:lazervault/core/config/feature_flags.dart';
+import 'package:lazervault/src/features/authentication/cubit/authentication_cubit.dart';
+import 'package:lazervault/src/features/authentication/cubit/authentication_state.dart';
+import 'deposit_routing_screen.dart';
+
 import 'package:lazervault/core/widgets/app_bottom_sheet.dart';
+
+// The Crypto Tools entry for deposit routing. Kept out of this file, which
+// is already far past the 200-line guideline.
+part 'crypto_deposit_routing_entry.dart';
 
 class CryptoScreen extends StatefulWidget {
   const CryptoScreen({super.key});
@@ -1625,6 +1634,7 @@ class _CryptoScreenState extends State<CryptoScreen>
                 Icons.school,
                 Colors.green,
               ),
+              cryptoDepositRoutingCard(context),
             ],
           ),
         ],

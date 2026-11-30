@@ -31145,6 +31145,1276 @@ class ListPayableAssetsResponse extends $pb.GeneratedMessage {
   void clearAssetMode() => $_clearField(2);
 }
 
+class DepositRoutingPref extends $pb.GeneratedMessage {
+  factory DepositRoutingPref({
+    $core.String? currency,
+    $core.String? mode,
+    $core.String? destinationKind,
+    $core.String? linkedAccountId,
+    $core.String? bankCode,
+    $core.String? accountNumber,
+    $core.String? accountName,
+    $1.Timestamp? authorisedAt,
+    $1.Timestamp? updatedAt,
+  }) {
+    final result = create();
+    if (currency != null) result.currency = currency;
+    if (mode != null) result.mode = mode;
+    if (destinationKind != null) result.destinationKind = destinationKind;
+    if (linkedAccountId != null) result.linkedAccountId = linkedAccountId;
+    if (bankCode != null) result.bankCode = bankCode;
+    if (accountNumber != null) result.accountNumber = accountNumber;
+    if (accountName != null) result.accountName = accountName;
+    if (authorisedAt != null) result.authorisedAt = authorisedAt;
+    if (updatedAt != null) result.updatedAt = updatedAt;
+    return result;
+  }
+
+  DepositRoutingPref._();
+
+  factory DepositRoutingPref.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromBuffer(data, registry);
+  factory DepositRoutingPref.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'DepositRoutingPref',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'pb'),
+      createEmptyInstance: create)
+    ..aOS(1, _omitFieldNames ? '' : 'currency')
+    ..aOS(2, _omitFieldNames ? '' : 'mode')
+    ..aOS(3, _omitFieldNames ? '' : 'destinationKind')
+    ..aOS(4, _omitFieldNames ? '' : 'linkedAccountId')
+    ..aOS(5, _omitFieldNames ? '' : 'bankCode')
+    ..aOS(6, _omitFieldNames ? '' : 'accountNumber')
+    ..aOS(7, _omitFieldNames ? '' : 'accountName')
+    ..aOM<$1.Timestamp>(8, _omitFieldNames ? '' : 'authorisedAt',
+        subBuilder: $1.Timestamp.create)
+    ..aOM<$1.Timestamp>(9, _omitFieldNames ? '' : 'updatedAt',
+        subBuilder: $1.Timestamp.create)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  DepositRoutingPref clone() => DepositRoutingPref()..mergeFromMessage(this);
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  DepositRoutingPref copyWith(void Function(DepositRoutingPref) updates) =>
+      super.copyWith((message) => updates(message as DepositRoutingPref))
+          as DepositRoutingPref;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  static DepositRoutingPref create() => DepositRoutingPref._();
+  @$core.override
+  DepositRoutingPref createEmptyInstance() => create();
+  static $pb.PbList<DepositRoutingPref> createRepeated() =>
+      $pb.PbList<DepositRoutingPref>();
+  @$core.pragma('dart2js:noInline')
+  static DepositRoutingPref getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<DepositRoutingPref>(create);
+  static DepositRoutingPref? _defaultInstance;
+
+  /// Lowercase asset symbol, or "*" for "every asset I have not set
+  /// individually" — so a coin that arrives before the customer has thought
+  /// about it still has an answer.
+  @$pb.TagNumber(1)
+  $core.String get currency => $_getSZ(0);
+  @$pb.TagNumber(1)
+  set currency($core.String value) => $_setString(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasCurrency() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearCurrency() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $core.String get mode => $_getSZ(1);
+  @$pb.TagNumber(2)
+  set mode($core.String value) => $_setString(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasMode() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearMode() => $_clearField(2);
+
+  /// "" when mode is "hold"; otherwise "linked" (a Mono-verified account) or
+  /// "nuban" (a bank code + account number the customer typed).
+  @$pb.TagNumber(3)
+  $core.String get destinationKind => $_getSZ(2);
+  @$pb.TagNumber(3)
+  set destinationKind($core.String value) => $_setString(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasDestinationKind() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearDestinationKind() => $_clearField(3);
+
+  @$pb.TagNumber(4)
+  $core.String get linkedAccountId => $_getSZ(3);
+  @$pb.TagNumber(4)
+  set linkedAccountId($core.String value) => $_setString(3, value);
+  @$pb.TagNumber(4)
+  $core.bool hasLinkedAccountId() => $_has(3);
+  @$pb.TagNumber(4)
+  void clearLinkedAccountId() => $_clearField(4);
+
+  @$pb.TagNumber(5)
+  $core.String get bankCode => $_getSZ(4);
+  @$pb.TagNumber(5)
+  set bankCode($core.String value) => $_setString(4, value);
+  @$pb.TagNumber(5)
+  $core.bool hasBankCode() => $_has(4);
+  @$pb.TagNumber(5)
+  void clearBankCode() => $_clearField(5);
+
+  /// The FULL account number, not masked — it is the customer's own saved
+  /// destination and the app masks it for display, the same way the withdraw
+  /// screen handles linked accounts. Do not assume masking from the name.
+  @$pb.TagNumber(6)
+  $core.String get accountNumber => $_getSZ(5);
+  @$pb.TagNumber(6)
+  set accountNumber($core.String value) => $_setString(5, value);
+  @$pb.TagNumber(6)
+  $core.bool hasAccountNumber() => $_has(5);
+  @$pb.TagNumber(6)
+  void clearAccountNumber() => $_clearField(6);
+
+  @$pb.TagNumber(7)
+  $core.String get accountName => $_getSZ(6);
+  @$pb.TagNumber(7)
+  set accountName($core.String value) => $_setString(6, value);
+  @$pb.TagNumber(7)
+  $core.bool hasAccountName() => $_has(6);
+  @$pb.TagNumber(7)
+  void clearAccountName() => $_clearField(7);
+
+  /// When the transaction PIN was accepted for this instruction.
+  @$pb.TagNumber(8)
+  $1.Timestamp get authorisedAt => $_getN(7);
+  @$pb.TagNumber(8)
+  set authorisedAt($1.Timestamp value) => $_setField(8, value);
+  @$pb.TagNumber(8)
+  $core.bool hasAuthorisedAt() => $_has(7);
+  @$pb.TagNumber(8)
+  void clearAuthorisedAt() => $_clearField(8);
+  @$pb.TagNumber(8)
+  $1.Timestamp ensureAuthorisedAt() => $_ensure(7);
+
+  @$pb.TagNumber(9)
+  $1.Timestamp get updatedAt => $_getN(8);
+  @$pb.TagNumber(9)
+  set updatedAt($1.Timestamp value) => $_setField(9, value);
+  @$pb.TagNumber(9)
+  $core.bool hasUpdatedAt() => $_has(8);
+  @$pb.TagNumber(9)
+  void clearUpdatedAt() => $_clearField(9);
+  @$pb.TagNumber(9)
+  $1.Timestamp ensureUpdatedAt() => $_ensure(8);
+}
+
+/// DepositRoutingPolicy is the OPERATOR's half, sent so the app can explain
+/// itself instead of refusing without a reason.
+class DepositRoutingPolicy extends $pb.GeneratedMessage {
+  factory DepositRoutingPolicy({
+    $core.bool? routingAvailable,
+    $core.String? assetMode,
+    $core.Iterable<$core.String>? selectedAssets,
+    $fixnum.Int64? minFiatMinor,
+    $fixnum.Int64? maxFiatMinor,
+    $fixnum.Int64? dailyCapMinor,
+    $fixnum.Int64? routedTodayMinor,
+    $core.bool? allowUnlinkedNuban,
+    $core.String? fiatCurrency,
+  }) {
+    final result = create();
+    if (routingAvailable != null) result.routingAvailable = routingAvailable;
+    if (assetMode != null) result.assetMode = assetMode;
+    if (selectedAssets != null) result.selectedAssets.addAll(selectedAssets);
+    if (minFiatMinor != null) result.minFiatMinor = minFiatMinor;
+    if (maxFiatMinor != null) result.maxFiatMinor = maxFiatMinor;
+    if (dailyCapMinor != null) result.dailyCapMinor = dailyCapMinor;
+    if (routedTodayMinor != null) result.routedTodayMinor = routedTodayMinor;
+    if (allowUnlinkedNuban != null)
+      result.allowUnlinkedNuban = allowUnlinkedNuban;
+    if (fiatCurrency != null) result.fiatCurrency = fiatCurrency;
+    return result;
+  }
+
+  DepositRoutingPolicy._();
+
+  factory DepositRoutingPolicy.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromBuffer(data, registry);
+  factory DepositRoutingPolicy.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'DepositRoutingPolicy',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'pb'),
+      createEmptyInstance: create)
+    ..aOB(1, _omitFieldNames ? '' : 'routingAvailable')
+    ..aOS(2, _omitFieldNames ? '' : 'assetMode')
+    ..pPS(3, _omitFieldNames ? '' : 'selectedAssets')
+    ..aInt64(4, _omitFieldNames ? '' : 'minFiatMinor')
+    ..aInt64(5, _omitFieldNames ? '' : 'maxFiatMinor')
+    ..aInt64(6, _omitFieldNames ? '' : 'dailyCapMinor')
+    ..aInt64(7, _omitFieldNames ? '' : 'routedTodayMinor')
+    ..aOB(8, _omitFieldNames ? '' : 'allowUnlinkedNuban')
+    ..aOS(9, _omitFieldNames ? '' : 'fiatCurrency')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  DepositRoutingPolicy clone() =>
+      DepositRoutingPolicy()..mergeFromMessage(this);
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  DepositRoutingPolicy copyWith(void Function(DepositRoutingPolicy) updates) =>
+      super.copyWith((message) => updates(message as DepositRoutingPolicy))
+          as DepositRoutingPolicy;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  static DepositRoutingPolicy create() => DepositRoutingPolicy._();
+  @$core.override
+  DepositRoutingPolicy createEmptyInstance() => create();
+  static $pb.PbList<DepositRoutingPolicy> createRepeated() =>
+      $pb.PbList<DepositRoutingPolicy>();
+  @$core.pragma('dart2js:noInline')
+  static DepositRoutingPolicy getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<DepositRoutingPolicy>(create);
+  static DepositRoutingPolicy? _defaultInstance;
+
+  /// Whether this customer's deposits would be routed right now
+  /// (crypto.deposit_routing.enabled, or their presence on the pilot list).
+  /// Distinct from the app's feature flag: the flag hides the control, this
+  /// decides whether a deposit is actually sold.
+  @$pb.TagNumber(1)
+  $core.bool get routingAvailable => $_getBF(0);
+  @$pb.TagNumber(1)
+  set routingAvailable($core.bool value) => $_setBool(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasRoutingAvailable() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearRoutingAvailable() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $core.String get assetMode => $_getSZ(1);
+  @$pb.TagNumber(2)
+  set assetMode($core.String value) => $_setString(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasAssetMode() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearAssetMode() => $_clearField(2);
+
+  @$pb.TagNumber(3)
+  $pb.PbList<$core.String> get selectedAssets => $_getList(2);
+
+  @$pb.TagNumber(4)
+  $fixnum.Int64 get minFiatMinor => $_getI64(3);
+  @$pb.TagNumber(4)
+  set minFiatMinor($fixnum.Int64 value) => $_setInt64(3, value);
+  @$pb.TagNumber(4)
+  $core.bool hasMinFiatMinor() => $_has(3);
+  @$pb.TagNumber(4)
+  void clearMinFiatMinor() => $_clearField(4);
+
+  @$pb.TagNumber(5)
+  $fixnum.Int64 get maxFiatMinor => $_getI64(4);
+  @$pb.TagNumber(5)
+  set maxFiatMinor($fixnum.Int64 value) => $_setInt64(4, value);
+  @$pb.TagNumber(5)
+  $core.bool hasMaxFiatMinor() => $_has(4);
+  @$pb.TagNumber(5)
+  void clearMaxFiatMinor() => $_clearField(5);
+
+  @$pb.TagNumber(6)
+  $fixnum.Int64 get dailyCapMinor => $_getI64(5);
+  @$pb.TagNumber(6)
+  set dailyCapMinor($fixnum.Int64 value) => $_setInt64(5, value);
+  @$pb.TagNumber(6)
+  $core.bool hasDailyCapMinor() => $_has(5);
+  @$pb.TagNumber(6)
+  void clearDailyCapMinor() => $_clearField(6);
+
+  @$pb.TagNumber(7)
+  $fixnum.Int64 get routedTodayMinor => $_getI64(6);
+  @$pb.TagNumber(7)
+  set routedTodayMinor($fixnum.Int64 value) => $_setInt64(6, value);
+  @$pb.TagNumber(7)
+  $core.bool hasRoutedTodayMinor() => $_has(6);
+  @$pb.TagNumber(7)
+  void clearRoutedTodayMinor() => $_clearField(7);
+
+  @$pb.TagNumber(8)
+  $core.bool get allowUnlinkedNuban => $_getBF(7);
+  @$pb.TagNumber(8)
+  set allowUnlinkedNuban($core.bool value) => $_setBool(7, value);
+  @$pb.TagNumber(8)
+  $core.bool hasAllowUnlinkedNuban() => $_has(7);
+  @$pb.TagNumber(8)
+  void clearAllowUnlinkedNuban() => $_clearField(8);
+
+  @$pb.TagNumber(9)
+  $core.String get fiatCurrency => $_getSZ(8);
+  @$pb.TagNumber(9)
+  set fiatCurrency($core.String value) => $_setString(8, value);
+  @$pb.TagNumber(9)
+  $core.bool hasFiatCurrency() => $_has(8);
+  @$pb.TagNumber(9)
+  void clearFiatCurrency() => $_clearField(9);
+}
+
+class GetDepositRoutingRequest extends $pb.GeneratedMessage {
+  factory GetDepositRoutingRequest({
+    $core.String? userId,
+  }) {
+    final result = create();
+    if (userId != null) result.userId = userId;
+    return result;
+  }
+
+  GetDepositRoutingRequest._();
+
+  factory GetDepositRoutingRequest.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromBuffer(data, registry);
+  factory GetDepositRoutingRequest.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'GetDepositRoutingRequest',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'pb'),
+      createEmptyInstance: create)
+    ..aOS(1, _omitFieldNames ? '' : 'userId')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  GetDepositRoutingRequest clone() =>
+      GetDepositRoutingRequest()..mergeFromMessage(this);
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  GetDepositRoutingRequest copyWith(
+          void Function(GetDepositRoutingRequest) updates) =>
+      super.copyWith((message) => updates(message as GetDepositRoutingRequest))
+          as GetDepositRoutingRequest;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  static GetDepositRoutingRequest create() => GetDepositRoutingRequest._();
+  @$core.override
+  GetDepositRoutingRequest createEmptyInstance() => create();
+  static $pb.PbList<GetDepositRoutingRequest> createRepeated() =>
+      $pb.PbList<GetDepositRoutingRequest>();
+  @$core.pragma('dart2js:noInline')
+  static GetDepositRoutingRequest getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<GetDepositRoutingRequest>(create);
+  static GetDepositRoutingRequest? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.String get userId => $_getSZ(0);
+  @$pb.TagNumber(1)
+  set userId($core.String value) => $_setString(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasUserId() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearUserId() => $_clearField(1);
+}
+
+class GetDepositRoutingResponse extends $pb.GeneratedMessage {
+  factory GetDepositRoutingResponse({
+    DepositRoutingPolicy? policy,
+    DepositRoutingPref? defaultPref,
+    $core.Iterable<DepositRoutingPref>? assetPrefs,
+  }) {
+    final result = create();
+    if (policy != null) result.policy = policy;
+    if (defaultPref != null) result.defaultPref = defaultPref;
+    if (assetPrefs != null) result.assetPrefs.addAll(assetPrefs);
+    return result;
+  }
+
+  GetDepositRoutingResponse._();
+
+  factory GetDepositRoutingResponse.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromBuffer(data, registry);
+  factory GetDepositRoutingResponse.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'GetDepositRoutingResponse',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'pb'),
+      createEmptyInstance: create)
+    ..aOM<DepositRoutingPolicy>(1, _omitFieldNames ? '' : 'policy',
+        subBuilder: DepositRoutingPolicy.create)
+    ..aOM<DepositRoutingPref>(2, _omitFieldNames ? '' : 'defaultPref',
+        subBuilder: DepositRoutingPref.create)
+    ..pc<DepositRoutingPref>(
+        3, _omitFieldNames ? '' : 'assetPrefs', $pb.PbFieldType.PM,
+        subBuilder: DepositRoutingPref.create)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  GetDepositRoutingResponse clone() =>
+      GetDepositRoutingResponse()..mergeFromMessage(this);
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  GetDepositRoutingResponse copyWith(
+          void Function(GetDepositRoutingResponse) updates) =>
+      super.copyWith((message) => updates(message as GetDepositRoutingResponse))
+          as GetDepositRoutingResponse;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  static GetDepositRoutingResponse create() => GetDepositRoutingResponse._();
+  @$core.override
+  GetDepositRoutingResponse createEmptyInstance() => create();
+  static $pb.PbList<GetDepositRoutingResponse> createRepeated() =>
+      $pb.PbList<GetDepositRoutingResponse>();
+  @$core.pragma('dart2js:noInline')
+  static GetDepositRoutingResponse getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<GetDepositRoutingResponse>(create);
+  static GetDepositRoutingResponse? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  DepositRoutingPolicy get policy => $_getN(0);
+  @$pb.TagNumber(1)
+  set policy(DepositRoutingPolicy value) => $_setField(1, value);
+  @$pb.TagNumber(1)
+  $core.bool hasPolicy() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearPolicy() => $_clearField(1);
+  @$pb.TagNumber(1)
+  DepositRoutingPolicy ensurePolicy() => $_ensure(0);
+
+  /// The "*" row. Absent means the customer has never configured anything,
+  /// which reads as "hold" everywhere.
+  @$pb.TagNumber(2)
+  DepositRoutingPref get defaultPref => $_getN(1);
+  @$pb.TagNumber(2)
+  set defaultPref(DepositRoutingPref value) => $_setField(2, value);
+  @$pb.TagNumber(2)
+  $core.bool hasDefaultPref() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearDefaultPref() => $_clearField(2);
+  @$pb.TagNumber(2)
+  DepositRoutingPref ensureDefaultPref() => $_ensure(1);
+
+  /// Per-asset overrides only — the "*" row is NOT repeated here.
+  @$pb.TagNumber(3)
+  $pb.PbList<DepositRoutingPref> get assetPrefs => $_getList(2);
+}
+
+class SetDepositRoutingPrefRequest extends $pb.GeneratedMessage {
+  factory SetDepositRoutingPrefRequest({
+    $core.String? userId,
+    $core.String? currency,
+    $core.String? mode,
+    $core.String? destinationKind,
+    $core.String? linkedAccountId,
+    $core.String? bankCode,
+    $core.String? accountNumber,
+    $core.String? accountName,
+    $core.String? transactionPin,
+    $core.String? idempotencyKey,
+  }) {
+    final result = create();
+    if (userId != null) result.userId = userId;
+    if (currency != null) result.currency = currency;
+    if (mode != null) result.mode = mode;
+    if (destinationKind != null) result.destinationKind = destinationKind;
+    if (linkedAccountId != null) result.linkedAccountId = linkedAccountId;
+    if (bankCode != null) result.bankCode = bankCode;
+    if (accountNumber != null) result.accountNumber = accountNumber;
+    if (accountName != null) result.accountName = accountName;
+    if (transactionPin != null) result.transactionPin = transactionPin;
+    if (idempotencyKey != null) result.idempotencyKey = idempotencyKey;
+    return result;
+  }
+
+  SetDepositRoutingPrefRequest._();
+
+  factory SetDepositRoutingPrefRequest.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromBuffer(data, registry);
+  factory SetDepositRoutingPrefRequest.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'SetDepositRoutingPrefRequest',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'pb'),
+      createEmptyInstance: create)
+    ..aOS(1, _omitFieldNames ? '' : 'userId')
+    ..aOS(2, _omitFieldNames ? '' : 'currency')
+    ..aOS(3, _omitFieldNames ? '' : 'mode')
+    ..aOS(4, _omitFieldNames ? '' : 'destinationKind')
+    ..aOS(5, _omitFieldNames ? '' : 'linkedAccountId')
+    ..aOS(6, _omitFieldNames ? '' : 'bankCode')
+    ..aOS(7, _omitFieldNames ? '' : 'accountNumber')
+    ..aOS(8, _omitFieldNames ? '' : 'accountName')
+    ..aOS(9, _omitFieldNames ? '' : 'transactionPin')
+    ..aOS(10, _omitFieldNames ? '' : 'idempotencyKey')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  SetDepositRoutingPrefRequest clone() =>
+      SetDepositRoutingPrefRequest()..mergeFromMessage(this);
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  SetDepositRoutingPrefRequest copyWith(
+          void Function(SetDepositRoutingPrefRequest) updates) =>
+      super.copyWith(
+              (message) => updates(message as SetDepositRoutingPrefRequest))
+          as SetDepositRoutingPrefRequest;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  static SetDepositRoutingPrefRequest create() =>
+      SetDepositRoutingPrefRequest._();
+  @$core.override
+  SetDepositRoutingPrefRequest createEmptyInstance() => create();
+  static $pb.PbList<SetDepositRoutingPrefRequest> createRepeated() =>
+      $pb.PbList<SetDepositRoutingPrefRequest>();
+  @$core.pragma('dart2js:noInline')
+  static SetDepositRoutingPrefRequest getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<SetDepositRoutingPrefRequest>(create);
+  static SetDepositRoutingPrefRequest? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.String get userId => $_getSZ(0);
+  @$pb.TagNumber(1)
+  set userId($core.String value) => $_setString(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasUserId() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearUserId() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $core.String get currency => $_getSZ(1);
+  @$pb.TagNumber(2)
+  set currency($core.String value) => $_setString(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasCurrency() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearCurrency() => $_clearField(2);
+
+  @$pb.TagNumber(3)
+  $core.String get mode => $_getSZ(2);
+  @$pb.TagNumber(3)
+  set mode($core.String value) => $_setString(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasMode() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearMode() => $_clearField(3);
+
+  @$pb.TagNumber(4)
+  $core.String get destinationKind => $_getSZ(3);
+  @$pb.TagNumber(4)
+  set destinationKind($core.String value) => $_setString(3, value);
+  @$pb.TagNumber(4)
+  $core.bool hasDestinationKind() => $_has(3);
+  @$pb.TagNumber(4)
+  void clearDestinationKind() => $_clearField(4);
+
+  @$pb.TagNumber(5)
+  $core.String get linkedAccountId => $_getSZ(4);
+  @$pb.TagNumber(5)
+  set linkedAccountId($core.String value) => $_setString(4, value);
+  @$pb.TagNumber(5)
+  $core.bool hasLinkedAccountId() => $_has(4);
+  @$pb.TagNumber(5)
+  void clearLinkedAccountId() => $_clearField(5);
+
+  @$pb.TagNumber(6)
+  $core.String get bankCode => $_getSZ(5);
+  @$pb.TagNumber(6)
+  set bankCode($core.String value) => $_setString(5, value);
+  @$pb.TagNumber(6)
+  $core.bool hasBankCode() => $_has(5);
+  @$pb.TagNumber(6)
+  void clearBankCode() => $_clearField(6);
+
+  @$pb.TagNumber(7)
+  $core.String get accountNumber => $_getSZ(6);
+  @$pb.TagNumber(7)
+  set accountNumber($core.String value) => $_setString(6, value);
+  @$pb.TagNumber(7)
+  $core.bool hasAccountNumber() => $_has(6);
+  @$pb.TagNumber(7)
+  void clearAccountNumber() => $_clearField(7);
+
+  @$pb.TagNumber(8)
+  $core.String get accountName => $_getSZ(7);
+  @$pb.TagNumber(8)
+  set accountName($core.String value) => $_setString(7, value);
+  @$pb.TagNumber(8)
+  $core.bool hasAccountName() => $_has(7);
+  @$pb.TagNumber(8)
+  void clearAccountName() => $_clearField(8);
+
+  /// Raw transaction PIN or a pre-minted verification token — the same field
+  /// carries either, as everywhere else in this service.
+  @$pb.TagNumber(9)
+  $core.String get transactionPin => $_getSZ(8);
+  @$pb.TagNumber(9)
+  set transactionPin($core.String value) => $_setString(8, value);
+  @$pb.TagNumber(9)
+  $core.bool hasTransactionPin() => $_has(8);
+  @$pb.TagNumber(9)
+  void clearTransactionPin() => $_clearField(9);
+
+  /// Binds a verification token to this change. Supply the same value used to
+  /// mint the token.
+  @$pb.TagNumber(10)
+  $core.String get idempotencyKey => $_getSZ(9);
+  @$pb.TagNumber(10)
+  set idempotencyKey($core.String value) => $_setString(9, value);
+  @$pb.TagNumber(10)
+  $core.bool hasIdempotencyKey() => $_has(9);
+  @$pb.TagNumber(10)
+  void clearIdempotencyKey() => $_clearField(10);
+}
+
+class SetDepositRoutingPrefResponse extends $pb.GeneratedMessage {
+  factory SetDepositRoutingPrefResponse({
+    DepositRoutingPref? pref,
+  }) {
+    final result = create();
+    if (pref != null) result.pref = pref;
+    return result;
+  }
+
+  SetDepositRoutingPrefResponse._();
+
+  factory SetDepositRoutingPrefResponse.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromBuffer(data, registry);
+  factory SetDepositRoutingPrefResponse.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'SetDepositRoutingPrefResponse',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'pb'),
+      createEmptyInstance: create)
+    ..aOM<DepositRoutingPref>(1, _omitFieldNames ? '' : 'pref',
+        subBuilder: DepositRoutingPref.create)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  SetDepositRoutingPrefResponse clone() =>
+      SetDepositRoutingPrefResponse()..mergeFromMessage(this);
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  SetDepositRoutingPrefResponse copyWith(
+          void Function(SetDepositRoutingPrefResponse) updates) =>
+      super.copyWith(
+              (message) => updates(message as SetDepositRoutingPrefResponse))
+          as SetDepositRoutingPrefResponse;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  static SetDepositRoutingPrefResponse create() =>
+      SetDepositRoutingPrefResponse._();
+  @$core.override
+  SetDepositRoutingPrefResponse createEmptyInstance() => create();
+  static $pb.PbList<SetDepositRoutingPrefResponse> createRepeated() =>
+      $pb.PbList<SetDepositRoutingPrefResponse>();
+  @$core.pragma('dart2js:noInline')
+  static SetDepositRoutingPrefResponse getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<SetDepositRoutingPrefResponse>(create);
+  static SetDepositRoutingPrefResponse? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  DepositRoutingPref get pref => $_getN(0);
+  @$pb.TagNumber(1)
+  set pref(DepositRoutingPref value) => $_setField(1, value);
+  @$pb.TagNumber(1)
+  $core.bool hasPref() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearPref() => $_clearField(1);
+  @$pb.TagNumber(1)
+  DepositRoutingPref ensurePref() => $_ensure(0);
+}
+
+/// Removing a per-asset override makes that asset fall back to the "*" default.
+/// Removing "*" itself returns the customer to "hold" everywhere.
+class DeleteDepositRoutingPrefRequest extends $pb.GeneratedMessage {
+  factory DeleteDepositRoutingPrefRequest({
+    $core.String? userId,
+    $core.String? currency,
+  }) {
+    final result = create();
+    if (userId != null) result.userId = userId;
+    if (currency != null) result.currency = currency;
+    return result;
+  }
+
+  DeleteDepositRoutingPrefRequest._();
+
+  factory DeleteDepositRoutingPrefRequest.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromBuffer(data, registry);
+  factory DeleteDepositRoutingPrefRequest.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'DeleteDepositRoutingPrefRequest',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'pb'),
+      createEmptyInstance: create)
+    ..aOS(1, _omitFieldNames ? '' : 'userId')
+    ..aOS(2, _omitFieldNames ? '' : 'currency')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  DeleteDepositRoutingPrefRequest clone() =>
+      DeleteDepositRoutingPrefRequest()..mergeFromMessage(this);
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  DeleteDepositRoutingPrefRequest copyWith(
+          void Function(DeleteDepositRoutingPrefRequest) updates) =>
+      super.copyWith(
+              (message) => updates(message as DeleteDepositRoutingPrefRequest))
+          as DeleteDepositRoutingPrefRequest;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  static DeleteDepositRoutingPrefRequest create() =>
+      DeleteDepositRoutingPrefRequest._();
+  @$core.override
+  DeleteDepositRoutingPrefRequest createEmptyInstance() => create();
+  static $pb.PbList<DeleteDepositRoutingPrefRequest> createRepeated() =>
+      $pb.PbList<DeleteDepositRoutingPrefRequest>();
+  @$core.pragma('dart2js:noInline')
+  static DeleteDepositRoutingPrefRequest getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<DeleteDepositRoutingPrefRequest>(
+          create);
+  static DeleteDepositRoutingPrefRequest? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.String get userId => $_getSZ(0);
+  @$pb.TagNumber(1)
+  set userId($core.String value) => $_setString(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasUserId() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearUserId() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $core.String get currency => $_getSZ(1);
+  @$pb.TagNumber(2)
+  set currency($core.String value) => $_setString(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasCurrency() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearCurrency() => $_clearField(2);
+}
+
+class DeleteDepositRoutingPrefResponse extends $pb.GeneratedMessage {
+  factory DeleteDepositRoutingPrefResponse({
+    $core.bool? success,
+  }) {
+    final result = create();
+    if (success != null) result.success = success;
+    return result;
+  }
+
+  DeleteDepositRoutingPrefResponse._();
+
+  factory DeleteDepositRoutingPrefResponse.fromBuffer(
+          $core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromBuffer(data, registry);
+  factory DeleteDepositRoutingPrefResponse.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'DeleteDepositRoutingPrefResponse',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'pb'),
+      createEmptyInstance: create)
+    ..aOB(1, _omitFieldNames ? '' : 'success')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  DeleteDepositRoutingPrefResponse clone() =>
+      DeleteDepositRoutingPrefResponse()..mergeFromMessage(this);
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  DeleteDepositRoutingPrefResponse copyWith(
+          void Function(DeleteDepositRoutingPrefResponse) updates) =>
+      super.copyWith(
+              (message) => updates(message as DeleteDepositRoutingPrefResponse))
+          as DeleteDepositRoutingPrefResponse;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  static DeleteDepositRoutingPrefResponse create() =>
+      DeleteDepositRoutingPrefResponse._();
+  @$core.override
+  DeleteDepositRoutingPrefResponse createEmptyInstance() => create();
+  static $pb.PbList<DeleteDepositRoutingPrefResponse> createRepeated() =>
+      $pb.PbList<DeleteDepositRoutingPrefResponse>();
+  @$core.pragma('dart2js:noInline')
+  static DeleteDepositRoutingPrefResponse getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<DeleteDepositRoutingPrefResponse>(
+          create);
+  static DeleteDepositRoutingPrefResponse? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.bool get success => $_getBF(0);
+  @$pb.TagNumber(1)
+  set success($core.bool value) => $_setBool(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasSuccess() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearSuccess() => $_clearField(1);
+}
+
+/// DepositRouting is one deposit's outcome — the receipt.
+class DepositRouting extends $pb.GeneratedMessage {
+  factory DepositRouting({
+    $core.String? id,
+    $core.String? depositReference,
+    $core.String? status,
+    $core.String? currency,
+    $core.String? depositAmount,
+    $core.String? fiatCurrency,
+    $fixnum.Int64? proceedsMinor,
+    $fixnum.Int64? feeMinor,
+    $fixnum.Int64? payoutMinor,
+    $core.String? destinationKind,
+    $core.String? bankCode,
+    $core.String? accountNumber,
+    $core.String? accountName,
+    $core.String? withdrawalReference,
+    $core.String? reason,
+    $1.Timestamp? createdAt,
+    $1.Timestamp? soldAt,
+    $1.Timestamp? completedAt,
+    $core.bool? terminal,
+  }) {
+    final result = create();
+    if (id != null) result.id = id;
+    if (depositReference != null) result.depositReference = depositReference;
+    if (status != null) result.status = status;
+    if (currency != null) result.currency = currency;
+    if (depositAmount != null) result.depositAmount = depositAmount;
+    if (fiatCurrency != null) result.fiatCurrency = fiatCurrency;
+    if (proceedsMinor != null) result.proceedsMinor = proceedsMinor;
+    if (feeMinor != null) result.feeMinor = feeMinor;
+    if (payoutMinor != null) result.payoutMinor = payoutMinor;
+    if (destinationKind != null) result.destinationKind = destinationKind;
+    if (bankCode != null) result.bankCode = bankCode;
+    if (accountNumber != null) result.accountNumber = accountNumber;
+    if (accountName != null) result.accountName = accountName;
+    if (withdrawalReference != null)
+      result.withdrawalReference = withdrawalReference;
+    if (reason != null) result.reason = reason;
+    if (createdAt != null) result.createdAt = createdAt;
+    if (soldAt != null) result.soldAt = soldAt;
+    if (completedAt != null) result.completedAt = completedAt;
+    if (terminal != null) result.terminal = terminal;
+    return result;
+  }
+
+  DepositRouting._();
+
+  factory DepositRouting.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromBuffer(data, registry);
+  factory DepositRouting.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'DepositRouting',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'pb'),
+      createEmptyInstance: create)
+    ..aOS(1, _omitFieldNames ? '' : 'id')
+    ..aOS(2, _omitFieldNames ? '' : 'depositReference')
+    ..aOS(3, _omitFieldNames ? '' : 'status')
+    ..aOS(4, _omitFieldNames ? '' : 'currency')
+    ..aOS(5, _omitFieldNames ? '' : 'depositAmount')
+    ..aOS(6, _omitFieldNames ? '' : 'fiatCurrency')
+    ..aInt64(7, _omitFieldNames ? '' : 'proceedsMinor')
+    ..aInt64(8, _omitFieldNames ? '' : 'feeMinor')
+    ..aInt64(9, _omitFieldNames ? '' : 'payoutMinor')
+    ..aOS(10, _omitFieldNames ? '' : 'destinationKind')
+    ..aOS(11, _omitFieldNames ? '' : 'bankCode')
+    ..aOS(12, _omitFieldNames ? '' : 'accountNumber')
+    ..aOS(13, _omitFieldNames ? '' : 'accountName')
+    ..aOS(14, _omitFieldNames ? '' : 'withdrawalReference')
+    ..aOS(15, _omitFieldNames ? '' : 'reason')
+    ..aOM<$1.Timestamp>(16, _omitFieldNames ? '' : 'createdAt',
+        subBuilder: $1.Timestamp.create)
+    ..aOM<$1.Timestamp>(17, _omitFieldNames ? '' : 'soldAt',
+        subBuilder: $1.Timestamp.create)
+    ..aOM<$1.Timestamp>(18, _omitFieldNames ? '' : 'completedAt',
+        subBuilder: $1.Timestamp.create)
+    ..aOB(19, _omitFieldNames ? '' : 'terminal')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  DepositRouting clone() => DepositRouting()..mergeFromMessage(this);
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  DepositRouting copyWith(void Function(DepositRouting) updates) =>
+      super.copyWith((message) => updates(message as DepositRouting))
+          as DepositRouting;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  static DepositRouting create() => DepositRouting._();
+  @$core.override
+  DepositRouting createEmptyInstance() => create();
+  static $pb.PbList<DepositRouting> createRepeated() =>
+      $pb.PbList<DepositRouting>();
+  @$core.pragma('dart2js:noInline')
+  static DepositRouting getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<DepositRouting>(create);
+  static DepositRouting? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.String get id => $_getSZ(0);
+  @$pb.TagNumber(1)
+  set id($core.String value) => $_setString(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasId() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearId() => $_clearField(1);
+
+  /// "DEP-{provider_event_id}" — the deposit that caused this, and the key that
+  /// makes a second attempt a no-op rather than a second sale.
+  @$pb.TagNumber(2)
+  $core.String get depositReference => $_getSZ(1);
+  @$pb.TagNumber(2)
+  set depositReference($core.String value) => $_setString(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasDepositReference() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearDepositReference() => $_clearField(2);
+
+  @$pb.TagNumber(3)
+  $core.String get status => $_getSZ(2);
+  @$pb.TagNumber(3)
+  set status($core.String value) => $_setString(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasStatus() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearStatus() => $_clearField(3);
+
+  @$pb.TagNumber(4)
+  $core.String get currency => $_getSZ(3);
+  @$pb.TagNumber(4)
+  set currency($core.String value) => $_setString(3, value);
+  @$pb.TagNumber(4)
+  $core.bool hasCurrency() => $_has(3);
+  @$pb.TagNumber(4)
+  void clearCurrency() => $_clearField(4);
+
+  /// The crypto in its own units, as a decimal STRING. An 18-dp coin does not
+  /// survive a float.
+  @$pb.TagNumber(5)
+  $core.String get depositAmount => $_getSZ(4);
+  @$pb.TagNumber(5)
+  set depositAmount($core.String value) => $_setString(4, value);
+  @$pb.TagNumber(5)
+  $core.bool hasDepositAmount() => $_has(4);
+  @$pb.TagNumber(5)
+  void clearDepositAmount() => $_clearField(5);
+
+  @$pb.TagNumber(6)
+  $core.String get fiatCurrency => $_getSZ(5);
+  @$pb.TagNumber(6)
+  set fiatCurrency($core.String value) => $_setString(5, value);
+  @$pb.TagNumber(6)
+  $core.bool hasFiatCurrency() => $_has(5);
+  @$pb.TagNumber(6)
+  void clearFiatCurrency() => $_clearField(6);
+
+  @$pb.TagNumber(7)
+  $fixnum.Int64 get proceedsMinor => $_getI64(6);
+  @$pb.TagNumber(7)
+  set proceedsMinor($fixnum.Int64 value) => $_setInt64(6, value);
+  @$pb.TagNumber(7)
+  $core.bool hasProceedsMinor() => $_has(6);
+  @$pb.TagNumber(7)
+  void clearProceedsMinor() => $_clearField(7);
+
+  @$pb.TagNumber(8)
+  $fixnum.Int64 get feeMinor => $_getI64(7);
+  @$pb.TagNumber(8)
+  set feeMinor($fixnum.Int64 value) => $_setInt64(7, value);
+  @$pb.TagNumber(8)
+  $core.bool hasFeeMinor() => $_has(7);
+  @$pb.TagNumber(8)
+  void clearFeeMinor() => $_clearField(8);
+
+  @$pb.TagNumber(9)
+  $fixnum.Int64 get payoutMinor => $_getI64(8);
+  @$pb.TagNumber(9)
+  set payoutMinor($fixnum.Int64 value) => $_setInt64(8, value);
+  @$pb.TagNumber(9)
+  $core.bool hasPayoutMinor() => $_has(8);
+  @$pb.TagNumber(9)
+  void clearPayoutMinor() => $_clearField(9);
+
+  @$pb.TagNumber(10)
+  $core.String get destinationKind => $_getSZ(9);
+  @$pb.TagNumber(10)
+  set destinationKind($core.String value) => $_setString(9, value);
+  @$pb.TagNumber(10)
+  $core.bool hasDestinationKind() => $_has(9);
+  @$pb.TagNumber(10)
+  void clearDestinationKind() => $_clearField(10);
+
+  @$pb.TagNumber(11)
+  $core.String get bankCode => $_getSZ(10);
+  @$pb.TagNumber(11)
+  set bankCode($core.String value) => $_setString(10, value);
+  @$pb.TagNumber(11)
+  $core.bool hasBankCode() => $_has(10);
+  @$pb.TagNumber(11)
+  void clearBankCode() => $_clearField(11);
+
+  @$pb.TagNumber(12)
+  $core.String get accountNumber => $_getSZ(11);
+  @$pb.TagNumber(12)
+  set accountNumber($core.String value) => $_setString(11, value);
+  @$pb.TagNumber(12)
+  $core.bool hasAccountNumber() => $_has(11);
+  @$pb.TagNumber(12)
+  void clearAccountNumber() => $_clearField(12);
+
+  @$pb.TagNumber(13)
+  $core.String get accountName => $_getSZ(12);
+  @$pb.TagNumber(13)
+  set accountName($core.String value) => $_setString(12, value);
+  @$pb.TagNumber(13)
+  $core.bool hasAccountName() => $_has(12);
+  @$pb.TagNumber(13)
+  void clearAccountName() => $_clearField(13);
+
+  @$pb.TagNumber(14)
+  $core.String get withdrawalReference => $_getSZ(13);
+  @$pb.TagNumber(14)
+  set withdrawalReference($core.String value) => $_setString(13, value);
+  @$pb.TagNumber(14)
+  $core.bool hasWithdrawalReference() => $_has(13);
+  @$pb.TagNumber(14)
+  void clearWithdrawalReference() => $_clearField(14);
+
+  /// Written for the customer and shown verbatim. Non-empty on below_minimum,
+  /// skipped_policy, sell_failed and payout_failed.
+  @$pb.TagNumber(15)
+  $core.String get reason => $_getSZ(14);
+  @$pb.TagNumber(15)
+  set reason($core.String value) => $_setString(14, value);
+  @$pb.TagNumber(15)
+  $core.bool hasReason() => $_has(14);
+  @$pb.TagNumber(15)
+  void clearReason() => $_clearField(15);
+
+  @$pb.TagNumber(16)
+  $1.Timestamp get createdAt => $_getN(15);
+  @$pb.TagNumber(16)
+  set createdAt($1.Timestamp value) => $_setField(16, value);
+  @$pb.TagNumber(16)
+  $core.bool hasCreatedAt() => $_has(15);
+  @$pb.TagNumber(16)
+  void clearCreatedAt() => $_clearField(16);
+  @$pb.TagNumber(16)
+  $1.Timestamp ensureCreatedAt() => $_ensure(15);
+
+  @$pb.TagNumber(17)
+  $1.Timestamp get soldAt => $_getN(16);
+  @$pb.TagNumber(17)
+  set soldAt($1.Timestamp value) => $_setField(17, value);
+  @$pb.TagNumber(17)
+  $core.bool hasSoldAt() => $_has(16);
+  @$pb.TagNumber(17)
+  void clearSoldAt() => $_clearField(17);
+  @$pb.TagNumber(17)
+  $1.Timestamp ensureSoldAt() => $_ensure(16);
+
+  @$pb.TagNumber(18)
+  $1.Timestamp get completedAt => $_getN(17);
+  @$pb.TagNumber(18)
+  set completedAt($1.Timestamp value) => $_setField(18, value);
+  @$pb.TagNumber(18)
+  $core.bool hasCompletedAt() => $_has(17);
+  @$pb.TagNumber(18)
+  void clearCompletedAt() => $_clearField(18);
+  @$pb.TagNumber(18)
+  $1.Timestamp ensureCompletedAt() => $_ensure(17);
+
+  /// True once nothing further will happen to this row. proceeds_in_wallet and
+  /// payout_failed are BOTH terminal and both mean the money is the customer's
+  /// and is in their Lazervault wallet — neither is a loss, and neither owes a
+  /// refund.
+  @$pb.TagNumber(19)
+  $core.bool get terminal => $_getBF(18);
+  @$pb.TagNumber(19)
+  set terminal($core.bool value) => $_setBool(18, value);
+  @$pb.TagNumber(19)
+  $core.bool hasTerminal() => $_has(18);
+  @$pb.TagNumber(19)
+  void clearTerminal() => $_clearField(19);
+}
+
+class ListDepositRoutingsRequest extends $pb.GeneratedMessage {
+  factory ListDepositRoutingsRequest({
+    $core.String? userId,
+    $core.int? limit,
+    $core.String? status,
+  }) {
+    final result = create();
+    if (userId != null) result.userId = userId;
+    if (limit != null) result.limit = limit;
+    if (status != null) result.status = status;
+    return result;
+  }
+
+  ListDepositRoutingsRequest._();
+
+  factory ListDepositRoutingsRequest.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromBuffer(data, registry);
+  factory ListDepositRoutingsRequest.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'ListDepositRoutingsRequest',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'pb'),
+      createEmptyInstance: create)
+    ..aOS(1, _omitFieldNames ? '' : 'userId')
+    ..a<$core.int>(2, _omitFieldNames ? '' : 'limit', $pb.PbFieldType.O3)
+    ..aOS(3, _omitFieldNames ? '' : 'status')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  ListDepositRoutingsRequest clone() =>
+      ListDepositRoutingsRequest()..mergeFromMessage(this);
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  ListDepositRoutingsRequest copyWith(
+          void Function(ListDepositRoutingsRequest) updates) =>
+      super.copyWith(
+              (message) => updates(message as ListDepositRoutingsRequest))
+          as ListDepositRoutingsRequest;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  static ListDepositRoutingsRequest create() => ListDepositRoutingsRequest._();
+  @$core.override
+  ListDepositRoutingsRequest createEmptyInstance() => create();
+  static $pb.PbList<ListDepositRoutingsRequest> createRepeated() =>
+      $pb.PbList<ListDepositRoutingsRequest>();
+  @$core.pragma('dart2js:noInline')
+  static ListDepositRoutingsRequest getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<ListDepositRoutingsRequest>(create);
+  static ListDepositRoutingsRequest? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.String get userId => $_getSZ(0);
+  @$pb.TagNumber(1)
+  set userId($core.String value) => $_setString(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasUserId() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearUserId() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $core.int get limit => $_getIZ(1);
+  @$pb.TagNumber(2)
+  set limit($core.int value) => $_setSignedInt32(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasLimit() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearLimit() => $_clearField(2);
+
+  @$pb.TagNumber(3)
+  $core.String get status => $_getSZ(2);
+  @$pb.TagNumber(3)
+  set status($core.String value) => $_setString(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasStatus() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearStatus() => $_clearField(3);
+}
+
+class ListDepositRoutingsResponse extends $pb.GeneratedMessage {
+  factory ListDepositRoutingsResponse({
+    $core.Iterable<DepositRouting>? routings,
+  }) {
+    final result = create();
+    if (routings != null) result.routings.addAll(routings);
+    return result;
+  }
+
+  ListDepositRoutingsResponse._();
+
+  factory ListDepositRoutingsResponse.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromBuffer(data, registry);
+  factory ListDepositRoutingsResponse.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'ListDepositRoutingsResponse',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'pb'),
+      createEmptyInstance: create)
+    ..pc<DepositRouting>(
+        1, _omitFieldNames ? '' : 'routings', $pb.PbFieldType.PM,
+        subBuilder: DepositRouting.create)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  ListDepositRoutingsResponse clone() =>
+      ListDepositRoutingsResponse()..mergeFromMessage(this);
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  ListDepositRoutingsResponse copyWith(
+          void Function(ListDepositRoutingsResponse) updates) =>
+      super.copyWith(
+              (message) => updates(message as ListDepositRoutingsResponse))
+          as ListDepositRoutingsResponse;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  static ListDepositRoutingsResponse create() =>
+      ListDepositRoutingsResponse._();
+  @$core.override
+  ListDepositRoutingsResponse createEmptyInstance() => create();
+  static $pb.PbList<ListDepositRoutingsResponse> createRepeated() =>
+      $pb.PbList<ListDepositRoutingsResponse>();
+  @$core.pragma('dart2js:noInline')
+  static ListDepositRoutingsResponse getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<ListDepositRoutingsResponse>(create);
+  static ListDepositRoutingsResponse? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $pb.PbList<DepositRouting> get routings => $_getList(0);
+}
+
 const $core.bool _omitFieldNames =
     $core.bool.fromEnvironment('protobuf.omit_field_names');
 const $core.bool _omitMessageNames =

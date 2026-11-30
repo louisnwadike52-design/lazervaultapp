@@ -1081,6 +1081,39 @@ class CryptoServiceClient extends $grpc.Client {
         options: options);
   }
 
+  /// Deposit routing: the standing "sell an arriving deposit and pay the naira
+  /// to my bank" instruction, and the receipt for each one. Setting a pref is
+  /// PIN-authorised because there is no PIN at payout time.
+  $grpc.ResponseFuture<$0.GetDepositRoutingResponse> getDepositRouting(
+    $0.GetDepositRoutingRequest request, {
+    $grpc.CallOptions? options,
+  }) {
+    return $createUnaryCall(_$getDepositRouting, request, options: options);
+  }
+
+  $grpc.ResponseFuture<$0.SetDepositRoutingPrefResponse> setDepositRoutingPref(
+    $0.SetDepositRoutingPrefRequest request, {
+    $grpc.CallOptions? options,
+  }) {
+    return $createUnaryCall(_$setDepositRoutingPref, request, options: options);
+  }
+
+  $grpc.ResponseFuture<$0.DeleteDepositRoutingPrefResponse>
+      deleteDepositRoutingPref(
+    $0.DeleteDepositRoutingPrefRequest request, {
+    $grpc.CallOptions? options,
+  }) {
+    return $createUnaryCall(_$deleteDepositRoutingPref, request,
+        options: options);
+  }
+
+  $grpc.ResponseFuture<$0.ListDepositRoutingsResponse> listDepositRoutings(
+    $0.ListDepositRoutingsRequest request, {
+    $grpc.CallOptions? options,
+  }) {
+    return $createUnaryCall(_$listDepositRoutings, request, options: options);
+  }
+
   // method descriptors
 
   static final _$getCryptos =
@@ -1755,6 +1788,27 @@ class CryptoServiceClient extends $grpc.Client {
       '/pb.CryptoService/AdminDeleteLearnLesson',
       ($0.AdminDeleteLearnLessonRequest value) => value.writeToBuffer(),
       $0.AdminDeleteLearnLessonResponse.fromBuffer);
+  static final _$getDepositRouting = $grpc.ClientMethod<
+          $0.GetDepositRoutingRequest, $0.GetDepositRoutingResponse>(
+      '/pb.CryptoService/GetDepositRouting',
+      ($0.GetDepositRoutingRequest value) => value.writeToBuffer(),
+      $0.GetDepositRoutingResponse.fromBuffer);
+  static final _$setDepositRoutingPref = $grpc.ClientMethod<
+          $0.SetDepositRoutingPrefRequest, $0.SetDepositRoutingPrefResponse>(
+      '/pb.CryptoService/SetDepositRoutingPref',
+      ($0.SetDepositRoutingPrefRequest value) => value.writeToBuffer(),
+      $0.SetDepositRoutingPrefResponse.fromBuffer);
+  static final _$deleteDepositRoutingPref = $grpc.ClientMethod<
+          $0.DeleteDepositRoutingPrefRequest,
+          $0.DeleteDepositRoutingPrefResponse>(
+      '/pb.CryptoService/DeleteDepositRoutingPref',
+      ($0.DeleteDepositRoutingPrefRequest value) => value.writeToBuffer(),
+      $0.DeleteDepositRoutingPrefResponse.fromBuffer);
+  static final _$listDepositRoutings = $grpc.ClientMethod<
+          $0.ListDepositRoutingsRequest, $0.ListDepositRoutingsResponse>(
+      '/pb.CryptoService/ListDepositRoutings',
+      ($0.ListDepositRoutingsRequest value) => value.writeToBuffer(),
+      $0.ListDepositRoutingsResponse.fromBuffer);
 }
 
 @$pb.GrpcServiceName('pb.CryptoService')
@@ -2916,6 +2970,42 @@ abstract class CryptoServiceBase extends $grpc.Service {
         ($core.List<$core.int> value) =>
             $0.AdminDeleteLearnLessonRequest.fromBuffer(value),
         ($0.AdminDeleteLearnLessonResponse value) => value.writeToBuffer()));
+    $addMethod($grpc.ServiceMethod<$0.GetDepositRoutingRequest,
+            $0.GetDepositRoutingResponse>(
+        'GetDepositRouting',
+        getDepositRouting_Pre,
+        false,
+        false,
+        ($core.List<$core.int> value) =>
+            $0.GetDepositRoutingRequest.fromBuffer(value),
+        ($0.GetDepositRoutingResponse value) => value.writeToBuffer()));
+    $addMethod($grpc.ServiceMethod<$0.SetDepositRoutingPrefRequest,
+            $0.SetDepositRoutingPrefResponse>(
+        'SetDepositRoutingPref',
+        setDepositRoutingPref_Pre,
+        false,
+        false,
+        ($core.List<$core.int> value) =>
+            $0.SetDepositRoutingPrefRequest.fromBuffer(value),
+        ($0.SetDepositRoutingPrefResponse value) => value.writeToBuffer()));
+    $addMethod($grpc.ServiceMethod<$0.DeleteDepositRoutingPrefRequest,
+            $0.DeleteDepositRoutingPrefResponse>(
+        'DeleteDepositRoutingPref',
+        deleteDepositRoutingPref_Pre,
+        false,
+        false,
+        ($core.List<$core.int> value) =>
+            $0.DeleteDepositRoutingPrefRequest.fromBuffer(value),
+        ($0.DeleteDepositRoutingPrefResponse value) => value.writeToBuffer()));
+    $addMethod($grpc.ServiceMethod<$0.ListDepositRoutingsRequest,
+            $0.ListDepositRoutingsResponse>(
+        'ListDepositRoutings',
+        listDepositRoutings_Pre,
+        false,
+        false,
+        ($core.List<$core.int> value) =>
+            $0.ListDepositRoutingsRequest.fromBuffer(value),
+        ($0.ListDepositRoutingsResponse value) => value.writeToBuffer()));
   }
 
   $async.Future<$0.GetCryptosResponse> getCryptos_Pre($grpc.ServiceCall $call,
@@ -4089,4 +4179,40 @@ abstract class CryptoServiceBase extends $grpc.Service {
 
   $async.Future<$0.AdminDeleteLearnLessonResponse> adminDeleteLearnLesson(
       $grpc.ServiceCall call, $0.AdminDeleteLearnLessonRequest request);
+
+  $async.Future<$0.GetDepositRoutingResponse> getDepositRouting_Pre(
+      $grpc.ServiceCall $call,
+      $async.Future<$0.GetDepositRoutingRequest> $request) async {
+    return getDepositRouting($call, await $request);
+  }
+
+  $async.Future<$0.GetDepositRoutingResponse> getDepositRouting(
+      $grpc.ServiceCall call, $0.GetDepositRoutingRequest request);
+
+  $async.Future<$0.SetDepositRoutingPrefResponse> setDepositRoutingPref_Pre(
+      $grpc.ServiceCall $call,
+      $async.Future<$0.SetDepositRoutingPrefRequest> $request) async {
+    return setDepositRoutingPref($call, await $request);
+  }
+
+  $async.Future<$0.SetDepositRoutingPrefResponse> setDepositRoutingPref(
+      $grpc.ServiceCall call, $0.SetDepositRoutingPrefRequest request);
+
+  $async.Future<$0.DeleteDepositRoutingPrefResponse>
+      deleteDepositRoutingPref_Pre($grpc.ServiceCall $call,
+          $async.Future<$0.DeleteDepositRoutingPrefRequest> $request) async {
+    return deleteDepositRoutingPref($call, await $request);
+  }
+
+  $async.Future<$0.DeleteDepositRoutingPrefResponse> deleteDepositRoutingPref(
+      $grpc.ServiceCall call, $0.DeleteDepositRoutingPrefRequest request);
+
+  $async.Future<$0.ListDepositRoutingsResponse> listDepositRoutings_Pre(
+      $grpc.ServiceCall $call,
+      $async.Future<$0.ListDepositRoutingsRequest> $request) async {
+    return listDepositRoutings($call, await $request);
+  }
+
+  $async.Future<$0.ListDepositRoutingsResponse> listDepositRoutings(
+      $grpc.ServiceCall call, $0.ListDepositRoutingsRequest request);
 }
