@@ -1,0 +1,7 @@
+Improvements and fixes:
+
+• Money coming in now shows who sent it. Bank transfers into your account name the sender instead of just saying "Bank transfer deposit", and your past transfers have been updated too
+
+• Amounts in alerts are now grouped for easier reading — ₦1,234,567.89 rather than ₦1234567.89
+
+Thank you for using Lazervault.
