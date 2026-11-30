@@ -88,6 +88,9 @@ class DepositRoutingState extends Equatable {
   /// The destination every unconfigured asset currently resolves to.
   bool get defaultIsBank => defaultPref?.mode == 'bank';
 
+  /// Whether the default sells into the Lazervault wallet.
+  bool get defaultIsWallet => defaultPref?.mode == 'wallet';
+
   /// Remaining daily allowance in minor units, or null when uncapped.
   int? get dailyRemainingMinor {
     final p = policy;

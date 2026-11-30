@@ -33,6 +33,27 @@ extension CryptoDepositRoutingCalls on CryptoGrpcClient {
     return _client.setDepositRoutingPref(request, options: options);
   }
 
+  /// Sells an arriving deposit and leaves the naira in the customer's own
+  /// Lazervault account.
+  ///
+  /// NEEDS A PIN, unlike holdDepositsInWallet: this one SELLS their crypto.
+  /// 'hold' is the only mode that needs none, because it does nothing. No
+  /// destination, no transfer fee, no payout rail — it stops at the credit the
+  /// sell already performs.
+  Future<SetDepositRoutingPrefResponse> routeDepositsToLazervaultWallet({
+    required String currency,
+    required String transactionPin,
+    String idempotencyKey = '',
+  }) async {
+    final options = await _callOptionsHelper.withAuth();
+    final request = SetDepositRoutingPrefRequest()
+      ..currency = currency
+      ..mode = 'wallet'
+      ..transactionPin = transactionPin
+      ..idempotencyKey = idempotencyKey;
+    return _client.setDepositRoutingPref(request, options: options);
+  }
+
   /// Points an asset (or `*`) at a bank account the customer has linked.
   ///
   /// [transactionPin] may be a raw PIN or a pre-minted verification token; when

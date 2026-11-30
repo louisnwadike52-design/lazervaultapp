@@ -11,10 +11,12 @@ class _DefaultRow extends StatelessWidget {
       title: 'All coins',
       subtitle: _describe(state.defaultPref),
       saving: state.saving,
-      isBank: state.defaultIsBank,
+      mode: state.defaultPref?.mode ?? 'hold',
       onKeep: () => context
           .read<DepositRoutingCubit>()
           .holdInWallet(DepositRoutingCubit.globalCurrency),
+      onKeepInLazervault: () =>
+          _sellToLazervaultWallet(context, DepositRoutingCubit.globalCurrency),
       onSendToBank: () => _chooseAndSave(
         context,
         state,
@@ -38,9 +40,11 @@ class _AssetRow extends StatelessWidget {
         title: pref.currency.toUpperCase(),
         subtitle: _describe(pref),
         saving: state.saving,
-        isBank: pref.mode == 'bank',
+        mode: pref.mode,
         onKeep: () =>
             context.read<DepositRoutingCubit>().holdInWallet(pref.currency),
+        onKeepInLazervault: () =>
+            _sellToLazervaultWallet(context, pref.currency),
         onSendToBank: () => _chooseAndSave(context, state, pref.currency),
         onFollowDefault: () => context
             .read<DepositRoutingCubit>()
@@ -56,8 +60,9 @@ class _RoutingCard extends StatelessWidget {
     required this.title,
     required this.subtitle,
     required this.saving,
-    required this.isBank,
+    required this.mode,
     required this.onKeep,
+    required this.onKeepInLazervault,
     required this.onSendToBank,
     this.onFollowDefault,
   });
@@ -65,14 +70,16 @@ class _RoutingCard extends StatelessWidget {
   final String title;
   final String subtitle;
   final bool saving;
+  final VoidCallback onKeepInLazervault;
 
-  /// true = send to bank, false = keep in wallet, NULL = this row has made no
-  /// choice of its own and is inheriting the default.
+  /// 'hold' | 'wallet' | 'bank', or EMPTY when this row has made no choice of
+  /// its own and is inheriting the default.
   ///
-  /// Null is a real third state, not a missing bool. A coin following a 'bank'
-  /// default rendered with isBank:false would highlight "Keep in wallet" —
-  /// reporting the opposite of what will actually happen to the money.
-  final bool? isBank;
+  /// A string rather than a bool because there are now three answers, and
+  /// empty is a real fourth state: a coin following a 'bank' default must not
+  /// highlight "Keep as crypto", which is the opposite of what happens to the
+  /// money.
+  final String mode;
   final VoidCallback onKeep;
   final VoidCallback onSendToBank;
   final VoidCallback? onFollowDefault;
@@ -110,24 +117,30 @@ class _RoutingCard extends StatelessWidget {
               style:
                   GoogleFonts.inter(fontSize: 12.sp, height: 1.4, color: _sub)),
           SizedBox(height: 12.h),
-          Row(
-            children: [
-              Expanded(
-                child: _choice(
-                  label: 'Keep in wallet',
-                  selected: isBank == false,
-                  onTap: saving ? null : onKeep,
-                ),
-              ),
-              SizedBox(width: 8.w),
-              Expanded(
-                child: _choice(
-                  label: isBank == true ? 'Change bank' : 'Send to bank',
-                  selected: isBank == true,
-                  onTap: saving ? null : onSendToBank,
-                ),
-              ),
-            ],
+          // THREE ANSWERS, in the order the money travels: leave the coin
+          // alone, sell it and stop here, sell it and send it out. Stacked
+          // rather than in one row because three labels of this length do not
+          // fit side by side at 400px, and a truncated money choice is worse
+          // than a taller card.
+          _choice(
+            label: 'Keep as crypto',
+            help: 'Stays in your crypto wallet',
+            selected: mode == 'hold',
+            onTap: saving ? null : onKeep,
+          ),
+          SizedBox(height: 8.h),
+          _choice(
+            label: 'Sell to my Lazervault wallet',
+            help: 'Naira lands here, ready to spend — no transfer fee',
+            selected: mode == 'wallet',
+            onTap: saving ? null : onKeepInLazervault,
+          ),
+          SizedBox(height: 8.h),
+          _choice(
+            label: mode == 'bank' ? 'Change bank' : 'Sell to my bank',
+            help: 'Naira is transferred out; the transfer fee comes off it',
+            selected: mode == 'bank',
+            onTap: saving ? null : onSendToBank,
           ),
         ],
       ),
@@ -136,6 +149,7 @@ class _RoutingCard extends StatelessWidget {
 
   Widget _choice({
     required String label,
+    required String help,
     required bool selected,
     required VoidCallback? onTap,
   }) {
@@ -143,17 +157,48 @@ class _RoutingCard extends StatelessWidget {
       onTap: onTap,
       borderRadius: BorderRadius.circular(10.r),
       child: Container(
-        padding: EdgeInsets.symmetric(vertical: 11.h),
-        alignment: Alignment.center,
+        width: double.infinity,
+        padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
         decoration: BoxDecoration(
           color: selected ? _accent : Colors.white.withValues(alpha: 0.06),
           borderRadius: BorderRadius.circular(10.r),
         ),
-        child: Text(label,
-            style: GoogleFonts.inter(
-                fontSize: 12.sp,
-                fontWeight: FontWeight.w600,
-                color: onTap == null ? _sub : Colors.white)),
+        child: Row(
+          children: [
+            Icon(
+              selected
+                  ? Icons.radio_button_checked
+                  : Icons.radio_button_unchecked,
+              size: 16.sp,
+              color: onTap == null
+                  ? _sub
+                  : (selected ? Colors.white : Colors.white54),
+            ),
+            SizedBox(width: 10.w),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(label,
+                      style: GoogleFonts.inter(
+                          fontSize: 12.sp,
+                          fontWeight: FontWeight.w600,
+                          color: onTap == null ? _sub : Colors.white)),
+                  SizedBox(height: 1.h),
+                  // THE FEE DIFFERENCE IS SAID ON THE CONTROL, not buried in a
+                  // receipt afterwards. It is the only thing separating the
+                  // two selling options, and a customer choosing between them
+                  // cannot otherwise know one costs money.
+                  Text(help,
+                      style: GoogleFonts.inter(
+                          fontSize: 10.sp,
+                          height: 1.3,
+                          color: selected ? Colors.white70 : _sub)),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -161,7 +206,16 @@ class _RoutingCard extends StatelessWidget {
 
 /// Says what an instruction currently does, in the customer's terms.
 String _describe(DepositRoutingPref? pref) {
-  if (pref == null || pref.mode != 'bank') {
+  if (pref == null || pref.mode == 'hold') {
+    return 'Deposits stay in your crypto wallet.';
+  }
+  if (pref.mode == 'wallet') {
+    return 'Sold on arrival; the naira lands in your Lazervault wallet, '
+        'ready to spend. No transfer fee.';
+  }
+  if (pref.mode != 'bank') {
+    // An unrecognised mode: say nothing about where the money goes rather
+    // than guessing. A wrong claim here is a claim about their money.
     return 'Deposits stay in your crypto wallet.';
   }
   final where = pref.accountName.trim().isNotEmpty
@@ -172,6 +226,28 @@ String _describe(DepositRoutingPref? pref) {
       : '';
   return 'Sold on arrival, naira sent to $where$tail. '
       'The transfer fee comes out of the proceeds.';
+}
+
+/// Sells an arriving deposit into the customer's own Lazervault wallet.
+///
+/// NO DESTINATION SHEET — there is no destination. Just the PIN, because this
+/// still sells their crypto with nobody present. The confirmation names the
+/// difference from the bank option, since that is the only thing separating
+/// them and it costs money.
+Future<void> _sellToLazervaultWallet(
+    BuildContext context, String currency) async {
+  final cubit = context.read<DepositRoutingCubit>();
+  final pin = await showTransactionPinModal(
+    context,
+    title: 'Sell deposits into your wallet',
+    message: 'When this arrives we will sell it and put the naira in your '
+        'Lazervault wallet, ready to spend or withdraw. No transfer fee. '
+        'We will not ask for your PIN again when a deposit arrives.',
+  );
+  if (pin == null || pin.trim().isEmpty) return;
+  // The screen may be gone after the sheet; see the note in _chooseAndSave.
+  if (cubit.isClosed) return;
+  await cubit.routeToLazervaultWallet(currency: currency, transactionPin: pin);
 }
 
 /// Picks a destination, takes the PIN, and saves.
@@ -339,6 +415,14 @@ String _outcome(DepositRouting r) {
           '${_naira(r.payoutMinor.toInt())} sent to '
           '${r.accountName.isNotEmpty ? r.accountName : 'your bank'}.';
     case 'proceeds_in_wallet':
+      // THE SAME STATUS, TWO MEANINGS. For a wallet routing this is exactly
+      // what was asked for; for a bank routing it is the fallback. Reporting
+      // the first with the second's wording reads as a failure on a feature
+      // that worked.
+      if (r.mode == 'wallet') {
+        return 'Sold for ${_naira(r.proceedsMinor.toInt())}, now in your '
+            'Lazervault wallet.';
+      }
       return 'Sold for ${_naira(r.proceedsMinor.toInt())}. The transfer to '
           'your bank did not go through, so the money is in your Lazervault '
           'wallet.';
@@ -413,13 +497,14 @@ class _NewAssetRow extends StatelessWidget {
         subtitle: 'Follows your default — '
             '${state.defaultIsBank ? 'sold and sent to your bank.' : 'stays in your crypto wallet.'}',
         saving: state.saving,
-        // NEITHER choice selected: this coin has made no choice of its own.
-        // Highlighting one would misreport an inherited answer as a decision
-        // the customer made for this coin — and if the default is 'bank', it
-        // would highlight the wrong one.
-        isBank: null,
+        // NO choice selected: this coin has made none of its own. Highlighting
+        // one would misreport an inherited answer as a decision the customer
+        // made for this coin — and with three options it would be wrong two
+        // times out of three.
+        mode: '',
         onKeep: () =>
             context.read<DepositRoutingCubit>().holdInWallet(currency),
+        onKeepInLazervault: () => _sellToLazervaultWallet(context, currency),
         onSendToBank: () => _chooseAndSave(context, state, currency),
       ),
     );

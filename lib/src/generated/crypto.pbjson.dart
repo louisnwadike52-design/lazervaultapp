@@ -8047,6 +8047,7 @@ const DepositRouting$json = {
       '10': 'completedAt'
     },
     {'1': 'terminal', '3': 19, '4': 1, '5': 8, '10': 'terminal'},
+    {'1': 'mode', '3': 20, '4': 1, '5': 9, '10': 'mode'},
   ],
 };
 
@@ -8065,7 +8066,7 @@ final $typed_data.Uint8List depositRoutingDescriptor = $convert.base64Decode(
     'Z2xlLnByb3RvYnVmLlRpbWVzdGFtcFIJY3JlYXRlZEF0EjMKB3NvbGRfYXQYESABKAsyGi5nb2'
     '9nbGUucHJvdG9idWYuVGltZXN0YW1wUgZzb2xkQXQSPQoMY29tcGxldGVkX2F0GBIgASgLMhou'
     'Z29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcFILY29tcGxldGVkQXQSGgoIdGVybWluYWwYEyABKA'
-    'hSCHRlcm1pbmFs');
+    'hSCHRlcm1pbmFsEhIKBG1vZGUYFCABKAlSBG1vZGU=');
 
 @$core.Deprecated('Use listDepositRoutingsRequestDescriptor instead')
 const ListDepositRoutingsRequest$json = {

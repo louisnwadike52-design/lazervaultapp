@@ -32005,6 +32005,7 @@ class DepositRouting extends $pb.GeneratedMessage {
     $1.Timestamp? soldAt,
     $1.Timestamp? completedAt,
     $core.bool? terminal,
+    $core.String? mode,
   }) {
     final result = create();
     if (id != null) result.id = id;
@@ -32027,6 +32028,7 @@ class DepositRouting extends $pb.GeneratedMessage {
     if (soldAt != null) result.soldAt = soldAt;
     if (completedAt != null) result.completedAt = completedAt;
     if (terminal != null) result.terminal = terminal;
+    if (mode != null) result.mode = mode;
     return result;
   }
 
@@ -32065,6 +32067,7 @@ class DepositRouting extends $pb.GeneratedMessage {
     ..aOM<$1.Timestamp>(18, _omitFieldNames ? '' : 'completedAt',
         subBuilder: $1.Timestamp.create)
     ..aOB(19, _omitFieldNames ? '' : 'terminal')
+    ..aOS(20, _omitFieldNames ? '' : 'mode')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -32274,6 +32277,22 @@ class DepositRouting extends $pb.GeneratedMessage {
   $core.bool hasTerminal() => $_has(18);
   @$pb.TagNumber(19)
   void clearTerminal() => $_clearField(19);
+
+  /// What the customer asked for: "bank" or "wallet". Never "hold" — a hold
+  /// writes no routing at all.
+  ///
+  /// It decides what proceeds_in_wallet MEANS. For a wallet routing that is the
+  /// ending the customer chose; for a bank routing it is the fallback after a
+  /// transfer did not run. Without this the app would have to render one status
+  /// two ways with no way to tell which.
+  @$pb.TagNumber(20)
+  $core.String get mode => $_getSZ(19);
+  @$pb.TagNumber(20)
+  set mode($core.String value) => $_setString(19, value);
+  @$pb.TagNumber(20)
+  $core.bool hasMode() => $_has(19);
+  @$pb.TagNumber(20)
+  void clearMode() => $_clearField(20);
 }
 
 class ListDepositRoutingsRequest extends $pb.GeneratedMessage {

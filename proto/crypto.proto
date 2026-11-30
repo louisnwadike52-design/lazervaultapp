@@ -3010,6 +3010,15 @@ message DepositRouting {
   // and is in their Lazervault wallet — neither is a loss, and neither owes a
   // refund.
   bool terminal = 19;
+
+  // What the customer asked for: "bank" or "wallet". Never "hold" — a hold
+  // writes no routing at all.
+  //
+  // It decides what proceeds_in_wallet MEANS. For a wallet routing that is the
+  // ending the customer chose; for a bank routing it is the fallback after a
+  // transfer did not run. Without this the app would have to render one status
+  // two ways with no way to tell which.
+  string mode = 20;
 }
 
 message ListDepositRoutingsRequest {

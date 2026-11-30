@@ -98,6 +98,19 @@ class DepositRoutingCubit extends Cubit<DepositRoutingState> {
               ? 'Deposits will stay in your crypto wallet.'
               : 'Deposits of this coin will stay in your crypto wallet.');
 
+  /// Sells an arriving deposit and keeps the naira in the Lazervault wallet.
+  Future<void> routeToLazervaultWallet({
+    required String currency,
+    required String transactionPin,
+  }) =>
+      _write(
+        () => _client.routeDepositsToLazervaultWallet(
+          currency: currency,
+          transactionPin: transactionPin,
+        ),
+        notice: 'Deposits will be sold into your Lazervault wallet.',
+      );
+
   /// Points an asset — or `*` — at a bank the customer has linked.
   Future<void> routeToLinkedAccount({
     required String currency,
