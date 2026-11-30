@@ -38,9 +38,7 @@ import '../widgets/crypto_shimmer_loading.dart';
 import '../widgets/crypto_asset_avatar.dart';
 import '../widgets/watchlist_manager_sheet.dart';
 import '../../../../generated/crypto.pb.dart' show PriceAlert;
-import 'package:lazervault/core/config/feature_flags.dart';
-import 'package:lazervault/src/features/authentication/cubit/authentication_cubit.dart';
-import 'package:lazervault/src/features/authentication/cubit/authentication_state.dart';
+import 'deposit_routing_gate.dart';
 import 'deposit_routing_screen.dart';
 
 import 'package:lazervault/core/widgets/app_bottom_sheet.dart';
@@ -294,6 +292,14 @@ class _CryptoScreenState extends State<CryptoScreen>
                   onPressed: () => _showSearchBottomSheet(),
                 ),
               ),
+              // Crypto settings — currently "where an arriving deposit goes".
+              //
+              // AT THE TOP, because the Crypto Tools card was the only entry
+              // and it sits ~1,400 lines down this screen, below the portfolio,
+              // the assets, recent activity, market data AND the watchlist. A
+              // standing instruction about where money lands is not something
+              // somebody scrolls past four sections to find.
+              cryptoSettingsButton(context),
             ],
           ),
         ],

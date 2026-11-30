@@ -43,22 +43,12 @@ class _AssetDepositRoutingRowState extends State<AssetDepositRoutingRow> {
     // of side effects.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      if (!_routingVisible()) {
+      if (!cryptoDepositRoutingVisible(context)) {
         setState(() => _gated = true);
         return;
       }
       _resolve();
     });
-  }
-
-  /// Whether this customer may see the control at all.
-  bool _routingVisible() {
-    final auth = context.read<AuthenticationCubit>().state;
-    final email =
-        auth is AuthenticationSuccess ? auth.profile.user.email : null;
-    final userId = auth is AuthenticationSuccess ? auth.profile.user.id : null;
-    return FeatureFlags.cryptoDepositRoutingAvailable(
-        email: email, userId: userId);
   }
 
   /// Reads the stored answer for this coin — its own instruction if it has
