@@ -1,0 +1,9 @@
+Improvements and fixes:
+
+• A settings button at the top of the Crypto page, for choosing where an arriving crypto deposit goes
+
+• Deposit settings now offer three choices per coin: keep it as crypto, sell it and send the naira to your bank, or sell it into your Lazervault wallet
+
+• The choice shown on each coin's deposit screen now matches what will actually happen with the deposit
+
+Thank you for using Lazervault.
