@@ -8,8 +8,14 @@ class _DefaultRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return _RoutingCard(
-      title: 'All coins',
-      subtitle: _describe(state.defaultPref),
+      title: 'Every coin',
+      // The scope is repeated ON the card, not left to the notice above it:
+      // the notice can be scrolled past, and this is the control that decides
+      // what happens to a coin the customer has not thought about.
+      subtitle: [
+        _describe(state.defaultPref),
+        if (state.scopeSentence.isNotEmpty) state.scopeSentence,
+      ].join(' '),
       saving: state.saving,
       mode: state.defaultPref?.mode ?? 'hold',
       onKeep: () => context
@@ -38,7 +44,22 @@ class _AssetRow extends StatelessWidget {
       padding: EdgeInsets.only(bottom: 8.h),
       child: _RoutingCard(
         title: pref.currency.toUpperCase(),
-        subtitle: _describe(pref),
+        // AN INERT OVERRIDE IS SAID TO BE INERT.
+        //
+        // The server stores a per-coin answer for ANY symbol, deliberately: a
+        // customer may set one up before the operator enables that coin, and
+        // refusing it would lose the instruction. But a stored instruction
+        // that the policy currently excludes does nothing, and rendering it
+        // like a working one tells the customer their coin will be sold when
+        // it will not be. Pre-configuration is legitimate; pretending it is
+        // live is not.
+        subtitle: [
+          _describe(pref),
+          if (pref.mode != 'hold' && !state.routableAssetsCover(pref.currency))
+            '${pref.currency.toUpperCase()} is not set up for automatic '
+                'selling at the moment, so it stays as crypto until that '
+                'changes.',
+        ].join(' '),
         saving: state.saving,
         mode: pref.mode,
         onKeep: () =>
@@ -461,7 +482,12 @@ List<Widget> _perCoinSection(DepositRoutingState state, String? focus) {
   final hasFocused =
       focused.isNotEmpty && prefs.any((p) => p.currency == focused);
 
-  if (prefs.isEmpty && focused.isEmpty) return const [];
+  // THE SECTION RENDERS EVEN WITH NOTHING IN IT, because it carries the only
+  // way to add one. It used to return early when there were no overrides and
+  // no focused coin — so a customer who opened this screen from Crypto Tools
+  // (rather than from a coin's deposit sheet) had no way to say "keep my BTC
+  // but sell my USDT" at all. The primary surface was a dead end for the
+  // feature's whole point.
 
   if (focused.isNotEmpty && hasFocused) {
     prefs.sort((a, b) {
@@ -478,6 +504,7 @@ List<Widget> _perCoinSection(DepositRoutingState state, String? focus) {
     // follows the default until then, which is what the row says.
     if (focused.isNotEmpty && !hasFocused) _NewAssetRow(currency: focused),
     ...prefs.map((p) => _AssetRow(pref: p)),
+    _AddCoinOverride(alreadySet: prefs.map((p) => p.currency).toSet()),
     SizedBox(height: 20.h),
   ];
 }
@@ -509,4 +536,110 @@ class _NewAssetRow extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The way to give one coin its own answer, from this screen.
+///
+/// WHY IT IS HERE AND NOT ONLY ON THE DEPOSIT SHEET. Setting a rule beside a
+/// coin's deposit address is the natural moment, and that path works — but it
+/// is not the only moment. A customer who has decided "sell my USDT, keep my
+/// BTC" opens this screen to do it, and before this there was nothing to tap:
+/// the per-coin section only ever listed overrides that already existed.
+class _AddCoinOverride extends StatelessWidget {
+  const _AddCoinOverride({required this.alreadySet});
+  final Set<String> alreadySet;
+
+  @override
+  Widget build(BuildContext context) {
+    final state = context.watch<DepositRoutingCubit>().state;
+    // Only coins the operator's policy will actually sell. Offering one it
+    // excludes would let the customer set a rule that silently does nothing —
+    // and they would have no way to tell the difference.
+    final choices = state.routableAssets
+        .where((c) => !alreadySet.contains(c))
+        .toList()
+      ..sort();
+
+    // When the policy is not an enumerable list ('all' or 'stablecoins') the
+    // app cannot name the coins — only the server knows which qualify. Point
+    // at the path that always works rather than inventing a list.
+    if (choices.isEmpty) {
+      final why = state.policy?.assetMode == 'selected'
+          ? 'Every coin set up for automatic selling already has its own answer.'
+          : 'To give one coin a different answer, open that coin and tap '
+              '“When it arrives”.';
+      return Padding(
+        padding: EdgeInsets.only(top: 4.h),
+        child: Text(why,
+            style:
+                GoogleFonts.inter(fontSize: 11.sp, height: 1.4, color: _sub)),
+      );
+    }
+
+    return Padding(
+      padding: EdgeInsets.only(top: 4.h),
+      child: TextButton(
+        onPressed: state.saving ? null : () => _pickCoin(context, choices),
+        child: Text('Set one coin differently',
+            style: GoogleFonts.inter(fontSize: 12.sp)),
+      ),
+    );
+  }
+}
+
+/// Asks which coin, then hands straight to the same three-way card by
+/// focusing it — so there is ONE place a per-coin answer is chosen, not two.
+Future<void> _pickCoin(BuildContext context, List<String> choices) async {
+  final picked = await showAppBottomSheet<String>(
+    context: context,
+    backgroundColor: Colors.transparent,
+    builder: (sheetCtx) => Container(
+      padding: EdgeInsets.fromLTRB(20.w, 18.h, 20.w, 24.h),
+      decoration: BoxDecoration(
+        color: _card,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20.r)),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('Which coin?',
+              style: GoogleFonts.inter(
+                  fontSize: 16.sp,
+                  fontWeight: FontWeight.w600,
+                  color: Colors.white)),
+          SizedBox(height: 4.h),
+          Text(
+              'Only coins set up for automatic selling are listed. Anything '
+              'else always stays as crypto.',
+              style:
+                  GoogleFonts.inter(fontSize: 11.sp, height: 1.4, color: _sub)),
+          SizedBox(height: 14.h),
+          ...choices.map((c) => InkWell(
+                onTap: () => Navigator.of(sheetCtx).pop(c),
+                borderRadius: BorderRadius.circular(10.r),
+                child: Padding(
+                  padding: EdgeInsets.symmetric(vertical: 11.h),
+                  child: Row(children: [
+                    Text(c.toUpperCase(),
+                        style: GoogleFonts.inter(
+                            fontSize: 14.sp,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.white)),
+                    const Spacer(),
+                    Icon(Icons.chevron_right_rounded,
+                        size: 20.sp, color: Colors.white38),
+                  ]),
+                ),
+              )),
+        ],
+      ),
+    ),
+  );
+  if (picked == null || !context.mounted) return;
+  // Re-enter THIS screen focused on the coin, so the three-way card is the
+  // single place a per-coin answer is made. Duplicating the three choices in
+  // this sheet would be a second copy of the control that decides where
+  // somebody's money goes.
+  await Get.to(() => DepositRoutingScreen(focusCurrency: picked));
 }

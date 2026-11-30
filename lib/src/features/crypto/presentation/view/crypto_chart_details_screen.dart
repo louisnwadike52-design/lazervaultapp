@@ -90,6 +90,7 @@ class _CryptoChartDetailsScreenState extends State<CryptoChartDetailsScreen> {
   // Drawing data
   final List<DrawingElement> _drawings = [];
   DrawingElement? _currentDrawing;
+
   /// True between touch-down on the chart with a drawing tool selected and
   /// the lift that commits it.
   ///

@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:lazervault/core/utils/currency_formatter.dart';
+import 'package:lazervault/core/widgets/app_bottom_sheet.dart';
 import 'package:lazervault/src/features/transaction_pin/widgets/transaction_pin_modal.dart';
 
 import '../../../../../core/services/injection_container.dart';
@@ -140,6 +141,16 @@ class _PolicyNotice extends StatelessWidget {
           'Automatic selling is not switched on for your account yet. You can '
           'set a destination now and we will use it once it is.');
     }
+    // WHAT AN INSTRUCTION ACTUALLY COVERS, said first.
+    //
+    // The '*' card is labelled "All coins", and with the shipped policy
+    // (asset_mode=selected, selected_assets=usdt,usdc) that is not true: a
+    // customer setting it to "sell to my bank" is told their BTC will be sold
+    // and it will not be. A control that over-promises about money is worse
+    // than one that explains its limits.
+    final scope = state.scopeSentence;
+    if (scope.isNotEmpty) lines.add(scope);
+
     final min = state.policy?.minFiatMinor.toInt() ?? 0;
     if (min > 0) {
       lines.add('Deposits worth less than ${_naira(min)} stay in your crypto '

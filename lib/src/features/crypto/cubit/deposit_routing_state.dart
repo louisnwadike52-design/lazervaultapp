@@ -88,6 +88,70 @@ class DepositRoutingState extends Equatable {
   /// The destination every unconfigured asset currently resolves to.
   bool get defaultIsBank => defaultPref?.mode == 'bank';
 
+  /// The coins the operator's policy will actually sell, lowercased, or EMPTY
+  /// when every coin is eligible.
+  ///
+  /// This is what makes the difference between the '*' control's label and the
+  /// truth. With the shipped policy (asset_mode=selected,
+  /// selected_assets=usdt,usdc) a customer who sets "All coins → sell to my
+  /// bank" is told their BTC will be sold and it will not be.
+  List<String> get routableAssets {
+    final p = policy;
+    if (p == null) return const [];
+    switch (p.assetMode) {
+      case 'all':
+        return const []; // every coin; nothing to enumerate
+      case 'selected':
+        return p.selectedAssets.map((a) => a.toLowerCase()).toList();
+      default:
+        // 'stablecoins' (or anything newer): only the SERVER knows which
+        // coins qualify, so the app says so in words rather than inventing a
+        // list. See scopeSentence.
+        return const [];
+    }
+  }
+
+  /// Whether the operator's policy would currently sell this coin.
+  ///
+  /// TRUE when the policy is not enumerable ('all', and 'stablecoins' which
+  /// only the server can evaluate): claiming a coin is excluded when we cannot
+  /// tell would be the same over-promise in reverse, and the server refuses
+  /// anything it will not sell anyway.
+  bool routableAssetsCover(String currency) {
+    final p = policy;
+    if (p == null) return true;
+    if (p.assetMode != 'selected') return true;
+    return routableAssets.contains(currency.trim().toLowerCase());
+  }
+
+  /// One sentence naming exactly what an instruction covers.
+  ///
+  /// Empty when there is nothing useful to say. Never guesses: an unrecognised
+  /// asset mode produces no claim at all rather than a wrong one.
+  String get scopeSentence {
+    final p = policy;
+    if (p == null) return '';
+    switch (p.assetMode) {
+      case 'all':
+        return 'This applies to every coin you receive.';
+      case 'stablecoins':
+        return 'This applies to stablecoins only. Other coins stay as crypto.';
+      case 'selected':
+        final a = routableAssets.map((c) => c.toUpperCase()).toList();
+        if (a.isEmpty) {
+          return 'No coins are set up for automatic selling yet, so nothing '
+              'will be sold until that changes.';
+        }
+        if (a.length == 1) {
+          return 'This applies to ${a.first} only. Other coins stay as crypto.';
+        }
+        return 'This applies to ${a.sublist(0, a.length - 1).join(', ')} and '
+            '${a.last} only. Other coins stay as crypto.';
+      default:
+        return '';
+    }
+  }
+
   /// Whether the default sells into the Lazervault wallet.
   bool get defaultIsWallet => defaultPref?.mode == 'wallet';
 
