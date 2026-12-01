@@ -26,10 +26,10 @@ void main() {
   /// DERIVATION as well as the literals, so a future reword cannot silently
   /// disarm it again.
   List<File> redoSurfaces() => root
-      .listSync(recursive: true)
-      .whereType<File>()
-      .where((f) => f.path.endsWith('.dart'))
-      .where((f) {
+          .listSync(recursive: true)
+          .whereType<File>()
+          .where((f) => f.path.endsWith('.dart'))
+          .where((f) {
         final s = f.readAsStringSync();
         return s.contains("'Redo'") ||
             s.contains('"Redo"') ||
@@ -37,8 +37,7 @@ void main() {
             s.contains("'Send back'") ||
             s.contains('RepeatTransfer.ctaLabel') ||
             s.contains('repeatLabel');
-      })
-      .toList();
+      }).toList();
 
   test('there are repeat-transfer surfaces to check', () {
     // If this ever finds nothing, the test below is passing vacuously.

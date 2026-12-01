@@ -656,9 +656,8 @@ class _BvnConsentSheetState extends State<_BvnConsentSheet> {
   /// ONE icon rule for a delivery route, shared by the list tile and the
   /// retry button in [_errorNotice] so the two can never show a different
   /// symbol for the same route.
-  static IconData _iconFor(String method) => method == 'email'
-      ? Icons.alternate_email_rounded
-      : Icons.sms_outlined;
+  static IconData _iconFor(String method) =>
+      method == 'email' ? Icons.alternate_email_rounded : Icons.sms_outlined;
 
   /// A plain refusal line, for the CODE-ENTRY stage.
   ///

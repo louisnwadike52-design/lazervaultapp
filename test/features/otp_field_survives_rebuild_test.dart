@@ -36,19 +36,19 @@ void main() {
     final changes = <String>[];
 
     await tester.pumpWidget(ScreenUtilInit(
-      designSize: const Size(390, 844),
-      builder: (_, __) => MaterialApp(
-      home: Scaffold(
-        body: StatefulBuilder(
-          builder: (context, setState) {
-            rebuildParent = setState;
-            return VerificationCodeInput(
-              onChanged: changes.add,
-            );
-          },
-        ),
-      ),
-    )));
+        designSize: const Size(390, 844),
+        builder: (_, __) => MaterialApp(
+              home: Scaffold(
+                body: StatefulBuilder(
+                  builder: (context, setState) {
+                    rebuildParent = setState;
+                    return VerificationCodeInput(
+                      onChanged: changes.add,
+                    );
+                  },
+                ),
+              ),
+            )));
 
     await tester.enterText(find.byType(EditableText), '1');
     await tester.pump();
@@ -70,19 +70,19 @@ void main() {
     String last = '';
 
     await tester.pumpWidget(ScreenUtilInit(
-      designSize: const Size(390, 844),
-      builder: (_, __) => MaterialApp(
-      home: Scaffold(
-        body: StatefulBuilder(
-          builder: (context, setState) {
-            rebuildParent = setState;
-            return VerificationCodeInput(
-              onChanged: (c) => last = c,
-            );
-          },
-        ),
-      ),
-    )));
+        designSize: const Size(390, 844),
+        builder: (_, __) => MaterialApp(
+              home: Scaffold(
+                body: StatefulBuilder(
+                  builder: (context, setState) {
+                    rebuildParent = setState;
+                    return VerificationCodeInput(
+                      onChanged: (c) => last = c,
+                    );
+                  },
+                ),
+              ),
+            )));
 
     // Type the code one digit at a time, rebuilding after each — the real
     // sequence, where every onChanged drives a cubit emit.
@@ -103,14 +103,14 @@ void main() {
   testWidgets('onCompleted fires once the sixth digit is in', (tester) async {
     final completed = <String>[];
     await tester.pumpWidget(ScreenUtilInit(
-      designSize: const Size(390, 844),
-      builder: (_, __) => MaterialApp(
-      home: Scaffold(
-        body: VerificationCodeInput(
-          onCompleted: completed.add,
-        ),
-      ),
-    )));
+        designSize: const Size(390, 844),
+        builder: (_, __) => MaterialApp(
+              home: Scaffold(
+                body: VerificationCodeInput(
+                  onCompleted: completed.add,
+                ),
+              ),
+            )));
 
     await tester.enterText(find.byType(EditableText), '123456');
     await tester.pump();
@@ -172,6 +172,5 @@ void _digitHandlerGuards() {
             'the value handed to onChanged');
   });
 }
-
 
 String _readSource(String path) => File(path).readAsStringSync();

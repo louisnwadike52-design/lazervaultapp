@@ -64,14 +64,10 @@ class _MyQRCodeScreenState extends State<MyQRCodeScreen> {
   /// screen still reflects the payment if the WS never connects/drops.
   void _subscribeToPaid(String qrCode) {
     final authState = context.read<AuthenticationCubit>().state;
-    // Both AuthenticationSuccess and AuthenticationAuthenticated carry the live
-    // profile/session — accept either so the realtime overlay works regardless
-    // of which post-login state the app settled into.
-    final profile = authState is AuthenticatedState
-        ? authState.profile
-        : authState is AuthenticationAuthenticated
-            ? authState.profile
-            : null;
+    // Both post-login states carry the live profile/session, which is now what
+    // AuthenticatedState means — accept it so the realtime overlay works
+    // regardless of which one the app settled into.
+    final profile = authenticatedProfile(authState);
     if (profile != null) {
       context.read<QRPaymentCubit>().subscribeToGeneratedQR(
             userId: profile.userId,

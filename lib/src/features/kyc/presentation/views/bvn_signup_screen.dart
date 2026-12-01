@@ -59,8 +59,9 @@ enum IdentityKind {
   bool get isBvn => this == IdentityKind.bvn;
 
   /// The admin-selected kind. Read once per screen build.
-  static IdentityKind get active =>
-      FeatureFlags.isBvnSignupScreenEnabled() ? IdentityKind.bvn : IdentityKind.nin;
+  static IdentityKind get active => FeatureFlags.isBvnSignupScreenEnabled()
+      ? IdentityKind.bvn
+      : IdentityKind.nin;
 
   String get label => isBvn ? 'BVN' : 'NIN';
 
@@ -140,9 +141,8 @@ class _BVNSignupViewState extends State<_BVNSignupView> {
 
   Future<void> _loadSupportEmail() async {
     try {
-      final settings =
-          await SupportApi(serviceLocator<SecureStorageService>())
-              .supportSettings();
+      final settings = await SupportApi(serviceLocator<SecureStorageService>())
+          .supportSettings();
       if (!mounted) return;
       setState(() => _supportEmail = settings.contactEmail);
     } catch (_) {
@@ -212,8 +212,8 @@ class _BVNSignupViewState extends State<_BVNSignupView> {
     FocusManager.instance.primaryFocus?.unfocus();
     final bvn = _bvnController.text.trim();
     if (bvn.length != 11) {
-      setState(() =>
-          _inlineError = 'Your ${widget.kind.label} must be exactly 11 digits.');
+      setState(() => _inlineError =
+          'Your ${widget.kind.label} must be exactly 11 digits.');
       return;
     }
     final p = _profile();
@@ -378,7 +378,8 @@ class _BVNSignupViewState extends State<_BVNSignupView> {
       String dateOfBirth
     }) p,
   ) async {
-    final service = BvnLookupHttpService(serviceLocator<SecureStorageService>());
+    final service =
+        BvnLookupHttpService(serviceLocator<SecureStorageService>());
 
     // ── Step 1: open the consent session ─────────────────────────────────
     //
@@ -396,8 +397,8 @@ class _BVNSignupViewState extends State<_BVNSignupView> {
         // Tier 2 is what creates the account number, so "letting them
         // through" leaves a wallet that cannot receive money and no
         // explanation. Offer the two things that can actually finish it.
-        AppLogger.event(widget.kind.analyticsScope,
-            'verify_unavailable_blocked',
+        AppLogger.event(
+            widget.kind.analyticsScope, 'verify_unavailable_blocked',
             level: 'warn', screen: 'bvn_signup');
         setState(() => _submitting = false);
         _showCannotVerifyDialog(
@@ -498,7 +499,8 @@ class _BVNSignupViewState extends State<_BVNSignupView> {
         // `skipBvnLookup` is essential: without it the gate's own
         // interception would send them straight back to the lookup that just
         // failed, forever.
-        AppLogger.event(widget.kind.analyticsScope, 'verify_undeliverable_to_prove',
+        AppLogger.event(
+            widget.kind.analyticsScope, 'verify_undeliverable_to_prove',
             level: 'warn', screen: 'bvn_signup');
         _offerProveInstead();
       case BvnConsentOutcome.alreadyRegistered:
@@ -738,7 +740,8 @@ class _BVNSignupViewState extends State<_BVNSignupView> {
       barrierDismissible: false,
       builder: (ctx) => AlertDialog(
         backgroundColor: Colors.white,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18.r)),
+        shape:
+            RoundedRectangleBorder(borderRadius: BorderRadius.circular(18.r)),
         title: Text('Check your date of birth',
             style: TextStyle(fontSize: 17.sp, fontWeight: FontWeight.w700)),
         content: Text(
@@ -755,7 +758,8 @@ class _BVNSignupViewState extends State<_BVNSignupView> {
                   : 'That date still doesn\'t match the one registered to this '
                       '${widget.kind.label}. You can try '
                       '$remaining more ${remaining == 1 ? 'time' : 'times'}.',
-          style: TextStyle(fontSize: 13.5.sp, height: 1.5, color: Colors.black87),
+          style:
+              TextStyle(fontSize: 13.5.sp, height: 1.5, color: Colors.black87),
         ),
         actionsPadding: EdgeInsets.fromLTRB(12.w, 0, 12.w, 10.h),
         actions: [
@@ -777,7 +781,8 @@ class _BVNSignupViewState extends State<_BVNSignupView> {
                   borderRadius: BorderRadius.circular(12.r)),
             ),
             child: Text('Choose date',
-                style: TextStyle(fontSize: 13.5.sp, fontWeight: FontWeight.w700)),
+                style:
+                    TextStyle(fontSize: 13.5.sp, fontWeight: FontWeight.w700)),
           ),
         ],
       ),
@@ -815,56 +820,56 @@ class _BVNSignupViewState extends State<_BVNSignupView> {
   Future<DateTime?> _pickAndConfirmDob(DateTime now) async {
     while (true) {
       final picked = await showDatePicker(
-      context: context,
-      initialDate: DateTime(now.year - 30, 1, 1),
-      firstDate: DateTime(now.year - 100),
-      lastDate: DateTime(now.year - 16, now.month, now.day),
-      helpText: 'Your date of birth',
-      // YEAR FIRST — see phone_personal_details_screen. This picker decides
-      // one of only three correction attempts, so the month must be chosen by
-      // NAME rather than landed on in a grid.
-      initialDatePickerMode: DatePickerMode.year,
-      fieldHintText: 'Day, month, year',
-    );
+        context: context,
+        initialDate: DateTime(now.year - 30, 1, 1),
+        firstDate: DateTime(now.year - 100),
+        lastDate: DateTime(now.year - 16, now.month, now.day),
+        helpText: 'Your date of birth',
+        // YEAR FIRST — see phone_personal_details_screen. This picker decides
+        // one of only three correction attempts, so the month must be chosen by
+        // NAME rather than landed on in a grid.
+        initialDatePickerMode: DatePickerMode.year,
+        fieldHintText: 'Day, month, year',
+      );
       if (!mounted || picked == null) return null;
 
-    // CONFIRM THE DATE BEFORE SPENDING AN ATTEMPT.
-    //
-    // There are only three corrections per session, and this used to submit
-    // the instant the picker closed — so a mis-scroll cost a try with nothing
-    // on screen saying which date had just been sent. Showing it spelled out
-    // is also the point: "9 July 1999" is checkable against a document in a
-    // way "1999-07-09" is not, and a transposed day and month is the whole
-    // reason this correction step exists.
-    final sure = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Is this your date of birth?'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              humanDob(picked),
-              style: const TextStyle(
-                  fontSize: 20, fontWeight: FontWeight.w600),
+      // CONFIRM THE DATE BEFORE SPENDING AN ATTEMPT.
+      //
+      // There are only three corrections per session, and this used to submit
+      // the instant the picker closed — so a mis-scroll cost a try with nothing
+      // on screen saying which date had just been sent. Showing it spelled out
+      // is also the point: "9 July 1999" is checkable against a document in a
+      // way "1999-07-09" is not, and a transposed day and month is the whole
+      // reason this correction step exists.
+      final sure = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: const Text('Is this your date of birth?'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                humanDob(picked),
+                style:
+                    const TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
+              ),
+              const SizedBox(height: 10),
+              const Text(dobMustMatchHint),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(false),
+              child: const Text('Change it'),
             ),
-            const SizedBox(height: 10),
-            const Text(dobMustMatchHint),
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(true),
+              child: const Text('Yes, use this'),
+            ),
           ],
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Change it'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('Yes, use this'),
-          ),
-        ],
-      ),
-    );
+      );
       if (!mounted) return null;
       if (sure == true) return picked;
       // "Change it": nothing spent, and the held session is untouched — go
@@ -935,7 +940,8 @@ class _BVNSignupViewState extends State<_BVNSignupView> {
     // how a format drifts between the screens that must agree on it.
     final iso = isoDob(picked);
 
-    final service = BvnLookupHttpService(serviceLocator<SecureStorageService>());
+    final service =
+        BvnLookupHttpService(serviceLocator<SecureStorageService>());
     final res = await service.complete(
       // Already spent, and already accepted. The held record is what the
       // server matches on; an empty code here is not a missing one.
@@ -1070,7 +1076,8 @@ class _BVNSignupViewState extends State<_BVNSignupView> {
   bool get _hasNoDateOfBirthOnFile {
     try {
       final profile = context.read<AuthenticationCubit>().currentProfile;
-      if (profile == null) return false; // unknown — do not send them to the editor
+      if (profile == null)
+        return false; // unknown — do not send them to the editor
       return (profile.user.dateOfBirth ?? '').trim().isEmpty;
     } catch (_) {
       return false;
@@ -1090,15 +1097,14 @@ class _BVNSignupViewState extends State<_BVNSignupView> {
         shape:
             RoundedRectangleBorder(borderRadius: BorderRadius.circular(18.r)),
         title: Text('Your name doesn\'t match this ${widget.kind.label}',
-            style:
-                TextStyle(fontSize: 17.sp, fontWeight: FontWeight.w700)),
+            style: TextStyle(fontSize: 17.sp, fontWeight: FontWeight.w700)),
         content: Text(
           'The name on your profile is different from the one registered to '
           'this ${widget.kind.label}. The number looks fine — update your '
           'name to match your ${widget.kind.label} exactly and we\'ll try '
           'again.',
-          style: TextStyle(
-              fontSize: 13.5.sp, height: 1.5, color: Colors.black87),
+          style:
+              TextStyle(fontSize: 13.5.sp, height: 1.5, color: Colors.black87),
         ),
         actionsPadding: EdgeInsets.fromLTRB(12.w, 0, 12.w, 10.h),
         actions: [
@@ -1136,8 +1142,8 @@ class _BVNSignupViewState extends State<_BVNSignupView> {
                   borderRadius: BorderRadius.circular(12.r)),
             ),
             child: Text('Update my name',
-                style: TextStyle(
-                    fontSize: 13.5.sp, fontWeight: FontWeight.w700)),
+                style:
+                    TextStyle(fontSize: 13.5.sp, fontWeight: FontWeight.w700)),
           ),
         ],
       ),
@@ -1264,8 +1270,8 @@ class _BVNSignupViewState extends State<_BVNSignupView> {
                   'registered to this ${widget.kind.label}, and you have used '
                   'the tries this check allows. Our support team can check it '
                   'with you.',
-          style: TextStyle(
-              fontSize: 13.5.sp, height: 1.5, color: Colors.black87),
+          style:
+              TextStyle(fontSize: 13.5.sp, height: 1.5, color: Colors.black87),
         ),
         // THE PUBLISHED ADDRESS, BESIDE THE TICKET.
         //
@@ -1338,8 +1344,8 @@ class _BVNSignupViewState extends State<_BVNSignupView> {
                 Navigator.of(ctx).pop();
                 if (!mounted) return;
                 final text = _bvnController.text;
-                _bvnController.selection = TextSelection(
-                    baseOffset: 0, extentOffset: text.length);
+                _bvnController.selection =
+                    TextSelection(baseOffset: 0, extentOffset: text.length);
                 FocusScope.of(context).requestFocus(_bvnFocus);
               },
               child: Text('Use a different number',
@@ -1366,8 +1372,8 @@ class _BVNSignupViewState extends State<_BVNSignupView> {
                   borderRadius: BorderRadius.circular(12.r)),
             ),
             child: Text('Contact support',
-                style: TextStyle(
-                    fontSize: 13.5.sp, fontWeight: FontWeight.w700)),
+                style:
+                    TextStyle(fontSize: 13.5.sp, fontWeight: FontWeight.w700)),
           ),
         ],
       ),
@@ -1443,8 +1449,7 @@ class _BVNSignupViewState extends State<_BVNSignupView> {
                 SupportContact.open(
                   subject:
                       'Cannot verify my ${widget.kind.label} during sign-up',
-                  body:
-                      'I am trying to verify my ${widget.kind.label}$tail to '
+                  body: 'I am trying to verify my ${widget.kind.label}$tail to '
                       'finish signing up, and the check will not complete.\n\n'
                       '$title\n$body\n\n'
                       'Please can you help me finish verifying?',
@@ -1535,15 +1540,13 @@ class _BVNSignupViewState extends State<_BVNSignupView> {
             'name but not identical, so we need you to confirm which is '
             'right before we can continue.';
       });
-      AppLogger.event(widget.kind.analyticsScope,
-          'name_confirmation_dismissed',
+      AppLogger.event(widget.kind.analyticsScope, 'name_confirmation_dismissed',
           level: 'warn',
           screen: widget.kind.isBvn ? 'bvn_signup' : 'nin_signup');
       return;
     }
 
-    AppLogger.event(widget.kind.analyticsScope,
-        'name_confirmation_$action',
+    AppLogger.event(widget.kind.analyticsScope, 'name_confirmation_$action',
         screen: widget.kind.isBvn ? 'bvn_signup' : 'nin_signup');
     setState(() {
       _pendingNameConfirmation = null;
@@ -1632,8 +1635,8 @@ class _BVNSignupViewState extends State<_BVNSignupView> {
               ? ((state.failure as APIFailure).code ?? '')
               : '';
           if (isIdentityInfrastructureFailure(code)) {
-            AppLogger.event(widget.kind.analyticsScope,
-                'verify_unavailable_blocked',
+            AppLogger.event(
+                widget.kind.analyticsScope, 'verify_unavailable_blocked',
                 level: 'warn',
                 screen: widget.kind.isBvn ? 'bvn_signup' : 'nin_signup');
             setState(() => _submitting = false);
@@ -1695,7 +1698,8 @@ class _BVNSignupViewState extends State<_BVNSignupView> {
           // reproduces the identical refusal.
           if (code.trim().toUpperCase() == 'IDENTITY_DOB_MISMATCH') {
             setState(() => _submitting = false);
-            AppLogger.event(widget.kind.analyticsScope, 'verify_dob_edit_offered',
+            AppLogger.event(
+                widget.kind.analyticsScope, 'verify_dob_edit_offered',
                 screen: widget.kind.isBvn ? 'bvn_signup' : 'nin_signup');
             // Not awaited here: a BlocListener callback is void, and making it
             // async would swallow errors into an unobserved future. The work
@@ -2087,7 +2091,8 @@ class _BVNSignupViewState extends State<_BVNSignupView> {
                   onTap: _submitting ? null : _submit,
                   borderRadius: BorderRadius.circular(8.r),
                   child: Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
+                    padding:
+                        EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [

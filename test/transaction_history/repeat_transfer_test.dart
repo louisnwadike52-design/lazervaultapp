@@ -210,6 +210,7 @@ void main() {
       );
     });
   });
+
   /// The invariant that makes "Redo" trustworthy: the button is offered
   /// exactly when the send-funds form will accept the payee it rebuilds.
   ///
@@ -247,8 +248,7 @@ void main() {
       },
       'internal by user id': {'counterparty_user_id': 'abc-123'},
       'internal by bank name': {'bank_name': 'Lazervault'},
-      'empty metadata (every internal transfer on record)':
-          <String, dynamic>{},
+      'empty metadata (every internal transfer on record)': <String, dynamic>{},
     };
 
     rows.forEach((label, md) {
@@ -268,5 +268,4 @@ void main() {
       });
     });
   });
-
 }

@@ -32,6 +32,7 @@ class _TransactionPinSetupScreenState extends State<TransactionPinSetupScreen> {
   String _confirmedPin = '';
   bool _isConfirmMode = false;
   bool _isCreating = false;
+
   /// Starts true only when this screen has to ask the server itself. A caller
   /// that already knows lets the keypad paint on the first frame.
   late bool _isLoading;

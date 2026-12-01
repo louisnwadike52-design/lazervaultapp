@@ -10,8 +10,15 @@ List<String> followUpsFor({String intent = '', String text = ''}) {
   var area = intent.toLowerCase();
   if (area.isEmpty) {
     for (final probe in const [
-      'transfer', 'invest', 'crypto', 'bill', 'budget',
-      'spen', 'sav', 'card', 'loan',
+      'transfer',
+      'invest',
+      'crypto',
+      'bill',
+      'budget',
+      'spen',
+      'sav',
+      'card',
+      'loan',
     ]) {
       if (t.contains(probe)) {
         area = probe;
@@ -20,22 +27,50 @@ List<String> followUpsFor({String intent = '', String text = ''}) {
     }
   }
   if (area.contains('transfer') || area.contains('send')) {
-    return const ['What are the fees?', 'How long will it take?', 'Show my recent transfers'];
+    return const [
+      'What are the fees?',
+      'How long will it take?',
+      'Show my recent transfers'
+    ];
   }
   if (area.contains('invest')) {
-    return const ['What are the risks?', 'How much should I start with?', 'Show my portfolio'];
+    return const [
+      'What are the risks?',
+      'How much should I start with?',
+      'Show my portfolio'
+    ];
   }
   if (area.contains('crypto')) {
-    return const ["What's the current rate?", 'Show my crypto balance', 'How do I withdraw?'];
+    return const [
+      "What's the current rate?",
+      'Show my crypto balance',
+      'How do I withdraw?'
+    ];
   }
-  if (area.contains('bill') || area.contains('airtime') || area.contains('data')) {
-    return const ['Show my recent bills', 'Set up auto-recharge', 'What did I spend on bills?'];
+  if (area.contains('bill') ||
+      area.contains('airtime') ||
+      area.contains('data')) {
+    return const [
+      'Show my recent bills',
+      'Set up auto-recharge',
+      'What did I spend on bills?'
+    ];
   }
-  if (area.contains('budget') || area.contains('spen') || area.contains('expense')) {
-    return const ['Where did most of it go?', 'Compare with last month', 'Set a budget for this'];
+  if (area.contains('budget') ||
+      area.contains('spen') ||
+      area.contains('expense')) {
+    return const [
+      'Where did most of it go?',
+      'Compare with last month',
+      'Set a budget for this'
+    ];
   }
   if (area.contains('sav') || area.contains('goal')) {
-    return const ['How close am I?', 'Increase my savings', 'When will I reach it?'];
+    return const [
+      'How close am I?',
+      'Increase my savings',
+      'When will I reach it?'
+    ];
   }
   return const [];
 }
@@ -78,7 +113,12 @@ void main() {
   group('every branch offers exactly three', () {
     test('three chips, never more', () {
       for (final intent in const [
-        'transfer', 'invest', 'crypto', 'bill', 'budget', 'save',
+        'transfer',
+        'invest',
+        'crypto',
+        'bill',
+        'budget',
+        'save',
       ]) {
         expect(followUpsFor(intent: intent), hasLength(3),
             reason: '$intent should offer three follow-ups');

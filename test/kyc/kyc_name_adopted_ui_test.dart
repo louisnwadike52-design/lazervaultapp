@@ -33,10 +33,8 @@ void main() {
     ).readAsStringSync();
     // Comments stripped: the block below is heavily commented and the
     // comments name the very symbols being asserted.
-    code = raw
-        .split('\n')
-        .where((l) => !l.trimLeft().startsWith('//'))
-        .join('\n');
+    code =
+        raw.split('\n').where((l) => !l.trimLeft().startsWith('//')).join('\n');
   });
 
   group('name adoption notice', () {
@@ -64,7 +62,8 @@ void main() {
       final end = code.indexOf('status.nameUnderReview', at);
       final block = code.substring(at, end);
 
-      expect(block.contains('onPressed: _isSubmitting ? null : _finishVerified'),
+      expect(
+          block.contains('onPressed: _isSubmitting ? null : _finishVerified'),
           isTrue,
           reason: 'the notice must route through _finishVerified, which '
               'already clears the onboarding flag, resumes a pending '

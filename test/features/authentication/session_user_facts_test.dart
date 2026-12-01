@@ -12,27 +12,27 @@ import 'package:lazervault/src/features/authentication/domain/entities/user.dart
 import 'package:lazervault/src/features/authentication/presentation/utils/session_user_facts.dart';
 
 User _profileUser() => User(
-  id: 'u1',
-  firstName: 'Ada',
-  lastName: 'Obi',
-  email: 'ada@example.com',
-  verified: false,
-  isEmailVerified: false,
-  createdAt: DateTime(2026),
-  updatedAt: DateTime(2026),
-);
+      id: 'u1',
+      firstName: 'Ada',
+      lastName: 'Obi',
+      email: 'ada@example.com',
+      verified: false,
+      isEmailVerified: false,
+      createdAt: DateTime(2026),
+      updatedAt: DateTime(2026),
+    );
 
 User _authUser() => _profileUser().copyWith(
-  hasPasscode: true,
-  hasPassword: false,
-  verified: true,
-  isEmailVerified: true,
-  phoneNumber: '+2348012345678',
-  signupStatus: 'complete',
-  kycTier: 3,
-  kycStatus: 'approved',
-  preferredLoginMethod: 'phone_passcode',
-);
+      hasPasscode: true,
+      hasPassword: false,
+      verified: true,
+      isEmailVerified: true,
+      phoneNumber: '+2348012345678',
+      signupStatus: 'complete',
+      kycTier: 3,
+      kycStatus: 'approved',
+      preferredLoginMethod: 'phone_passcode',
+    );
 
 void main() {
   test('a live GetMe lays every routing fact over the profile user', () async {
@@ -237,8 +237,7 @@ void main() {
           expect(
             recorded,
             [false],
-            reason:
-                'the last LIVE answer was "no PIN" — keep it, do not '
+            reason: 'the last LIVE answer was "no PIN" — keep it, do not '
                 'overwrite it with this unlock\'s fail-safe',
           );
         },
@@ -288,8 +287,7 @@ void main() {
       expect(
         u.isSocialAccount,
         isTrue,
-        reason:
-            'the profile proto has no auth_type, and the passcode gate '
+        reason: 'the profile proto has no auth_type, and the passcode gate '
             'turns on it',
       );
     });

@@ -9,10 +9,8 @@ import 'package:flutter_test/flutter_test.dart';
 /// the creator BEFORE they pick, rather than greying a row with no
 /// explanation or letting them tap and be refused.
 void main() {
-  String strip(String src) => src
-      .split('\n')
-      .where((l) => !l.trimLeft().startsWith('//'))
-      .join('\n');
+  String strip(String src) =>
+      src.split('\n').where((l) => !l.trimLeft().startsWith('//')).join('\n');
 
   final picker = strip(File(
           'lib/src/features/group_account/presentation/widgets/select_payout_receiver_bottom_sheet.dart')

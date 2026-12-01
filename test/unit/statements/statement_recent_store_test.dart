@@ -77,9 +77,9 @@ void main() {
     SharedPreferences.setMockInitialValues({
       'recent_statements_v1':
           '[{"accountId":"acc-1","startMs":1,"endMs":2,"format":"pdf","generatedMs":3},'
-          '{"accountId":"","startMs":1,"endMs":2},'
-          '{"startMs":"not-an-int"},'
-          '{"accountId":"acc-2","startMs":5,"endMs":6,"format":"csv","generatedMs":7}]',
+              '{"accountId":"","startMs":1,"endMs":2},'
+              '{"startMs":"not-an-int"},'
+              '{"accountId":"acc-2","startMs":5,"endMs":6,"format":"csv","generatedMs":7}]',
     });
     final loaded = await StatementRecentStore().load();
     expect(loaded.map((e) => e.accountId), ['acc-1', 'acc-2']);

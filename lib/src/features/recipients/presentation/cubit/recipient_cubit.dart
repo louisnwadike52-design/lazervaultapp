@@ -42,6 +42,7 @@ class RecipientCubit extends Cubit<RecipientState> {
 
   // Pagination state
   int _currentPage = 1;
+
   /// 100, which is the largest page the service will serve
   /// (recipientRepository clamps pageSize to 100 and defaults it to 20).
   ///

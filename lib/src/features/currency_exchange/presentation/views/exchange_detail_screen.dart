@@ -106,7 +106,6 @@ class _ExchangeDetailScreenState extends State<ExchangeDetailScreen> {
     }
   }
 
-
   /// REPORT THE REAL REASON, because the toast cannot.
   ///
   /// Both of these used to `catch (_)` and show "Please try again" — which

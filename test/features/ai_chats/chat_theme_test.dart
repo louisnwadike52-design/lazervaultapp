@@ -11,7 +11,9 @@ import 'package:lazervault/core/services/chat_theme_preference.dart';
 void main() {
   String code(String path) => File(path).readAsLinesSync().where((l) {
         final t = l.trimLeft();
-        return !t.startsWith('//') && !t.startsWith('///') && !t.startsWith('*');
+        return !t.startsWith('//') &&
+            !t.startsWith('///') &&
+            !t.startsWith('*');
       }).join('\n');
 
   group('the accents themselves', () {

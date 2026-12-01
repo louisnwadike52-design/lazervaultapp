@@ -28,7 +28,8 @@ void main() {
   // read them.
   String code(String src) => src
       .split('\n')
-      .where((l) => !l.trimLeft().startsWith('//') && !l.trimLeft().startsWith('///'))
+      .where((l) =>
+          !l.trimLeft().startsWith('//') && !l.trimLeft().startsWith('///'))
       .join('\n');
 
   test('the resend cooldown is the server dial, never a literal', () {
@@ -42,7 +43,8 @@ void main() {
         reason: 'the cooldown is never armed, so Resend is tappable instantly');
     for (final arg in armCalls) {
       expect(int.tryParse(arg), isNull,
-          reason: 'a literal cooldown ($arg) drifts from the admin dial — at 60 '
+          reason:
+              'a literal cooldown ($arg) drifts from the admin dial — at 60 '
               'against a server 90 it unlocked the button early, and every tap '
               'in the gap spent a resend without sending one');
     }

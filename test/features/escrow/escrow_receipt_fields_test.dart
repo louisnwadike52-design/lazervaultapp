@@ -163,9 +163,13 @@ void main() {
         expect(v.transferType, 'Escrow release');
       });
 
-      test('a refund returns the whole total and charges the buyer nothing', () {
+      test('a refund returns the whole total and charges the buyer nothing',
+          () {
         final v = EscrowTransferView.of(deal(
-            event: 'refunded', feePayer: 'split', buyerTotal: 210, sellerNet: 190))!;
+            event: 'refunded',
+            feePayer: 'split',
+            buyerTotal: 210,
+            sellerNet: 190))!;
         expect(v.principal, 210);
         expect(v.fee, 0);
         expect(v.transferType, 'Escrow refund');

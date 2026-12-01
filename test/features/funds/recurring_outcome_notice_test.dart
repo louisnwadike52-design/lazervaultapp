@@ -31,12 +31,18 @@ void main() {
     // An empty or whitespace error adds nothing, and an empty box under
     // "the schedule did not" reads as a missing message.
     test('an empty error is left out entirely', () {
-      expect(recurringOutcomeArgs(RecurringOutcome.failed, error: '')
-          .containsKey(kRecurringErrorArg), isFalse);
-      expect(recurringOutcomeArgs(RecurringOutcome.failed, error: '   ')
-          .containsKey(kRecurringErrorArg), isFalse);
-      expect(recurringOutcomeArgs(RecurringOutcome.failed)
-          .containsKey(kRecurringErrorArg), isFalse);
+      expect(
+          recurringOutcomeArgs(RecurringOutcome.failed, error: '')
+              .containsKey(kRecurringErrorArg),
+          isFalse);
+      expect(
+          recurringOutcomeArgs(RecurringOutcome.failed, error: '   ')
+              .containsKey(kRecurringErrorArg),
+          isFalse);
+      expect(
+          recurringOutcomeArgs(RecurringOutcome.failed)
+              .containsKey(kRecurringErrorArg),
+          isFalse);
     });
   });
 
@@ -51,8 +57,17 @@ void main() {
   // collide with anything the receipt already reads.
   test('the keys do not collide with the receipt payload', () {
     const receiptKeys = {
-      'amount', 'fee', 'currency', 'status', 'reference', 'transferId',
-      'recipientName', 'scheduledAt', 'parentBatch', 'transfers', 'network',
+      'amount',
+      'fee',
+      'currency',
+      'status',
+      'reference',
+      'transferId',
+      'recipientName',
+      'scheduledAt',
+      'parentBatch',
+      'transfers',
+      'network',
     };
     expect(receiptKeys.contains(kRecurringOutcomeArg), isFalse);
     expect(receiptKeys.contains(kRecurringErrorArg), isFalse);

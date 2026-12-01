@@ -27,10 +27,8 @@ void main() {
     return f.readAsStringSync();
   }
 
-  String code(String src) => src
-      .split('\n')
-      .where((l) => !l.trimLeft().startsWith('//'))
-      .join('\n');
+  String code(String src) =>
+      src.split('\n').where((l) => !l.trimLeft().startsWith('//')).join('\n');
 
   group('the active account follows the region', () {
     const path =
@@ -42,8 +40,8 @@ void main() {
           reason: 'nothing re-selects the active account when the currency '
               'changes, so switching region leaves every account-scoped fetch '
               'pointed at the previous currency\'s account');
-      expect(src.contains('_autoSelectPersonalAccount(_currentSummaries)'),
-          isTrue,
+      expect(
+          src.contains('_autoSelectPersonalAccount(_currentSummaries)'), isTrue,
           reason: 'the currency listener no longer re-runs the selection');
       // Currency, not country: two regions can share a currency and there is
       // nothing to re-select then.
@@ -103,8 +101,8 @@ void main() {
             'can put a Naira row under a dollar account again');
     // Never filter on a guess: a slow summary load must not blank a correct
     // list, and a row that carries no currency is not evidence of a mismatch.
-    expect(src.contains('pageCurrency != null && pageCurrency.isNotEmpty'),
-        isTrue,
+    expect(
+        src.contains('pageCurrency != null && pageCurrency.isNotEmpty'), isTrue,
         reason: 'the guard must not run on an unknown account currency');
     expect(src.contains('tx.currency.isEmpty ||'), isTrue,
         reason: 'a row with no currency must be kept, not dropped');

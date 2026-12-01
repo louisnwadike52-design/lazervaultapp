@@ -35,8 +35,9 @@ void main() {
     expect(brand, isNotNull,
         reason: 'the amount sheet no longer declares _purple; this guard can '
             'no longer tell what the sibling rows look like');
-    expect(label, isNotNull, reason: 'the amount sheet no longer declares '
-        '_textPrimary');
+    expect(label, isNotNull,
+        reason: 'the amount sheet no longer declares '
+            '_textPrimary');
 
     // SCOPED TO THE GETTERS, NOT THE WHOLE FILE.
     //

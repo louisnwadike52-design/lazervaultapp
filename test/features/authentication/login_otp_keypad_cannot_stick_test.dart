@@ -37,8 +37,7 @@ void main() {
       expect(
         resets,
         1,
-        reason:
-            'expected exactly one assignment, inside _endSubmit; found '
+        reason: 'expected exactly one assignment, inside _endSubmit; found '
             '$resets. Route every reset through _endSubmit so the flag and '
             'the watchdog can never disagree.',
       );
@@ -65,8 +64,7 @@ void main() {
       expect(
         src.contains('_submitWatchdog = Timer('),
         isTrue,
-        reason:
-            'without arming it, an unanswered verify strands the keypad '
+        reason: 'without arming it, an unanswered verify strands the keypad '
             'exactly as before',
       );
       // It must actually re-enable input, not merely show a message.
@@ -75,8 +73,7 @@ void main() {
       expect(
         arm.contains('_endSubmit()'),
         isTrue,
-        reason:
-            'the watchdog must clear _submitting — a message alone '
+        reason: 'the watchdog must clear _submitting — a message alone '
             'leaves every box still disabled',
       );
     });

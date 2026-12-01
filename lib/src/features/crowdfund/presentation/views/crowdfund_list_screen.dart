@@ -46,7 +46,6 @@ class _CrowdfundListScreenState extends State<CrowdfundListScreen>
   /// picked "oldest" gets the bottom of the pile on every later visit.
   CrowdfundSort _sort = CrowdfundSort.fundedFirst;
 
-
   /// Last successful CrowdfundLoaded snapshot — used to keep the list
   /// painted across transient Loading / Error transitions so a refresh
   /// or filter change never collapses to the shimmer when we already
@@ -509,8 +508,7 @@ class _CrowdfundListScreenState extends State<CrowdfundListScreen>
                 ),
                 child: Row(
                   children: [
-                    Icon(Icons.tune_rounded,
-                        size: 16.sp, color: Colors.white),
+                    Icon(Icons.tune_rounded, size: 16.sp, color: Colors.white),
                     SizedBox(width: 8.w),
                     Expanded(
                       child: Text(

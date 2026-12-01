@@ -40,11 +40,15 @@ void main() {
   group('the principal survives the merge', () {
     test('a 200 transfer with a 23 fee keeps BOTH figures', () {
       final ledger = _tx(
-        id: 'L', ref: 'HOLD-CAP-abc', amount: 223,
+        id: 'L',
+        ref: 'HOLD-CAP-abc',
+        amount: 223,
         metadata: {'reference': 'TRF-xyz'},
       );
       final payment = _tx(
-        id: 'P', ref: 'TRF-xyz', amount: 200,
+        id: 'P',
+        ref: 'TRF-xyz',
+        amount: 200,
         counterpartyName: 'GRACE C. ONWUANAKU',
       );
 
@@ -64,7 +68,9 @@ void main() {
 
     test('the existing metadata is preserved, not replaced', () {
       final ledger = _tx(
-        id: 'L', ref: 'HOLD-CAP-abc', amount: 223,
+        id: 'L',
+        ref: 'HOLD-CAP-abc',
+        amount: 223,
         metadata: {'reference': 'TRF-xyz', 'note': 'rent'},
       );
       final payment = _tx(id: 'P', ref: 'TRF-xyz', amount: 200);
@@ -76,7 +82,10 @@ void main() {
 
     test('NO fee rows when there is no fee', () {
       // A zero-fee transfer must not gain a "Fee ₦0.00" line on every receipt.
-      final ledger = _tx(id: 'L', ref: 'HOLD-CAP-abc', amount: 200,
+      final ledger = _tx(
+          id: 'L',
+          ref: 'HOLD-CAP-abc',
+          amount: 200,
           metadata: {'reference': 'TRF-xyz'});
       final payment = _tx(id: 'P', ref: 'TRF-xyz', amount: 200);
       final m = mergeExternalTransfers([ledger], [payment]).single;
@@ -84,10 +93,14 @@ void main() {
       expect(m.metadata?.containsKey('external_principal'), isFalse);
     });
 
-    test('a ledger row SMALLER than the payment row is not treated as a fee', () {
+    test('a ledger row SMALLER than the payment row is not treated as a fee',
+        () {
       // Would imply a negative fee. Refuse rather than print nonsense on a
       // receipt — some other explanation is needed, not arithmetic.
-      final ledger = _tx(id: 'L', ref: 'HOLD-CAP-abc', amount: 180,
+      final ledger = _tx(
+          id: 'L',
+          ref: 'HOLD-CAP-abc',
+          amount: 180,
           metadata: {'reference': 'TRF-xyz'});
       final payment = _tx(id: 'P', ref: 'TRF-xyz', amount: 200);
       final m = mergeExternalTransfers([ledger], [payment]).single;
@@ -98,7 +111,10 @@ void main() {
       // 1123.45 - 1100.20 is 23.249999... in binary floating point. A receipt
       // must not print "₦23.25" in one place and "23.249999999999996" in
       // another.
-      final ledger = _tx(id: 'L', ref: 'HOLD-CAP-abc', amount: 1123.45,
+      final ledger = _tx(
+          id: 'L',
+          ref: 'HOLD-CAP-abc',
+          amount: 1123.45,
           metadata: {'reference': 'TRF-xyz'});
       final payment = _tx(id: 'P', ref: 'TRF-xyz', amount: 1100.20);
       final m = mergeExternalTransfers([ledger], [payment]).single;
@@ -106,7 +122,10 @@ void main() {
     });
 
     test('an unmatched ledger row is untouched', () {
-      final ledger = _tx(id: 'L', ref: 'HOLD-CAP-abc', amount: 223,
+      final ledger = _tx(
+          id: 'L',
+          ref: 'HOLD-CAP-abc',
+          amount: 223,
           metadata: {'reference': 'TRF-xyz'});
       final m = mergeExternalTransfers([ledger], []).single;
       expect(m.amount, 223);
@@ -117,10 +136,13 @@ void main() {
     test('incoming and outgoing legs never collapse into each other', () {
       // keyFor includes the flow; without it a credit and a debit sharing a
       // reference would merge and one side would vanish.
-      final out = _tx(id: 'L', ref: 'HOLD-CAP-abc', amount: 223,
+      final out = _tx(
+          id: 'L',
+          ref: 'HOLD-CAP-abc',
+          amount: 223,
           metadata: {'reference': 'TRF-xyz'});
-      final inc = _tx(id: 'P', ref: 'TRF-xyz', amount: 200,
-          flow: TransactionFlow.incoming);
+      final inc = _tx(
+          id: 'P', ref: 'TRF-xyz', amount: 200, flow: TransactionFlow.incoming);
       expect(mergeExternalTransfers([out], [inc]), hasLength(2));
     });
   });

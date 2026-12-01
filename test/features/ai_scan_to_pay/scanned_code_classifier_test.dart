@@ -133,8 +133,8 @@ void main() {
     });
 
     test('cable_tv reads as Cable Tv, not cable_tv', () {
-      expect(c.classifyReceipt(receipts['cable tv bill']!)!.kindLabel,
-          'Cable Tv');
+      expect(
+          c.classifyReceipt(receipts['cable tv bill']!)!.kindLabel, 'Cable Tv');
     });
 
     test('every receipt type is refused by the payment classifier', () {
@@ -163,8 +163,8 @@ void main() {
       expect(c.lazervaultLink('lazervault://crowdfund/abc'), isNotNull);
       expect(c.lazervaultLink('https://lazervault.app/escrow/offer/tok'),
           isNotNull);
-      expect(c.lazervaultLink('https://www.lazervault.app/groups/g1'),
-          isNotNull);
+      expect(
+          c.lazervaultLink('https://www.lazervault.app/groups/g1'), isNotNull);
     });
 
     test('a lookalike host is NOT ours', () {

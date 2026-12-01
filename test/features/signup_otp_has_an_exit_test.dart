@@ -42,8 +42,8 @@ void main() {
   // background bottom, expects white text, and hides itself while the keyboard
   // is up so it can never cover the input.
   test('the exit sits in the footer slot, not the scrolling body', () {
-    final atFooter = RegExp(r'footer:\s*const SignupSwitchAccountCta')
-        .hasMatch(otp);
+    final atFooter =
+        RegExp(r'footer:\s*const SignupSwitchAccountCta').hasMatch(otp);
     expect(atFooter, isTrue,
         reason: 'in the body it renders against the purple band at the bottom '
             'of the curve, where the light-surface grey cannot be read');

@@ -69,9 +69,7 @@ class _KYCSettingsTileState extends State<KYCSettingsTile> {
     // Settings screen stayed mounted while KYC completed on another route, so
     // it never shows a stale Tier 1 after an upgrade.
     return BlocListener<AuthenticationCubit, AuthenticationState>(
-      listenWhen: (_, current) =>
-          current is AuthenticatedState ||
-          current is AuthenticationAuthenticated,
+      listenWhen: (_, current) => current is AuthenticatedState,
       listener: (_, __) => _load(),
       child:
           _buildTile(responsiveController, tier, verified, isMax, avatarColor),

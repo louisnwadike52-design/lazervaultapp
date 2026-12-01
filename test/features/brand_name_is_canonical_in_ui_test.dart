@@ -25,10 +25,8 @@ void main() {
     // Comments stripped: the explanation names the banned expression, and a
     // bare substring check would match the prose rather than the code — the
     // way three guards did before this one.
-    final code = src
-        .split('\n')
-        .where((l) => !l.trimLeft().startsWith('//'))
-        .join('\n');
+    final code =
+        src.split('\n').where((l) => !l.trimLeft().startsWith('//')).join('\n');
 
     expect(
       RegExp(r'Text\(\s*recipient\.bankName').hasMatch(code),
@@ -53,8 +51,7 @@ void main() {
       'Lazervault MFB',
       'lazervault',
     ];
-    final brandBank =
-        File('lib/core/utils/brand_bank.dart').readAsStringSync();
+    final brandBank = File('lib/core/utils/brand_bank.dart').readAsStringSync();
     expect(brandBank.contains("displayName = 'Lazervault'"), isTrue,
         reason: 'The one user-facing spelling is "Lazervault".');
     expect(brandBank.contains("contains('lazervault')"), isTrue,

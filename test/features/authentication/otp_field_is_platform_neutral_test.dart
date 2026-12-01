@@ -37,8 +37,7 @@ void main() {
       expect(
         rendered,
         0,
-        reason:
-            'PinFieldAutoFill is a controlled component that tags the '
+        reason: 'PinFieldAutoFill is a controlled component that tags the '
             'field AutofillHints.oneTimeCode and starts the Android SMS '
             'Retriever — it must not be in the input path',
       );
@@ -46,8 +45,7 @@ void main() {
       expect(
         src.contains('PinInputTextField('),
         isTrue,
-        reason:
-            'the plain field — the one the email screens have always '
+        reason: 'the plain field — the one the email screens have always '
             'used — is what every screen should render',
       );
     });
@@ -60,8 +58,7 @@ void main() {
       expect(
         branchy,
         isFalse,
-        reason:
-            'the screen flag must choose whether to LISTEN, never which '
+        reason: 'the screen flag must choose whether to LISTEN, never which '
             'field to render',
       );
     });
@@ -73,8 +70,7 @@ void main() {
       expect(
         fn.contains('_controller.text.isNotEmpty'),
         isTrue,
-        reason:
-            'an SMS landing mid-typing must not overwrite what the '
+        reason: 'an SMS landing mid-typing must not overwrite what the '
             'customer is entering — the exact complaint in this file\'s history',
       );
     });
@@ -85,8 +81,7 @@ void main() {
       expect(
         fn.contains('TextSelection.collapsed'),
         isTrue,
-        reason:
-            'TextEditingValue(text:) alone leaves selection at offset -1, '
+        reason: 'TextEditingValue(text:) alone leaves selection at offset -1, '
             'which Android cannot place a caret at — the next keypress then '
             'has nowhere to go',
       );
@@ -103,8 +98,7 @@ void main() {
       expect(
         fn.contains('unregisterListener()'),
         isTrue,
-        reason:
-            'the platform retriever keeps running otherwise — one leak '
+        reason: 'the platform retriever keeps running otherwise — one leak '
             'per OTP screen visit',
       );
     });

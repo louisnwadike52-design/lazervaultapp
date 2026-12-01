@@ -70,7 +70,8 @@ void main() {
       // "name" alone is too common a word to key on; the profile rule is
       // guarded on "profile" appearing too.
       expect(
-        kycProfileFieldFor('the account name returned by the bank did not match'),
+        kycProfileFieldFor(
+            'the account name returned by the bank did not match'),
         KycProfileField.none,
       );
     });

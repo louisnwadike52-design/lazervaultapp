@@ -64,8 +64,8 @@ void main() {
     test('a user-typed narration mentioning an invoice stays a transfer', () {
       expect(domain('transfer_out', 'invoice payment for the generator'),
           'transfer');
-      expect(title('transfer_out', 'debit', 'paying my invoice'),
-          'Transfer Sent');
+      expect(
+          title('transfer_out', 'debit', 'paying my invoice'), 'Transfer Sent');
     });
 
     test('a half-shaped number is not an invoice number', () {
@@ -75,8 +75,8 @@ void main() {
     });
 
     test('an ordinary transfer is untouched', () {
-      expect(domain('transfer_out', 'Transfer to Grace C. Onwuanaku'),
-          'transfer');
+      expect(
+          domain('transfer_out', 'Transfer to Grace C. Onwuanaku'), 'transfer');
     });
   });
 

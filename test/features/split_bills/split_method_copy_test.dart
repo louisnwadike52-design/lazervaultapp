@@ -55,8 +55,7 @@ void main() {
       );
     });
 
-    test('THE BUG: percentage with nothing allocated never shows a figure',
-        () {
+    test('THE BUG: percentage with nothing allocated never shows a figure', () {
       // _calculateSplits leaves myShare == the full total until a co-payer
       // has a percentage. Printing that as "My share: ₦800.00" told the
       // creator they owed the entire bill.

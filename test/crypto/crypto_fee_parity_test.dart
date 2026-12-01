@@ -72,8 +72,17 @@ void main() {
       // 1,000,000 is exactly where 25bps meets a ₦2,500 ceiling, and 20,000
       // is where it meets a ₦50 floor. Both sides of each are included.
       for (final amount in <double>[
-        100, 1000, 19999, 20000, 20001, 50000,
-        999999, 1000000, 1000001, 5000000, 50000000,
+        100,
+        1000,
+        19999,
+        20000,
+        20001,
+        50000,
+        999999,
+        1000000,
+        1000001,
+        5000000,
+        50000000,
       ]) {
         final client = cfg.feeForOp('buy', amount, 'NGN');
         final server = _serverFee(amount,

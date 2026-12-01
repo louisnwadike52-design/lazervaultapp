@@ -80,8 +80,7 @@ void main() {
             'path at once ($strips strip sites, $sets set sites)');
 
     // And the helper every branch must go through, by name.
-    final drains =
-        RegExp(r'_drainSentinelMetadata\(').allMatches(src).length;
+    final drains = RegExp(r'_drainSentinelMetadata\(').allMatches(src).length;
     expect(drains, greaterThanOrEqualTo(6),
         reason: 'expected the declaration plus one call per response branch '
             '(five at the time of writing); found $drains. A branch that '

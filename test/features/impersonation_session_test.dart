@@ -110,8 +110,7 @@ void main() {
     });
 
     test('displayName falls back through name, username, email, id', () {
-      expect(ImpersonationCandidate.fromJson(row()).displayName,
-          'Chris Okoye');
+      expect(ImpersonationCandidate.fromJson(row()).displayName, 'Chris Okoye');
       final noName = row(first: '', last: '')..['username'] = 'chrisy';
       expect(ImpersonationCandidate.fromJson(noName).displayName, '@chrisy');
       final noUser = row(first: '', last: '')..['username'] = '';
@@ -148,13 +147,29 @@ void main() {
 
     test('admin, pro_admin and super_admin see the entry point', () {
       for (final r in ['admin', 'pro_admin', 'super_admin']) {
-        expect(canImpersonate({'roles': [r, 'user']}), isTrue, reason: r);
+        expect(
+            canImpersonate({
+              'roles': [r, 'user']
+            }),
+            isTrue,
+            reason: r);
       }
     });
 
     test('everyone below admin does not', () {
-      for (final r in ['user', 'support', 'operations', 'auditor', 'merchant']) {
-        expect(canImpersonate({'roles': [r]}), isFalse, reason: r);
+      for (final r in [
+        'user',
+        'support',
+        'operations',
+        'auditor',
+        'merchant'
+      ]) {
+        expect(
+            canImpersonate({
+              'roles': [r]
+            }),
+            isFalse,
+            reason: r);
       }
     });
 
@@ -164,7 +179,10 @@ void main() {
       // the tier. Reading the ARRAY as well as the string is what makes the
       // client immune to that class of mistake.
       expect(
-        canImpersonate({'role': 'user', 'roles': ['pro_admin', 'user']}),
+        canImpersonate({
+          'role': 'user',
+          'roles': ['pro_admin', 'user']
+        }),
         isTrue,
       );
     });
@@ -174,7 +192,10 @@ void main() {
       // Viewing an ordinary user would hide the tile anyway, but viewing
       // another admin would otherwise offer a session inside a session.
       expect(
-        canImpersonate({'imp': true, 'roles': ['admin', 'user']}),
+        canImpersonate({
+          'imp': true,
+          'roles': ['admin', 'user']
+        }),
         isFalse,
       );
     });
@@ -206,7 +227,11 @@ void main() {
     }
 
     test('decodes an unpadded base64url payload', () {
-      final t = _token({'imp': true, 'imp_by': 'actor-1', 'roles': ['user']});
+      final t = _token({
+        'imp': true,
+        'imp_by': 'actor-1',
+        'roles': ['user']
+      });
       final claims = decode(t);
       expect(claims, isNotNull);
       expect(claims!['imp'], isTrue);

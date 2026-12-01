@@ -156,7 +156,8 @@ void main() {
       expect((cubit.state as TransferSuccess).isInFlight, isFalse);
     });
 
-    test('a short wallet does not refuse the transfer the sell is meant to fund',
+    test(
+        'a short wallet does not refuse the transfer the sell is meant to fund',
         () async {
       // Was a live defect: the client-side pre-flight balance check refused
       // exactly the transfers this feature exists to serve, before the server

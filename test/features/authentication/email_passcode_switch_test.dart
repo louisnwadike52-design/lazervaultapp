@@ -54,7 +54,8 @@ void main() {
         reason: 'the gate re-derived its own answer from secure storage, so '
             'the button could appear for an account the destination refused');
     final i = screen.indexOf('Future<void> _switchToPasscodeLogin');
-    expect(screen.substring(i, i + 1800).contains('hasPasscodeCredentialCached'),
+    expect(
+        screen.substring(i, i + 1800).contains('hasPasscodeCredentialCached'),
         isTrue);
     // And neither asks the routing question any more.
     expect(screen.contains('hasCachedReturningUser('), isFalse,
@@ -65,7 +66,8 @@ void main() {
   test('the resolver distinguishes the two questions', () {
     expect(resolver.contains('static Future<bool> hasPasscodeCredentialCached'),
         isTrue);
-    final i = resolver.indexOf('static Future<bool> hasPasscodeCredentialCached');
+    final i =
+        resolver.indexOf('static Future<bool> hasPasscodeCredentialCached');
     final body = resolver.substring(i, i + 1400);
     // The explicit-request answer must NOT carry the email-preference
     // exclusion that the routing answer deliberately has.

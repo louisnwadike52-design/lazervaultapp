@@ -115,9 +115,8 @@ void main() {
 
   group('a reset routes on the ACCOUNT, not the device', () {
     test('the password screen checks the cache describes this account', () {
-      final src =
-          File('lib/src/features/widgets/create_new_password.dart')
-              .readAsStringSync();
+      final src = File('lib/src/features/widgets/create_new_password.dart')
+          .readAsStringSync();
       expect(src.contains('_cacheDescribesThisAccount('), isTrue,
           reason: 'preferred_login_method belongs to whoever last logged in '
               'here. Read unconditionally, it sent a password user to the '

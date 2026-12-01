@@ -40,7 +40,9 @@ UnifiedTransaction _tx({
 void main() {
   _refundedStatusTests();
 
-  test('a pending transfer collapses to ONE row once the hold carries the reference', () {
+  test(
+      'a pending transfer collapses to ONE row once the hold carries the reference',
+      () {
     final ledger = _tx(
       id: 'ledger-1',
       reference: 'HOLD-CAP-8ea6e75d-8566-4346-bb1e-3a19b0e37146',
@@ -60,12 +62,15 @@ void main() {
 
     expect(merged, hasLength(1), reason: 'the same transfer was listed twice');
     expect(merged.single.amount, 223,
-        reason: 'the surviving row must be the money that left — principal + fee');
+        reason:
+            'the surviving row must be the money that left — principal + fee');
     expect(merged.single.counterpartyName, 'GRACE C. ONWUKA',
-        reason: 'only the payment row knows the payee; it must survive the merge');
+        reason:
+            'only the payment row knows the payee; it must survive the merge');
   });
 
-  test('a hold with no reference cannot collapse — documents the original bug', () {
+  test('a hold with no reference cannot collapse — documents the original bug',
+      () {
     final ledger = _tx(
       id: 'ledger-1',
       reference: 'HOLD-CAP-8ea6e75d',
@@ -76,25 +81,41 @@ void main() {
         _tx(id: 'pay-1', reference: 'TRF-transfer_56976d64', amount: 200);
 
     expect(mergeExternalTransfers([ledger], [payment]), hasLength(2),
-        reason: 'no reference on the hold means no join key, hence the duplicate');
+        reason:
+            'no reference on the hold means no join key, hence the duplicate');
   });
 
   test('unrelated transfers are never collapsed together', () {
-    final a = _tx(id: 'a', reference: 'HOLD-CAP-aaaa', amount: 100, metadata: const {'reference': 'TRF-one'});
-    final b = _tx(id: 'b', reference: 'HOLD-CAP-bbbb', amount: 500, metadata: const {'reference': 'TRF-two'});
+    final a = _tx(
+        id: 'a',
+        reference: 'HOLD-CAP-aaaa',
+        amount: 100,
+        metadata: const {'reference': 'TRF-one'});
+    final b = _tx(
+        id: 'b',
+        reference: 'HOLD-CAP-bbbb',
+        amount: 500,
+        metadata: const {'reference': 'TRF-two'});
 
-    final merged = mergeExternalTransfers([a, b], [
+    final merged = mergeExternalTransfers([
+      a,
+      b
+    ], [
       _tx(id: 'p1', reference: 'TRF-one', amount: 100),
       _tx(id: 'p2', reference: 'TRF-two', amount: 500),
     ]);
-    expect(merged, hasLength(2), reason: 'two distinct transfers were over-collapsed');
+    expect(merged, hasLength(2),
+        reason: 'two distinct transfers were over-collapsed');
   });
 
-  test('a NON-hold ledger row keeps its own reference even with a metadata ref', () {
+  test('a NON-hold ledger row keeps its own reference even with a metadata ref',
+      () {
     // The narrow HOLD-CAP condition exists so ordinary rows that happen to
     // carry a metadata.reference are not folded into someone else's transfer.
     final ordinary = _tx(
-      id: 'led', reference: 'TXN-unrelated', amount: 10,
+      id: 'led',
+      reference: 'TXN-unrelated',
+      amount: 10,
       metadata: const {'reference': 'TRF-one'},
     );
     final payment = _tx(id: 'pay', reference: 'TRF-one', amount: 999);
@@ -106,7 +127,13 @@ void main() {
   test('a payment with no ledger counterpart is still listed', () {
     final merged = mergeExternalTransfers(
       const [],
-      [_tx(id: 'p', reference: 'TRF-orphan', amount: 50, counterpartyName: 'Ada')],
+      [
+        _tx(
+            id: 'p',
+            reference: 'TRF-orphan',
+            amount: 50,
+            counterpartyName: 'Ada')
+      ],
     );
     expect(merged, hasLength(1));
     expect(merged.single.counterpartyName, 'Ada');
@@ -127,7 +154,8 @@ void main() {
 // sentences are true; only one is about the user's money, and that is the one
 // the history row must show.
 void _refundedStatusTests() {
-  test('a refunded ledger row wins over the payment row still marked failed', () {
+  test('a refunded ledger row wins over the payment row still marked failed',
+      () {
     final ledger = _tx(
       id: 'ledger-223',
       reference: 'HOLD-CAP-f6417e2b-97e7-45cc-ac89-08e80687e0e2',
@@ -157,7 +185,8 @@ void _refundedStatusTests() {
     expect(merged.single.amount, 223);
   });
 
-  test('Refunded renders distinctly from Failed, so the two never read alike', () {
+  test('Refunded renders distinctly from Failed, so the two never read alike',
+      () {
     // If these collided the fix would be invisible even with the right status.
     expect(UnifiedTransactionStatus.refunded.displayName, 'Refunded');
     expect(UnifiedTransactionStatus.failed.displayName, 'Failed');
@@ -168,7 +197,9 @@ void _refundedStatusTests() {
         isNot(UnifiedTransactionStatus.pending.color));
   });
 
-  test('the backend status string parses to refunded, not to the pending fallback', () {
+  test(
+      'the backend status string parses to refunded, not to the pending fallback',
+      () {
     // fromString falls back to `pending` for anything unknown, so a typo in the
     // Go write (or a rename of the enum value) would silently show Pending on a
     // finished transfer rather than failing anywhere.

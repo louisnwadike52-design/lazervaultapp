@@ -48,11 +48,14 @@ void main() {
     // And two unrelated single sends.
     expect(
       baseTransferRef('TRF-transfer_d69b3f1e-ba19-4e8b-be2f-c7e5fb722d66'),
-      isNot(baseTransferRef('TRF-transfer_f2580382-9e06-4fa2-a91a-c6de3afd4026')),
+      isNot(
+          baseTransferRef('TRF-transfer_f2580382-9e06-4fa2-a91a-c6de3afd4026')),
     );
   });
 
-  test('only ONE suffix is stripped, so a ref ending in -TO-FROM is not over-trimmed', () {
+  test(
+      'only ONE suffix is stripped, so a ref ending in -TO-FROM is not over-trimmed',
+      () {
     // Defensive: the loop breaks after the first match on purpose. Stripping
     // repeatedly could eat part of a reference that legitimately ends in one
     // of these words.

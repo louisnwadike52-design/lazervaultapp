@@ -16,8 +16,7 @@ void main() {
     test('never shows a wire field name, even alongside a passthrough phrase',
         () {
       // The exact string the gateway used to return.
-      const leaked =
-          'filename or content_type must identify a supported image '
+      const leaked = 'filename or content_type must identify a supported image '
           '(jpg, png, webp, heic, gif), video (mp4, mov, webm) or voice note '
           '(m4a, aac, mp3)';
       final msg = escrowMediaErrorMessage(Exception(leaked));
@@ -60,8 +59,8 @@ void main() {
     });
 
     test('a closed deal says so', () {
-      final msg = escrowMediaErrorMessage(
-          Exception('rpc error: code = FailedPrecondition desc = this deal is closed'));
+      final msg = escrowMediaErrorMessage(Exception(
+          'rpc error: code = FailedPrecondition desc = this deal is closed'));
       expect(msg, contains('this deal is closed'));
     });
 

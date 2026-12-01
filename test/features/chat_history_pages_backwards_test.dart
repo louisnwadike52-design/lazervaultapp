@@ -74,8 +74,10 @@ void main() {
         'grpc_direct_chat_datasource.dart',
       ]) {
         final s = code('$dsDir$f');
-        expect(s, isNot(contains("'limit': 50")), reason: '$f pins the page size');
-        expect(s, isNot(contains('limit: 50')), reason: '$f pins the page size');
+        expect(s, isNot(contains("'limit': 50")),
+            reason: '$f pins the page size');
+        expect(s, isNot(contains('limit: 50')),
+            reason: '$f pins the page size');
         expect(s, contains('before'),
             reason: '$f cannot ask for an older page');
       }
@@ -158,9 +160,11 @@ void main() {
       // A cursor outlives the messages it came from. Left behind, the first
       // scroll-up in the NEW thread prepends a page of the old one.
       final ai = code('lib/src/features/ai_chats/cubit/ai_chat_cubit.dart');
-      final clearAt = ai.indexOf('_currentMessages = [];\n    _sessionId = null;');
+      final clearAt =
+          ai.indexOf('_currentMessages = [];\n    _sessionId = null;');
       expect(clearAt, greaterThan(-1));
-      expect(ai.substring(clearAt, clearAt + 400), contains("_nextBefore = ''"));
+      expect(
+          ai.substring(clearAt, clearAt + 400), contains("_nextBefore = ''"));
 
       for (final p in [
         'lib/src/features/microservice_chat/cubit/microservice_chat_cubit.dart',
@@ -198,8 +202,7 @@ void main() {
     });
 
     test('all three per-service surfaces use it', () {
-      const dir =
-          'lib/src/features/microservice_chat/presentation/widgets/';
+      const dir = 'lib/src/features/microservice_chat/presentation/widgets/';
       for (final f in [
         'microservice_chat_content.dart',
         'general_chat_content.dart',
@@ -209,7 +212,8 @@ void main() {
         expect(s, contains('ChatLoadOlderOnScrollTop'), reason: '$f');
         expect(s, contains('_scrollController.addListener(maybeLoadOlderChat)'),
             reason: '$f never arms the trigger');
-        expect(s, contains('_scrollController.removeListener(maybeLoadOlderChat)'),
+        expect(
+            s, contains('_scrollController.removeListener(maybeLoadOlderChat)'),
             reason: '$f leaks the listener past dispose');
         expect(s, contains('ChatLoadOlderHeader'),
             reason: '$f shows no loading state while a page is in flight');
@@ -230,8 +234,8 @@ void main() {
         expect(s, contains('final i = index - 1;'), reason: '$f');
         expect(s, contains('messages[i]'), reason: '$f');
         final builderAt = s.indexOf('itemBuilder: (context, index)');
-        final builder = s.substring(
-            builderAt, (builderAt + 900).clamp(0, s.length));
+        final builder =
+            s.substring(builderAt, (builderAt + 900).clamp(0, s.length));
         expect(builder, isNot(contains('messages[index]')),
             reason: '$f indexes past the end once the header is in the list');
       }

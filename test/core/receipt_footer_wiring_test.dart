@@ -16,7 +16,8 @@ import 'package:flutter_test/flutter_test.dart';
 /// why it keeps happening.
 void main() {
   final flags = File('lib/core/config/feature_flags.dart').readAsStringSync();
-  final registry = File('lib/core/services/endpoint_registry.dart').readAsStringSync();
+  final registry =
+      File('lib/core/services/endpoint_registry.dart').readAsStringSync();
 
   const keys = [
     'receipt_footer_company',

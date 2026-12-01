@@ -64,7 +64,8 @@ void main() {
     ]) {
       test(desc, () {
         expect(
-          inferServiceTypeFromCategory('transfer', 'debit', desc, 'TRF-transfer_1'),
+          inferServiceTypeFromCategory(
+              'transfer', 'debit', desc, 'TRF-transfer_1'),
           isNot(TransactionServiceType.betting),
           reason: 'a normal payee was swept into betting — the operator names '
               'must be specific enough not to catch "BETTER" or "bet" alone',

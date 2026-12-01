@@ -47,7 +47,10 @@ String billReceiptStatusLabel(
   // An explicit refunded status always wins, whatever else is set.
   if (lower == 'refunded' || lower == 'reversed') return 'Refunded';
 
-  if (_moneyCameBack(refundSource: refundSource, refundedAt: refundedAt, isRefunded: isRefunded)) {
+  if (_moneyCameBack(
+      refundSource: refundSource,
+      refundedAt: refundedAt,
+      isRefunded: isRefunded)) {
     // Only a FAILED row is promoted. A completed purchase with a refund
     // signal is a partial or a later reversal and is not this function's to
     // reinterpret — showing "Refunded" over a delivered bundle would be the

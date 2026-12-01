@@ -77,7 +77,8 @@ class AmountPresetRow extends StatelessWidget {
     // a solid light surface read as a disabled button on the dark screens,
     // and gave the row no relationship to the accent the selected chip uses.
     final surface = isDark
-        ? Color.alphaBlend(accent.withValues(alpha: 0.16), const Color(0xFF121212))
+        ? Color.alphaBlend(
+            accent.withValues(alpha: 0.16), const Color(0xFF121212))
         : Color.alphaBlend(accent.withValues(alpha: 0.08), Colors.white);
     final labelColor = isDark ? Colors.white : const Color(0xFF111827);
 

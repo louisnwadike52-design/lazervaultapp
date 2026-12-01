@@ -32,10 +32,8 @@ void main() {
     return f.readAsStringSync();
   }
 
-  String code(String src) => src
-      .split('\n')
-      .where((l) => !l.trimLeft().startsWith('//'))
-      .join('\n');
+  String code(String src) =>
+      src.split('\n').where((l) => !l.trimLeft().startsWith('//')).join('\n');
 
   const cubit =
       'lib/src/features/currency_exchange/presentation/cubit/dashboard_rates_cubit.dart';
@@ -110,8 +108,8 @@ void main() {
     test('the catalogue is still the metadata source it should be', () {
       // Removing the rate must not have gutted the file: flags, symbols and
       // names are legitimately static and are what getCurrencyByCode serves.
-      final src = read(
-          'lib/src/features/currency_exchange/data/currency_data.dart');
+      final src =
+          read('lib/src/features/currency_exchange/data/currency_data.dart');
       expect(src.contains('symbol:'), isTrue);
       expect(src.contains('flagUrl:'), isTrue);
       expect(src.contains('getCurrencyByCode'), isTrue,

@@ -64,7 +64,8 @@ void main() {
     test('Clear only reports success when the SERVER cleared', () {
       // A local-only clear that says "Chat cleared" is a lie the next history
       // load exposes.
-      expect(RegExp(r'await context\.read<AIChatCubit>\(\)\.clearChat\(\)')
+      expect(
+          RegExp(r'await context\.read<AIChatCubit>\(\)\.clearChat\(\)')
               .hasMatch(src),
           isTrue,
           reason: 'clear no longer goes through the cubit, so it cannot be '

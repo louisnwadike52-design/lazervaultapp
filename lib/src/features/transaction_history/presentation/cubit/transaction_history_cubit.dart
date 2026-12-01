@@ -314,7 +314,8 @@ class TransactionHistoryCubit extends Cubit<TransactionHistoryState> {
       if (generation != _listGeneration) return;
       _currentPage = response.currentPage;
       _nextCursor = response.nextCursor;
-      _cachedTransactions = _appended(_cachedTransactions, response.transactions);
+      _cachedTransactions =
+          _appended(_cachedTransactions, response.transactions);
 
       // A page arrived, so a previous failure is no longer true. Cleared
       // BEFORE the emit for the same reason the failure is set before its

@@ -37,8 +37,8 @@ enum TransactionServiceType {
   // says what the money was for — "Event Ticket", with the event named in the
   // receipt metadata — instead of an unlabelled debit they have to recognise
   // from the amount.
-  eventTicket('Event Ticket', Icons.confirmation_num_outlined,
-      Color(0xFFD946EF)),
+  eventTicket(
+      'Event Ticket', Icons.confirmation_num_outlined, Color(0xFFD946EF)),
 
   // Business (payroll, sales, expenses, tax, inventory) — receipts the business
   // dashboard generates.

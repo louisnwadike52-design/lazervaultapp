@@ -45,8 +45,7 @@ void main() {
       expect(
         src.contains('KycGateExitCta'),
         isTrue,
-        reason:
-            '$path is reachable as the navigation ROOT via '
+        reason: '$path is reachable as the navigation ROOT via '
             'Get.offAllNamed, where back pops an empty stack. Without '
             'KycGateExitCta a holder who cannot complete this step — a '
             'mistyped address, an inbox they no longer control, someone '
@@ -55,8 +54,7 @@ void main() {
       expect(
         src.contains('Navigator.of(context).canPop()'),
         isTrue,
-        reason:
-            '$path must show the exit ONLY when genuinely trapped. '
+        reason: '$path must show the exit ONLY when genuinely trapped. '
             'Offering a sign-out to someone who could simply press back is an '
             'invitation to lose their session for no reason.',
       );

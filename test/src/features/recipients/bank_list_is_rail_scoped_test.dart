@@ -39,7 +39,8 @@ void main() {
 
     for (final bank in flutterwave.keys) {
       expect(flutterwave[bank], isNot(equals(nomba[bank])),
-          reason: '$bank differs per rail, so a cross-rail cache hit misroutes');
+          reason:
+              '$bank differs per rail, so a cross-rail cache hit misroutes');
     }
   });
 

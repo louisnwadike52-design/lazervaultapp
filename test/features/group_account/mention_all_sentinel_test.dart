@@ -28,8 +28,8 @@ const _allMentionId = 'lazervault-all';
 void main() {
   group('the send path separates sentinels from member ids', () {
     test('@all sets the flag and leaves no fake id behind', () {
-      final r = sendPath('@Everyone please pay today',
-          const {_allMentionId: 'Everyone'});
+      final r = sendPath(
+          '@Everyone please pay today', const {_allMentionId: 'Everyone'});
       expect(r.all, isTrue);
       expect(r.support, isFalse);
       expect(r.ids, isEmpty,

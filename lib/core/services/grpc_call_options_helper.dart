@@ -123,7 +123,8 @@ class GrpcCallOptionsHelper {
     }
 
     // Publish what this read concluded, for the synchronous callers above.
-    lastKnownTokenUsable = isUsableJwt(accessToken) && !isJwtExpired(accessToken);
+    lastKnownTokenUsable =
+        isUsableJwt(accessToken) && !isJwtExpired(accessToken);
 
     print('=== GrpcCallOptionsHelper.withAuth ===');
     print(

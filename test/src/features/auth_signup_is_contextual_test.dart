@@ -31,7 +31,8 @@ void main() {
   /// rather than the behaviour.
   String code(String path) => read(path)
       .split('\n')
-      .where((l) => !l.trimLeft().startsWith('//') && !l.trimLeft().startsWith('///'))
+      .where((l) =>
+          !l.trimLeft().startsWith('//') && !l.trimLeft().startsWith('///'))
       .join('\n');
 
   test('the EMAIL login screen offers the EMAIL signup', () {

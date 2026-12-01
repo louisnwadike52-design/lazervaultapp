@@ -103,14 +103,14 @@ class _DataBundlesHomeScreenState extends State<DataBundlesHomeScreen> {
 
   @override
   void dispose() {
-    DataPrefillSignal.revision.removeListener(_onPrefillRequestedSelectLocalTab);
+    DataPrefillSignal.revision
+        .removeListener(_onPrefillRequestedSelectLocalTab);
     // Clamped at zero: a hot reload can run dispose on a state whose
     // initState belonged to the previous build, and a negative count would
     // make isOpen false while the screen is plainly on screen.
-    DataBundlesHomeScreen.mountedCount =
-        DataBundlesHomeScreen.mountedCount > 0
-            ? DataBundlesHomeScreen.mountedCount - 1
-            : 0;
+    DataBundlesHomeScreen.mountedCount = DataBundlesHomeScreen.mountedCount > 0
+        ? DataBundlesHomeScreen.mountedCount - 1
+        : 0;
     super.dispose();
   }
 

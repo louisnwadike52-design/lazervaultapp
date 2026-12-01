@@ -74,8 +74,7 @@ class _EmailOtpVerificationViewState extends State<_EmailOtpVerificationView> {
         // Cold resume: recover the signup email from secure storage so the
         // verification screen isn't stranded without an address to verify.
         final storage = serviceLocator<FlutterSecureStorage>();
-        _email =
-            (await storage.read(key: 'stored_email')) ??
+        _email = (await storage.read(key: 'stored_email')) ??
             (await storage.read(key: 'user_email')) ??
             '';
         if (mounted) setState(() {});
@@ -138,7 +137,10 @@ class _EmailOtpVerificationViewState extends State<_EmailOtpVerificationView> {
     // also covers the "Resend Code" button. Do NOT also show one here or two
     // snackbars (same meaning, different text) appear on load.
     unawaited(EmailOtpSendGuard.markSent(_email));
-    context.read<EmailVerificationCubit>().resendVerificationEmail().catchError((
+    context
+        .read<EmailVerificationCubit>()
+        .resendVerificationEmail()
+        .catchError((
       e,
     ) {
       if (mounted) {
@@ -220,9 +222,8 @@ class _EmailOtpVerificationViewState extends State<_EmailOtpVerificationView> {
     }
 
     final visibleStart = localPart.substring(0, 2);
-    final visibleEnd = localPart.length > 4
-        ? localPart.substring(localPart.length - 1)
-        : '';
+    final visibleEnd =
+        localPart.length > 4 ? localPart.substring(localPart.length - 1) : '';
     final maskedLength = localPart.length - 2 - (visibleEnd.isEmpty ? 0 : 1);
     final masked = '*' * (maskedLength > 0 ? maskedLength : 1);
 

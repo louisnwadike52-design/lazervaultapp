@@ -185,8 +185,7 @@ class _PhoneOtpVerificationViewState extends State<_PhoneOtpVerificationView> {
     // leaves the button tappable and lets the server's message stand on its
     // own — it already says how long the wait is.
     final st = cubit.state;
-    final refused =
-        st is PhoneVerificationFailure ||
+    final refused = st is PhoneVerificationFailure ||
         (st is PhoneVerificationInProgress &&
             st.errorMessage.trim().isNotEmpty);
     if (refused) return null;
@@ -483,8 +482,8 @@ class _PhoneOtpVerificationViewState extends State<_PhoneOtpVerificationView> {
                           // second spends an attempt against a code the first
                           // has already consumed.
                           onCompleted: (code) {
-                            final cubit = context
-                                .read<PhoneVerificationCubit>();
+                            final cubit =
+                                context.read<PhoneVerificationCubit>();
                             cubit.updateVerificationCode(code);
                             // Both guards: the latch closes the window the
                             // bloc-state one leaves open.

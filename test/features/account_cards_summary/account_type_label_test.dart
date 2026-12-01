@@ -43,7 +43,9 @@ void main() {
   });
 
   test('a campaign wallet does not inherit personal-only behaviour', () {
-    expect(VirtualAccountType.fromString('campaign') == VirtualAccountType.personal,
+    expect(
+        VirtualAccountType.fromString('campaign') ==
+            VirtualAccountType.personal,
         isFalse,
         reason: 'isPersonalAccount gates real features; a campaign wallet '
             'passing that check grants it rules it should not have');

@@ -45,7 +45,8 @@ void main() {
       );
 
       expect(FeatureFlags.isEmailPasswordLogin, isTrue,
-          reason: 'the per-user cache is still email — that is what LOGIN uses');
+          reason:
+              'the per-user cache is still email — that is what LOGIN uses');
       expect(AppRoutes.signupEntry, AppRoutes.phoneEntry,
           reason: 'but SIGNUP must follow the platform default');
     });

@@ -99,7 +99,9 @@ class CrowdfundModerationPanel extends StatelessWidget {
               const Spacer(),
               if (_m.hasAppealed)
                 Text(
-                  _m.appealCount == 1 ? 'Appealed' : 'Appealed ${_m.appealCount}×',
+                  _m.appealCount == 1
+                      ? 'Appealed'
+                      : 'Appealed ${_m.appealCount}×',
                   style: TextStyle(
                     fontSize: 10.sp,
                     fontWeight: FontWeight.w600,

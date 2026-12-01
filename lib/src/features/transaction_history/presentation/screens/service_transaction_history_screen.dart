@@ -131,8 +131,8 @@ class _ServiceTransactionHistoryScreenState
                   if (state is TransactionHistoryLoading) {
                     return const TransactionInitialLoading();
                   } else if (state is TransactionHistoryLoaded) {
-                    return _buildList(state.transactions, state.hasMore,
-                        state.isLoadingMore);
+                    return _buildList(
+                        state.transactions, state.hasMore, state.isLoadingMore);
                   } else if (state is TransactionHistoryEmpty) {
                     return TransactionEmptyState(
                       message: state.message,

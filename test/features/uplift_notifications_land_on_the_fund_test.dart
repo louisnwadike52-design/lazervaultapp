@@ -32,8 +32,7 @@ void main() {
 
     for (final t in types) {
       test('$t opens the fund', () {
-        final target =
-            NotificationRouteResolver.resolve(t, {'fund_id': fund});
+        final target = NotificationRouteResolver.resolve(t, {'fund_id': fund});
         expect(target, isNotNull);
         expect(target!.route, AppRoutes.lazerfundDetails,
             reason: '$t landed on ${target.route} instead of the fund');
@@ -87,8 +86,7 @@ void main() {
       'uplift_escrow_refunded',
     ]) {
       test('$t opens the transaction history', () {
-        final target =
-            NotificationRouteResolver.resolve(t, {'fund_id': fund});
+        final target = NotificationRouteResolver.resolve(t, {'fund_id': fund});
         expect(target!.route, AppRoutes.dashboardTransactionHistory);
       });
     }

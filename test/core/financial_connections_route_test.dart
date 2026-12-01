@@ -16,7 +16,8 @@ import 'dart:io';
 void main() {
   String read(String p) => File(p).readAsStringSync();
 
-  test('the quick-services icon opens the messaging page, not linked banks', () {
+  test('the quick-services icon opens the messaging page, not linked banks',
+      () {
     // WHOLE FILE, not a sliced method body.
     //
     // The CTA was split across two methods when the unread badge was added,
@@ -42,7 +43,8 @@ void main() {
     expect(i, greaterThan(-1));
     final branch = src.substring(i, src.indexOf('break;', i));
     expect(branch.contains('AppRoutes.financialConnections'), isTrue,
-        reason: 'tapping the service by name must reach the same page as the icon');
+        reason:
+            'tapping the service by name must reach the same page as the icon');
   });
 
   /// A deep link must be refused by the same switch that hides the tile, or
@@ -58,7 +60,8 @@ void main() {
         reason: 'the messaging page is reachable from push notifications and '
             'from the grid; without a gate entry both bypass the switch');
     expect(
-        map.contains('AppRoutes.linkedBanks: AppServiceName.financialConnections'),
+        map.contains(
+            'AppRoutes.linkedBanks: AppServiceName.financialConnections'),
         isTrue,
         reason: 'the linked-banks page stays gated by the same switch');
   });

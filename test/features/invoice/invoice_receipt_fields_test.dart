@@ -87,8 +87,8 @@ void main() {
             description: prodDescription),
         isTrue,
       );
-      final rows = rowsFor(prodMetadata,
-          amountPaid: 200, description: prodDescription);
+      final rows =
+          rowsFor(prodMetadata, amountPaid: 200, description: prodDescription);
       expect(valueFor(rows, 'Invoice No.'), 'INV-1788196602-eb7a9258');
     });
 
@@ -100,8 +100,8 @@ void main() {
     });
 
     test('does not invent rows it has no data for', () {
-      final rows = rowsFor(prodMetadata,
-          amountPaid: 200, description: prodDescription);
+      final rows =
+          rowsFor(prodMetadata, amountPaid: 200, description: prodDescription);
       expect(valueFor(rows, 'Billed by'), isNull);
       expect(valueFor(rows, 'Billed to'), isNull);
       expect(valueFor(rows, 'Invoice total'), isNull);
@@ -179,8 +179,8 @@ void main() {
 
   group('InvoiceReceiptFields — the stamped payload', () {
     test('renders the identity rows the post-payment receipt showed', () {
-      final rows = rowsFor(stamped(),
-          amountPaid: 5000, reference: 'INV-PAY-a42c7c53');
+      final rows =
+          rowsFor(stamped(), amountPaid: 5000, reference: 'INV-PAY-a42c7c53');
       expect(valueFor(rows, 'Invoice No.'), 'INV-1788196602-eb7a9258');
       expect(valueFor(rows, 'Description'), 'Website redesign, phase 2');
       expect(valueFor(rows, 'Billed by'), 'Lazer Studios Ltd');
@@ -270,8 +270,7 @@ void main() {
     test('a payment request and a quote are not called "Invoice"', () {
       final request = stamped()..['invoice_doc_type'] = 'request';
       final rows = rowsFor(request, amountPaid: 5000);
-      expect(valueFor(rows, 'Payment request No.'),
-          'INV-1788196602-eb7a9258');
+      expect(valueFor(rows, 'Payment request No.'), 'INV-1788196602-eb7a9258');
       expect(valueFor(rows, 'Type'), 'Payment request');
       expect(valueFor(rows, 'Invoice No.'), isNull);
     });

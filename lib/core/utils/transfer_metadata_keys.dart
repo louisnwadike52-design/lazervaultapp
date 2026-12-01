@@ -72,7 +72,8 @@ class TransferMetadataKeys {
   }
 
   /// Same as [pick] but never null — '' when nothing matched.
-  static String pickOrEmpty(Map<String, dynamic>? metadata, List<String> keys) =>
+  static String pickOrEmpty(
+          Map<String, dynamic>? metadata, List<String> keys) =>
       pick(metadata, keys) ?? '';
 
   /// A bank's display name from its code, for rows that carry the code alone —

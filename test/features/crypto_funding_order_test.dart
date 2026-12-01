@@ -19,8 +19,8 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   String read(String p) => File(p).readAsStringSync();
 
-  final fund = read(
-      'lib/src/features/crypto_pay/domain/fund_payment_with_crypto.dart');
+  final fund =
+      read('lib/src/features/crypto_pay/domain/fund_payment_with_crypto.dart');
   final ds = read(
       'lib/src/features/funds/data/datasources/payments_transfer_data_source.dart');
 

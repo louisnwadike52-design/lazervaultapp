@@ -62,7 +62,8 @@ void main() {
     });
 
     test('case and padding do not change a real value', () async {
-      await FeatureFlags.applyRemoteSnapshot({'group_funds_esusu_enabled': ' FALSE '});
+      await FeatureFlags.applyRemoteSnapshot(
+          {'group_funds_esusu_enabled': ' FALSE '});
       expect(FeatureFlags.groupFundsEsusuAvailable, isFalse);
     });
 

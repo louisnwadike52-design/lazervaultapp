@@ -53,6 +53,7 @@ void main() {
 
   test('the scan can tell a present call from an absent one', () {
     // Guards that pass on broken code are worse than none.
-    expect(src.contains('_formKey.currentState?.validateNothingHere()'), isFalse);
+    expect(
+        src.contains('_formKey.currentState?.validateNothingHere()'), isFalse);
   });
 }

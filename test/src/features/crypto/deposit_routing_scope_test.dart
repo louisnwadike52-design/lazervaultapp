@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lazervault/src/features/crypto/cubit/deposit_routing_state.dart';
-import 'package:lazervault/src/generated/crypto.pb.dart' show DepositRoutingPolicy;
+import 'package:lazervault/src/generated/crypto.pb.dart'
+    show DepositRoutingPolicy;
 
 /// WHAT THE "EVERY COIN" CONTROL ACTUALLY COVERS.
 ///
@@ -23,7 +24,8 @@ void main() {
     final s = _withPolicy('selected', ['usdt', 'usdc']);
     expect(s.scopeSentence, contains('USDT'));
     expect(s.scopeSentence, contains('USDC'));
-    expect(s.scopeSentence.toLowerCase(), contains('other coins stay as crypto'));
+    expect(
+        s.scopeSentence.toLowerCase(), contains('other coins stay as crypto'));
   });
 
   test('one selected coin reads as singular, not a dangling list', () {
@@ -39,7 +41,8 @@ void main() {
     expect(s.scopeSentence.toLowerCase(), contains('no coins are set up'));
   });
 
-  test('stablecoins is described in words, since only the server knows which', () {
+  test('stablecoins is described in words, since only the server knows which',
+      () {
     final s = _withPolicy('stablecoins', []);
     expect(s.scopeSentence.toLowerCase(), contains('stablecoins only'));
     // And it must NOT claim an empty coin list.

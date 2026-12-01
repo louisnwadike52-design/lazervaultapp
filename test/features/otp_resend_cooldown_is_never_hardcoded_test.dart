@@ -52,7 +52,8 @@ void main() {
       final lines = file.readAsLinesSync();
       for (var i = 0; i < lines.length; i++) {
         final line = lines[i];
-        if (line.trimLeft().startsWith('//') || line.trimLeft().startsWith('///')) {
+        if (line.trimLeft().startsWith('//') ||
+            line.trimLeft().startsWith('///')) {
           continue;
         }
         if (offender.hasMatch(line)) {
@@ -62,10 +63,10 @@ void main() {
         // shape that shipped: it hands the button a cooldown the server never
         // agreed to.
         if (badReturn.hasMatch(line) &&
-            lines
-                .sublist((i - 12).clamp(0, i), i)
-                .any((l) => l.contains('onResend') || l.contains('_resendCode'))) {
-          failures.add('$path:${i + 1}  ${line.trim()}  (inside a resend handler)');
+            lines.sublist((i - 12).clamp(0, i), i).any(
+                (l) => l.contains('onResend') || l.contains('_resendCode'))) {
+          failures
+              .add('$path:${i + 1}  ${line.trim()}  (inside a resend handler)');
         }
       }
     }

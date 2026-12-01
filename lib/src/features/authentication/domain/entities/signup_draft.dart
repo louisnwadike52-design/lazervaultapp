@@ -9,6 +9,7 @@ class SignupDraft {
   final String? phone;
   final String? firstName;
   final String? lastName;
+
   /// OPTIONAL. Persisted so a resumed signup does not silently lose it —
   /// the customer typed it once and would not know to type it again.
   final String? middleName;

@@ -28,7 +28,8 @@ void main() {
 
   /// Order the labels appear in the tab bar.
   List<String> barOrder() {
-    final re = RegExp(r"Text\('(My Groups|Discover|Invites|Requests|Leaderboard)'\)");
+    final re =
+        RegExp(r"Text\('(My Groups|Discover|Invites|Requests|Leaderboard)'\)");
     return re.allMatches(src).map((m) => m.group(1)!).toList();
   }
 

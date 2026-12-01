@@ -59,8 +59,7 @@ const List<String> otpAutofillHints = <String>[AutofillHints.oneTimeCode];
 /// Order matters and is the point: Flutter runs these BEFORE the limiter that
 /// `maxLength` appends, so the digits are extracted from a pasted sentence
 /// before anything is truncated.
-List<TextInputFormatter> otpInputFormatters(int length) =>
-    <TextInputFormatter>[
+List<TextInputFormatter> otpInputFormatters(int length) => <TextInputFormatter>[
       FilteringTextInputFormatter.digitsOnly,
       LengthLimitingTextInputFormatter(length),
     ];

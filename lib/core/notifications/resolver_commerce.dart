@@ -173,8 +173,9 @@ NotificationTarget? _resolveCommerce(String type, Map<String, String> data) {
     // Each lands on that service's OWN history, which is where the record the
     // notification is about actually is — the same choice electricity, cable
     // and water already made, now applied to all of them rather than three.
-    final billType =
-        (data['bill_type'] ?? '').toLowerCase().replaceAll(RegExp(r'[^a-z]'), '');
+    final billType = (data['bill_type'] ?? '')
+        .toLowerCase()
+        .replaceAll(RegExp(r'[^a-z]'), '');
     const byType = <String, String>{
       'airtime': AppRoutes.airtimeHistory,
       'intlairtime': AppRoutes.airtimeHistory,

@@ -47,7 +47,8 @@ void main() {
       expect(src.contains('user?.twoFactorEnabled'), isFalse,
           reason: 'that `user` is ProfileCubit\'s, which never has the flag');
       expect(src.contains('authUser2fa'), isTrue);
-      expect(src.contains('BlocBuilder<AuthenticationCubit, AuthenticationState>'),
+      expect(
+          src.contains('BlocBuilder<AuthenticationCubit, AuthenticationState>'),
           isTrue,
           reason: 'TwoFactorSettingsScreen finishes with refreshProfile(); '
               'without listening, the tile keeps the pre-change state');

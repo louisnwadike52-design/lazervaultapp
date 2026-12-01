@@ -31,9 +31,8 @@ void main() {
   group('impersonation purges per-user caches', () {
     test('both directions call the cache purge', () {
       final code = codeOf(servicePath);
-      final calls = RegExp(r'await purgeUserScopedCaches\(\);')
-          .allMatches(code)
-          .length;
+      final calls =
+          RegExp(r'await purgeUserScopedCaches\(\);').allMatches(code).length;
       expect(calls, 2,
           reason: 'expected a purge on BOTH enter and exit; found $calls. '
               'Entering shows the admin their own cached balances as the '
@@ -52,8 +51,10 @@ void main() {
 
     test('the cache purge leaves credentials alone', () {
       final purge = codeOf(purgePath);
-      final start = purge.indexOf('Future<void> purgeUserScopedCaches() async {');
-      expect(start, greaterThan(-1), reason: 'purgeUserScopedCaches is missing');
+      final start =
+          purge.indexOf('Future<void> purgeUserScopedCaches() async {');
+      expect(start, greaterThan(-1),
+          reason: 'purgeUserScopedCaches is missing');
       final end = purge.indexOf('Future<void> purgeStaleUserCache(', start);
       final body = purge.substring(start, end > start ? end : purge.length);
 

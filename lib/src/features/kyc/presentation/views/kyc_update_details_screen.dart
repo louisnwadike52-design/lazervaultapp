@@ -62,6 +62,7 @@ class _KycUpdateDetailsScreenState extends State<KycUpdateDetailsScreen> {
   /// What the fields held when the screen opened. The comparison baseline for
   /// "has anything changed", and what a successful save becomes.
   String _baselineFirst = '';
+
   /// The stored middle name, so an untouched save cannot change it.
   String _baselineMiddle = '';
   String _baselineLast = '';
@@ -171,10 +172,10 @@ class _KycUpdateDetailsScreenState extends State<KycUpdateDetailsScreen> {
     // copy every registry check is actually run against. settings_screen
     // reads its birthday banner from there for the same reason, and
     // kyc_profile_fix seeds its picker from there.
-    _currentDob = (context.read<AuthenticationCubit>().currentProfile?.user
-                .dateOfBirth ??
-            '')
-        .trim();
+    _currentDob =
+        (context.read<AuthenticationCubit>().currentProfile?.user.dateOfBirth ??
+                '')
+            .trim();
     _currentPhone = (state.user.phoneNumber ?? '').trim();
     if (_firstName.text.trim().isEmpty) _firstName.text = _baselineFirst;
     if (_lastName.text.trim().isEmpty) _lastName.text = _baselineLast;
@@ -375,6 +376,7 @@ class _KycUpdateDetailsScreenState extends State<KycUpdateDetailsScreen> {
   Widget _otherDetailRow({
     required IconData icon,
     required String label,
+
     /// What is CURRENTLY STORED. Shown beside the label so the customer can
     /// see at a glance whether this field is the one that is wrong, instead of
     /// opening each editor to find out.
@@ -402,8 +404,8 @@ class _KycUpdateDetailsScreenState extends State<KycUpdateDetailsScreen> {
                     label,
                     style: GoogleFonts.inter(
                       fontSize: 12.sp,
-                      color: Colors.white
-                          .withValues(alpha: enabled ? 0.6 : 0.35),
+                      color:
+                          Colors.white.withValues(alpha: enabled ? 0.6 : 0.35),
                     ),
                   ),
                   if (value != null) ...[
@@ -494,7 +496,8 @@ class _KycUpdateDetailsScreenState extends State<KycUpdateDetailsScreen> {
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12.r),
-              borderSide: const BorderSide(color: Color(0xFF4834D4), width: 1.6),
+              borderSide:
+                  const BorderSide(color: Color(0xFF4834D4), width: 1.6),
             ),
           ),
         ),
@@ -569,7 +572,8 @@ class _KycUpdateDetailsScreenState extends State<KycUpdateDetailsScreen> {
       decoration: BoxDecoration(
         color: const Color(0xFF4834D4).withValues(alpha: 0.06),
         borderRadius: BorderRadius.circular(12.r),
-        border: Border.all(color: const Color(0xFF4834D4).withValues(alpha: 0.18)),
+        border:
+            Border.all(color: const Color(0xFF4834D4).withValues(alpha: 0.18)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -662,8 +666,9 @@ class _KycUpdateDetailsScreenState extends State<KycUpdateDetailsScreen> {
     final saved = cubit.state;
     var applied = false;
     if (saved is ProfileLoaded) {
-      applied = saved.user.firstName.trim().toLowerCase() == first.toLowerCase() &&
-          saved.user.lastName.trim().toLowerCase() == last.toLowerCase();
+      applied =
+          saved.user.firstName.trim().toLowerCase() == first.toLowerCase() &&
+              saved.user.lastName.trim().toLowerCase() == last.toLowerCase();
     }
 
     // THE SESSION COPY OF THE PROFILE HAS TO LEARN THIS TOO.

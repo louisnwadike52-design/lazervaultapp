@@ -297,9 +297,8 @@ class DashboardWidgets {
       'feature_dashboard_customise_position';
 
   static String get customisePosition {
-    final raw = (_prefs?.getString(customisePositionKey) ?? '')
-        .trim()
-        .toLowerCase();
+    final raw =
+        (_prefs?.getString(customisePositionKey) ?? '').trim().toLowerCase();
     if (raw.isEmpty) return kCustomiseAnchorDefault;
     return kCustomiseAnchors.contains(raw) ? raw : kCustomiseAnchorDefault;
   }

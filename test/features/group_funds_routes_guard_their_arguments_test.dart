@@ -23,8 +23,8 @@ void main() {
   late List<String> lines;
 
   setUpAll(() {
-    lines = File('lib/src/features/presentation/app_router.dart')
-        .readAsLinesSync();
+    lines =
+        File('lib/src/features/presentation/app_router.dart').readAsLinesSync();
   });
 
   /// The body of the GetPage registered under [routeConst].

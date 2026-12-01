@@ -30,7 +30,8 @@ void main() {
       }
     });
 
-    test('an expired session is distinct — it needs a restart, not a retry', () {
+    test('an expired session is distinct — it needs a restart, not a retry',
+        () {
       const r = BvnLookupResult(ok: false, code: 'SESSION_EXPIRED');
       expect(r.sessionExpired, isTrue);
       // It must NOT be treated as an outage: letting them through unverified
@@ -56,8 +57,8 @@ void main() {
   group('BvnLookupMethod labels', () {
     test('every method Mono can return has a readable label', () {
       expect(const BvnLookupMethod(method: 'email', hint: '').label, 'Email');
-      expect(
-          const BvnLookupMethod(method: 'phone', hint: '').label, 'Text message');
+      expect(const BvnLookupMethod(method: 'phone', hint: '').label,
+          'Text message');
       expect(const BvnLookupMethod(method: 'alternate_phone', hint: '').label,
           'Alternate phone');
     });

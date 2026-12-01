@@ -510,8 +510,7 @@ class CreateLockCubit extends Cubit<CreateLockState> {
       // valid deposit or quote a figure that is not the plan's.
       if (minAmount != null && _amount! < minAmount) {
         if (isClosed) return false;
-        emit(CreateLockValidationError(
-            'The minimum for this plan is '
+        emit(CreateLockValidationError('The minimum for this plan is '
             '${CurrencySymbols.getSymbol(_currency)}'
             '${minAmount.toStringAsFixed(2)}'));
         return false;
@@ -521,8 +520,7 @@ class CreateLockCubit extends Cubit<CreateLockState> {
       final maxAmount = getMaxAmount(_lockType!);
       if (maxAmount != null && _amount! > maxAmount) {
         if (isClosed) return false;
-        emit(CreateLockValidationError(
-            'The maximum for this plan is '
+        emit(CreateLockValidationError('The maximum for this plan is '
             '${CurrencySymbols.getSymbol(_currency)}'
             '${maxAmount.toStringAsFixed(2)}'));
         return false;

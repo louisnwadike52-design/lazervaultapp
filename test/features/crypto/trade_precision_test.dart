@@ -192,7 +192,8 @@ void main() {
       // exactly what a mutation of this file proved.
       expect(code, contains('_effectiveRate(_price!)'),
           reason: 'the rendered rate must be the direction-adjusted one');
-      expect(code, contains(RegExp(r'final effective =[^;]*_effectiveRate\(_price!\)')),
+      expect(code,
+          contains(RegExp(r'final effective =[^;]*_effectiveRate\(_price!\)')),
           reason: 'the direction-adjusted rate must be what `effective` holds '
               '— computing it and then rendering something else is the bug');
       // THE REGRESSION ITSELF, stated directly: rendering the raw ticker.
@@ -247,7 +248,8 @@ void main() {
           'lib/src/features/crypto/presentation/view/swap_flow_dispatcher.dart');
       // buy to-leg, sell from-leg, convert from-leg.
       expect(code, contains('toMinorUnits(qCryptoAmount, lowerCrypto)'));
-      expect(code, contains('toMinorUnits(qConvertFromAmount, lowerFromCrypto)'));
+      expect(
+          code, contains('toMinorUnits(qConvertFromAmount, lowerFromCrypto)'));
       // The raw values must not reach toMinorUnits any more.
       expect(code, isNot(contains('toMinorUnits(cryptoAmount, lowerCrypto)')),
           reason: 'a raw crypto amount reaching minor units is the bug');

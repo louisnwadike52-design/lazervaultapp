@@ -157,7 +157,8 @@ class SupportDeskApi {
     final res = await _api.rawPost(
       '/api/v1/admin/support/tickets/$ticketId/ai-draft',
       jsonEncode({
-        if ((messageId ?? '').trim().isNotEmpty) 'message_id': messageId!.trim(),
+        if ((messageId ?? '').trim().isNotEmpty)
+          'message_id': messageId!.trim(),
       }),
     );
     if (res.statusCode == 403) throw const DeskForbidden();

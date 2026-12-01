@@ -111,9 +111,8 @@ class LegalLinksService {
   /// Fallback source: the legacy banking `/legal/links` endpoint.
   Future<void> _refreshFromBanking() async {
     try {
-      final res = await http
-          .get(Uri.parse(_legalUrl))
-          .timeout(NetworkTimeouts.probe);
+      final res =
+          await http.get(Uri.parse(_legalUrl)).timeout(NetworkTimeouts.probe);
       if (res.statusCode == 200) {
         final body = jsonDecode(res.body) as Map<String, dynamic>;
         setUrls(

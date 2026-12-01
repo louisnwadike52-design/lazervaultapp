@@ -154,8 +154,7 @@ class EmailVerificationCubit extends Cubit<EmailVerificationState> {
       // of this resend cannot carry the message of the previous one, and so a
       // code the user typed while the request was in flight is not discarded.
       final live = state;
-      final base =
-          live is EmailVerificationInProgress ? live : currentState;
+      final base = live is EmailVerificationInProgress ? live : currentState;
       return result.fold(
         (failure) {
           // A rate-limit refusal carries the real wait; anything else carries

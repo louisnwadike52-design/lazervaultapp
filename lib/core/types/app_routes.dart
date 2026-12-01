@@ -608,6 +608,7 @@ abstract class AppRoutes {
   static const String crowdfundMyCampaigns = '/crowdfund/my-campaigns';
   static const String crowdfundMyDonations = '/crowdfund/my-donations';
   static const String crowdfundStatistics = '/crowdfund/statistics';
+
   /// A creator challenging a block on their own campaign. Reached from the
   /// moderation panel on their campaign, and from the push that tells them it
   /// was not published.

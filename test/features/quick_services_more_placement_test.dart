@@ -71,7 +71,8 @@ void main() {
     final registry = _read('lib/core/services/endpoint_registry.dart');
 
     expect(flags.contains('quickServicesMorePlacementKey,'), isTrue,
-        reason: 'absent from applyRemoteSnapshot the operator value is dropped');
+        reason:
+            'absent from applyRemoteSnapshot the operator value is dropped');
     expect(registry.contains("'quick_services_more_placement'"), isTrue,
         reason: 'absent from _persistedNonUrlKeys, nonUrlSnapshot() emits '
             'nothing for it and FeatureFlags never sees it');

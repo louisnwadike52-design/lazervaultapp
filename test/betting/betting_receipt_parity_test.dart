@@ -74,8 +74,8 @@ void main() {
     });
 
     test('quick-buy supplies the platform display name', () {
-      final src =
-          codeOf('lib/src/features/betting/presentation/widgets/betting_quick_buy.dart');
+      final src = codeOf(
+          'lib/src/features/betting/presentation/widgets/betting_quick_buy.dart');
       expect(src.contains("'platformName': _platform?.name"), isTrue,
           reason: 'quick-buy holds the platform DISPLAY name while the record '
               'stores its slug; dropping it shows the customer a slug');

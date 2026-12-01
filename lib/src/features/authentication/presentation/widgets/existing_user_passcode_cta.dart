@@ -137,9 +137,8 @@ class _ExistingUserPasscodeCtaState extends State<ExistingUserPasscodeCta> {
     return Padding(
       padding: EdgeInsets.only(top: 2.h),
       child: TextButton(
-        onPressed: widget.enabled
-            ? () => Get.toNamed(AppRoutes.passcodeLogin)
-            : null,
+        onPressed:
+            widget.enabled ? () => Get.toNamed(AppRoutes.passcodeLogin) : null,
         style: TextButton.styleFrom(
           foregroundColor: Colors.white,
           padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 6.h),

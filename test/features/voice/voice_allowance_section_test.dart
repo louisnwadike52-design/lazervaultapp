@@ -55,7 +55,8 @@ void main() {
       // they are out of minutes when they may not be.
       final code = codeOf(sectionPath);
       expect(code, contains('if (s == null || '),
-          reason: 'a null status must short-circuit before any figure is drawn');
+          reason:
+              'a null status must short-circuit before any figure is drawn');
       expect(code, isNot(contains('_status!')),
           reason: 'never force-unwrap a status that is allowed to be null');
     });

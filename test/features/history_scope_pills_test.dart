@@ -28,18 +28,22 @@ void main() {
 
     test('nothing active also renders nothing, without throwing', () {
       expect(
-        historyScopePills(candidates: const ['local', 'international'], isAllowed: (_) => false),
+        historyScopePills(
+            candidates: const ['local', 'international'],
+            isAllowed: (_) => false),
         isEmpty,
       );
     });
 
     test('no candidates at all renders nothing', () {
-      expect(historyScopePills(candidates: const [], isAllowed: everything), isEmpty);
+      expect(historyScopePills(candidates: const [], isAllowed: everything),
+          isEmpty);
     });
   });
 
   group('the pills come back when the admin turns a scope on', () {
-    test('DATA: enabling International brings back All / Local / International', () {
+    test('DATA: enabling International brings back All / Local / International',
+        () {
       expect(
         historyScopePills(
           candidates: const ['local', 'international'],
@@ -82,7 +86,8 @@ void main() {
   });
 
   group('a stale deep link cannot strand the user on a dead scope', () {
-    test('an intl deep link falls back to All once International is closed', () {
+    test('an intl deep link falls back to All once International is closed',
+        () {
       // The case that bites: a View All link or notification from before the
       // operator closed International. Without this the screen opens filtered
       // to a scope with no pill to deselect — an empty list with no way out.
@@ -99,7 +104,8 @@ void main() {
         candidates: const ['local', 'international'],
         isAllowed: everything,
       );
-      expect(resolveHistoryScope('international', pills), equals('international'));
+      expect(
+          resolveHistoryScope('international', pills), equals('international'));
       expect(resolveHistoryScope('local', pills), equals('local'));
     });
 
@@ -109,7 +115,9 @@ void main() {
     });
 
     test('an unknown scope falls back rather than filtering to nothing', () {
-      expect(resolveHistoryScope('nonsense', const ['all', 'local', 'international']),
+      expect(
+          resolveHistoryScope(
+              'nonsense', const ['all', 'local', 'international']),
           equals('all'));
     });
   });

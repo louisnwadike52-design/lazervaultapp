@@ -61,7 +61,8 @@ void main() {
       // one, or every row would render red with no text.
       for (final blank in ['', '   ']) {
         final r = _r(failureReason: blank);
-        expect(r.blockedWhilePending, isFalse, reason: 'reason=${blank.length}');
+        expect(r.blockedWhilePending, isFalse,
+            reason: 'reason=${blank.length}');
         expect(r.kycStageLabel, 'Joined · KYC not completed yet');
       }
     });
@@ -80,13 +81,15 @@ void main() {
     });
 
     test('failed still surfaces its own reason', () {
-      final r = _r(status: ReferralStatus.failed, failureReason: 'wallet error');
+      final r =
+          _r(status: ReferralStatus.failed, failureReason: 'wallet error');
       expect(r.kycStageLabel, 'wallet error');
       expect(r.blockedWhilePending, isFalse);
     });
 
     test('cancelled is unaffected', () {
-      final r = _r(status: ReferralStatus.cancelled, failureReason: _sharedDevice);
+      final r =
+          _r(status: ReferralStatus.cancelled, failureReason: _sharedDevice);
       expect(r.kycStageLabel, 'Cancelled');
       expect(r.blockedWhilePending, isFalse);
     });

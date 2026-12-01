@@ -18,8 +18,10 @@ void main() {
       // past the gate.
       expect(isIdentityInfrastructureFailure('IDENTITY_DETAILS_MISMATCH'),
           isFalse);
-      expect(isIdentityInfrastructureFailure('BVN_ALREADY_REGISTERED'), isFalse);
-      expect(isIdentityInfrastructureFailure('NIN_ALREADY_REGISTERED'), isFalse);
+      expect(
+          isIdentityInfrastructureFailure('BVN_ALREADY_REGISTERED'), isFalse);
+      expect(
+          isIdentityInfrastructureFailure('NIN_ALREADY_REGISTERED'), isFalse);
       expect(isIdentityInfrastructureFailure('BVN_INVALID_FORMAT'), isFalse);
       expect(isIdentityInfrastructureFailure('NIN_INVALID_FORMAT'), isFalse);
     });
@@ -31,8 +33,8 @@ void main() {
     });
 
     test('casing and padding do not change the answer', () {
-      expect(isIdentityInfrastructureFailure('  provider_unavailable  '),
-          isTrue);
+      expect(
+          isIdentityInfrastructureFailure('  provider_unavailable  '), isTrue);
       expect(isIdentityInfrastructureFailure('Provider_Unavailable'), isTrue);
     });
   });

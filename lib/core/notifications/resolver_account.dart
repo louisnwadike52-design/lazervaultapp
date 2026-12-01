@@ -86,8 +86,7 @@ NotificationTarget? _resolveAccount(String type, Map<String, String> data) {
   //
   // `entity_id` is the ticket id (what the desk fetches); `ticket_number` is
   // for display only, so it is not enough to open one.
-  if (_is(type, 'support_desk') ||
-      data['event_type'] == 'support_desk') {
+  if (_is(type, 'support_desk') || data['event_type'] == 'support_desk') {
     final id = (data['entity_id'] ?? '').trim();
     if (id.isNotEmpty && _looksLikeId(id)) {
       return _record(AppRoutes.supportDesk, arguments: id);
@@ -95,9 +94,9 @@ NotificationTarget? _resolveAccount(String type, Map<String, String> data) {
     return _landing(AppRoutes.supportDesk);
   }
 
-  if (_is(type, 'support') ||
-      data['event_type'] == 'support_reply') {
-    final ticket = (data['ticket_number'] ?? data['account_number'] ?? '').trim();
+  if (_is(type, 'support') || data['event_type'] == 'support_reply') {
+    final ticket =
+        (data['ticket_number'] ?? data['account_number'] ?? '').trim();
     if (ticket.isNotEmpty) {
       return _record(AppRoutes.supportTickets, arguments: ticket);
     }

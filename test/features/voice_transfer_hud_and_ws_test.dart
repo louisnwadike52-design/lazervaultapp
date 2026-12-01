@@ -20,8 +20,7 @@ void main() {
           !l.trimLeft().startsWith('//') && !l.trimLeft().startsWith('///'))
       .join('\n');
 
-  const cubit =
-      'lib/src/features/voice_session/cubit/voice_session_cubit.dart';
+  const cubit = 'lib/src/features/voice_session/cubit/voice_session_cubit.dart';
   const hud = 'lib/src/features/voice_session/widgets/voice_transfer_hud.dart';
   const sheet =
       'lib/src/features/voice_session/widgets/voice_command_sheet.dart';
@@ -55,7 +54,8 @@ void main() {
               'transfer to contaminate the next one');
       expect(
           src,
-          isNot(contains('if (_transferContext.status == VoiceTransferStatus.failed ||')),
+          isNot(contains(
+              'if (_transferContext.status == VoiceTransferStatus.failed ||')),
           reason: 'the narrow status check is the defect');
     });
 
@@ -76,7 +76,8 @@ void main() {
         VoiceTransferStatus.failed,
         VoiceTransferStatus.cancelled,
       ]) {
-        expect(VoiceTransferContext(status: s).isTerminal, isTrue, reason: '$s');
+        expect(VoiceTransferContext(status: s).isTerminal, isTrue,
+            reason: '$s');
       }
       for (final s in [
         VoiceTransferStatus.idle,
@@ -204,8 +205,8 @@ void main() {
       expect(afterEmit, contains('_wsReconnectTimer = Timer('),
           reason: 'telling the user visuals are behind must not also give up');
       // And nothing bails out of the method itself between the two.
-      final upToTimer =
-          afterEmit.substring(0, afterEmit.indexOf('_wsReconnectTimer = Timer('));
+      final upToTimer = afterEmit.substring(
+          0, afterEmit.indexOf('_wsReconnectTimer = Timer('));
       expect(upToTimer.contains('\n      return;'), isFalse,
           reason: 'a method-level return after the notice is the old give-up');
       expect(body, contains('_wsDegradedNotified'),

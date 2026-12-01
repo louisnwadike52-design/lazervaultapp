@@ -53,14 +53,17 @@ void main() {
     });
 
     test('equal_split behaves the same as custom_allocation', () {
-      final a =
-          family(mode: 'equal_split', allocated: 2000, remaining: 2000, pool: 9);
+      final a = family(
+          mode: 'equal_split', allocated: 2000, remaining: 2000, pool: 9);
       expect(a.balance, 2000);
     });
 
     test('a fully-spent allocation reads zero, not the pool', () {
       final a = family(
-          mode: 'custom_allocation', allocated: 5000, remaining: 0, pool: 20000);
+          mode: 'custom_allocation',
+          allocated: 5000,
+          remaining: 0,
+          pool: 20000);
       expect(a.balance, 0,
           reason: 'falling back to the pool here would invite a spend that is '
               'certain to be refused');

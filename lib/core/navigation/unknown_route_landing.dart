@@ -56,7 +56,7 @@ class _UnknownRouteLandingState extends State<UnknownRouteLanding> {
     if (override != null) return override();
     try {
       final s = serviceLocator<AuthenticationCubit>().state;
-      return s is AuthenticatedState || s is AuthenticationAuthenticated;
+      return s is AuthenticatedState;
     } catch (_) {
       // No cubit yet (a cold boot straight into an unknown route). Treat as
       // logged out: the login route resolves onward for a live session, and

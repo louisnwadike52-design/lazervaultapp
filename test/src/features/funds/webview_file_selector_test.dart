@@ -45,7 +45,8 @@ void main() {
         WebViewFileSelector.acceptsImages(const ['image/*', 'application/pdf']),
         isFalse,
       );
-      expect(WebViewFileSelector.acceptsImages(const ['application/pdf']), isFalse);
+      expect(WebViewFileSelector.acceptsImages(const ['application/pdf']),
+          isFalse);
       expect(WebViewFileSelector.acceptsImages(const ['*/*']), isFalse);
     });
 

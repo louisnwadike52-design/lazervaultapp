@@ -671,7 +671,7 @@ class InvoicePdfService {
                     // Reads the operator's published address — never a
                     // literal. See SupportContactInfo.
                     'This document is a receipt for your invoice payment. '
-                        '${SupportContactInfo.sentence('For any queries')}',
+                    '${SupportContactInfo.sentence('For any queries')}',
                     style: const pw.TextStyle(
                       fontSize: 8,
                       color: PdfColors.grey500,

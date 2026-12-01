@@ -27,6 +27,7 @@ abstract class IProfileRepository {
     // the caller is not touching it — the distinction matters because a name
     // change must not clear an address the user set weeks ago.
     PostalAddress? address,
+
     /// ISO YYYY-MM-DD. Null or empty leaves the stored date alone, like
     /// [address] being null — a name change must never blank it.
     ///

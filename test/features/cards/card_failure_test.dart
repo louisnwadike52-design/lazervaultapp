@@ -34,7 +34,8 @@ void main() {
       );
       final f = cardFailureFrom(wrapped);
       expect(f.statusCode, kCardKycRequiredCode,
-          reason: 'the code must survive the wrapping or the screen cannot route');
+          reason:
+              'the code must survive the wrapping or the screen cannot route');
       expect(f.message.contains('gRPC'), isFalse);
       expect(f.message.contains('KYC_REQUIRED'), isFalse,
           reason: 'the CODE is for routing; the user gets the sentence');

@@ -65,10 +65,8 @@ void main() {
 
   group('headline', () {
     test('a buyer and an organiser never read the same', () {
-      expect(TicketReceiptFields.headline(_purchase()),
-          'Tickets: Lagos Night');
-      expect(TicketReceiptFields.headline(_payout()),
-          'Earnings: Lagos Night');
+      expect(TicketReceiptFields.headline(_purchase()), 'Tickets: Lagos Night');
+      expect(TicketReceiptFields.headline(_payout()), 'Earnings: Lagos Night');
       expect(TicketReceiptFields.headline(_purchase(event: 'refunded')),
           'Refund: Lagos Night');
     });
@@ -103,8 +101,8 @@ void main() {
     test('the fee rows disappear when there is no fee', () {
       final md = _purchase();
       md['ticket_fee'] = 0;
-      final rows = Map.fromEntries(
-          TicketReceiptFields.rows(md, fiatSymbol: '₦'));
+      final rows =
+          Map.fromEntries(TicketReceiptFields.rows(md, fiatSymbol: '₦'));
       expect(rows.containsKey('Service fee'), isFalse,
           reason: 'a ₦0.00 fee row reads as a charge the buyer should query');
       expect(rows.containsKey('Fee paid by'), isFalse);
@@ -179,8 +177,7 @@ void main() {
       md['ticket_quantity'] = 'not a number';
       md['ticket_event_at'] = 'not a date';
       late final List<MapEntry<String, String>> rows;
-      expect(
-          () => rows = TicketReceiptFields.rows(md, fiatSymbol: '₦'),
+      expect(() => rows = TicketReceiptFields.rows(md, fiatSymbol: '₦'),
           returnsNormally);
       final m = Map.fromEntries(rows);
       expect(m.containsKey('Tickets'), isFalse);

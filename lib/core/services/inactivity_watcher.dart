@@ -58,8 +58,7 @@ class _InactivityWatcherState extends State<InactivityWatcher>
 
   AuthenticationCubit get _auth => context.read<AuthenticationCubit>();
 
-  bool _authed(AuthenticationState s) =>
-      s is AuthenticatedState || s is AuthenticationAuthenticated;
+  bool _authed(AuthenticationState s) => s is AuthenticatedState;
 
   bool get _isAuthenticated => _authed(_auth.state);
 
@@ -265,9 +264,7 @@ class _InactivityWatcherState extends State<InactivityWatcher>
   void _refreshOnResume() {
     try {
       final s = _auth.state;
-      final userId = s is AuthenticatedState
-          ? s.profile.userId
-          : (s is AuthenticationAuthenticated ? s.profile.userId : null);
+      final userId = s is AuthenticatedState ? s.profile.userId : null;
       if (userId == null || userId.isEmpty) return;
       // Goes through the shared store so the dashboard's own cubit instance
       // adopts the result. Fetching into a locator-made cubit (a factory

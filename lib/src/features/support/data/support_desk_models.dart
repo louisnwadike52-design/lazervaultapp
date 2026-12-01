@@ -116,8 +116,7 @@ class DeskTicket {
   });
 
   factory DeskTicket.fromJson(Map<String, dynamic> j) {
-    int asInt(Object? v) =>
-        v is int ? v : int.tryParse('${v ?? ''}') ?? 0;
+    int asInt(Object? v) => v is int ? v : int.tryParse('${v ?? ''}') ?? 0;
     return DeskTicket(
       id: (j['id'] ?? '').toString(),
       ticketNumber: (j['ticket_number'] ?? '').toString(),

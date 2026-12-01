@@ -392,7 +392,8 @@ class TransferCubit extends Cubit<TransferState> {
                 e.code == StatusCode.outOfRange;
             emit(TransferFailure(
               message: refused
-                  ? _withNoChargePromise(GrpcErrorHandler.userFriendlyMessage(e))
+                  ? _withNoChargePromise(
+                      GrpcErrorHandler.userFriendlyMessage(e))
                   : 'We could not confirm the conversion. Check this transfer in your history before trying again.',
               isRetryable: refused,
               isSpendRefusal: refused,

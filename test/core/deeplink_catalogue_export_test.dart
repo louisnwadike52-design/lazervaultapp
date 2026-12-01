@@ -34,9 +34,10 @@ void main() {
     }
     services.sort((a, b) => a['service']!.compareTo(b['service']!));
     return {
-      '_comment': 'GENERATED from lazervaultapp lib/core/types/route_service_map.dart. '
-          'Do not hand-edit: regenerate with UPDATE_DEEPLINK_CATALOGUE=1 '
-          'flutter test test/core/deeplink_catalogue_export_test.dart',
+      '_comment':
+          'GENERATED from lazervaultapp lib/core/types/route_service_map.dart. '
+              'Do not hand-edit: regenerate with UPDATE_DEEPLINK_CATALOGUE=1 '
+              'flutter test test/core/deeplink_catalogue_export_test.dart',
       'services': services,
     };
   }

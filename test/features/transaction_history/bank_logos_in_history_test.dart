@@ -51,8 +51,7 @@ void main() {
 
   group('the pieces that made warming sufficient', () {
     test('BankLogo repaints when the index changes', () {
-      final widget =
-          File('lib/core/widgets/bank_logo.dart').readAsStringSync();
+      final widget = File('lib/core/widgets/bank_logo.dart').readAsStringSync();
       expect(widget, contains('ValueListenableBuilder<int>'));
       expect(widget, contains('BankLogoLookup.revision'));
     });

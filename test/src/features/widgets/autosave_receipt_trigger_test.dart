@@ -48,8 +48,8 @@ void main() {
       for (final t in TriggerType.values) {
         final wire = AutoSaveTriggerLabels.wireName(t);
         if (wire.isEmpty) continue;
-        expect(humanize('trigger', wire)!.value,
-            AutoSaveTriggerLabels.nameOf(t),
+        expect(
+            humanize('trigger', wire)!.value, AutoSaveTriggerLabels.nameOf(t),
             reason: 'receipt and app disagree about "$wire"');
       }
     });

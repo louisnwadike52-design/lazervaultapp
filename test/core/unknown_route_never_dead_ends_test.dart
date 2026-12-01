@@ -58,7 +58,8 @@ void main() {
             'throwing there would restore the dead end');
   });
 
-  test('the splash colour is kept, so a misrouted boot still does not flash', () {
+  test('the splash colour is kept, so a misrouted boot still does not flash',
+      () {
     expect(code(landing), contains('0xFF3D2F8B'));
   });
 }

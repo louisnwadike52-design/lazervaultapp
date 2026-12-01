@@ -120,8 +120,7 @@ class ChatThemePreference {
   /// Falls back to the first accent when the admin value names an accent this
   /// build does not have — a deployment can be ahead of a store release, and
   /// an unknown name must not paint the chat in nothing.
-  static ChatAccent get platformDefault =>
-      byId(FeatureFlags.chatDefaultAccent);
+  static ChatAccent get platformDefault => byId(FeatureFlags.chatDefaultAccent);
 
   /// The accent in force: the user's choice, else the platform default.
   static ChatAccent get accent {

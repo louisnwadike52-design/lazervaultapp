@@ -9,9 +9,8 @@ void main() {
   late String flags;
 
   setUpAll(() {
-    receipt =
-        File('lib/src/features/widgets/unified_transaction_receipt.dart')
-            .readAsStringSync();
+    receipt = File('lib/src/features/widgets/unified_transaction_receipt.dart')
+        .readAsStringSync();
     flags = File('lib/core/config/feature_flags.dart').readAsStringSync();
   });
 
@@ -21,7 +20,8 @@ void main() {
       // for the fee line, which is the sender's cost and must never appear on
       // the beneficiary's. A Lazervault-to-Lazervault transfer has no fee, so
       // the two render identically and the question has no meaning.
-      expect(receipt.contains('final hasFee = (_externalFee ?? 0) > 0;'), isTrue,
+      expect(
+          receipt.contains('final hasFee = (_externalFee ?? 0) > 0;'), isTrue,
           reason: 'the fee gate is gone, so a zero-fee internal transfer asks '
               'the user to choose between two identical documents');
       final at = receipt.indexOf('final offerCopy =');
@@ -61,7 +61,8 @@ void main() {
 
     test('a default format exists to fall back to', () {
       expect(
-        receipt.contains('ReceiptFileFormat _chosenFormat = ReceiptFileFormat.pdf'),
+        receipt.contains(
+            'ReceiptFileFormat _chosenFormat = ReceiptFileFormat.pdf'),
         isTrue,
         reason: 'with the chooser off there would be no format at all',
       );

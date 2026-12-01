@@ -90,10 +90,9 @@ class _BankUnlinkImpactSheet extends StatelessWidget {
                     _header(),
                     SizedBox(height: 20.h),
                     if (rules.isNotEmpty) ...[
-                      _sectionLabel(
-                          rules.length == 1
-                              ? '1 autosave rule is funded by this bank'
-                              : '${rules.length} autosave rules are funded by this bank'),
+                      _sectionLabel(rules.length == 1
+                          ? '1 autosave rule is funded by this bank'
+                          : '${rules.length} autosave rules are funded by this bank'),
                       SizedBox(height: 10.h),
                       for (final rule in rules) _ruleRow(rule),
                       SizedBox(height: 16.h),

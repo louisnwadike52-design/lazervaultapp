@@ -25,12 +25,21 @@ void main() {
     // pattern files them under the wrong range. Verbatim from the live Airtel
     // catalogue.
     test('a duration or a price is never mistaken for a size', () {
-      expect(dataPlanVolumeMb(p('Airtel 250MB Night Plan (12 - 5 AM) - 50 Naira')), 250,
+      expect(
+          dataPlanVolumeMb(p('Airtel 250MB Night Plan (12 - 5 AM) - 50 Naira')),
+          250,
           reason: 'the 12, 5 and 50 must not win over 250MB');
-      expect(dataPlanVolumeMb(p('Airtel Data - 100 Naira - 100MB - 1 Day')), 100,
+      expect(
+          dataPlanVolumeMb(p('Airtel Data - 100 Naira - 100MB - 1 Day')), 100,
           reason: 'the naira figure comes first but is not a size');
-      expect(dataPlanVolumeMb(p('Airtel 200MB Daily Plan (2 Days) - 200 Naira - 200')), 200);
-      expect(dataPlanVolumeMb(p('Airtel 3GB Weekly Plan + Youtube & Social Platform')), 3072);
+      expect(
+          dataPlanVolumeMb(
+              p('Airtel 200MB Daily Plan (2 Days) - 200 Naira - 200')),
+          200);
+      expect(
+          dataPlanVolumeMb(
+              p('Airtel 3GB Weekly Plan + Youtube & Social Platform')),
+          3072);
     });
 
     // A plan with no size is a real thing — Smile and Spectranet sell speed

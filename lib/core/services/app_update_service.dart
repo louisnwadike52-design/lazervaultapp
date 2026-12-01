@@ -172,7 +172,9 @@ class AppUpdateService {
     // latestBuild <= 0 means we do not know what is available — and not
     // knowing is never grounds to force.
     final bool floorIsReachable = latestBuild > 0 && minBuild <= latestBuild;
-    if (currentBuild > 0 && minBuild > 0 && currentBuild < minBuild &&
+    if (currentBuild > 0 &&
+        minBuild > 0 &&
+        currentBuild < minBuild &&
         floorIsReachable) {
       // Below minimum supported — block regardless of the optional toggle.
       type = AppUpdateType.forced;

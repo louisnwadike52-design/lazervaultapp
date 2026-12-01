@@ -52,8 +52,8 @@ void main() {
 
   testWidgets('an agent turn asking for a PIN renders the pad card',
       (tester) async {
-    await _pump(tester, metadata: const {'pin_prompt': pinPrompt},
-        isUser: false);
+    await _pump(tester,
+        metadata: const {'pin_prompt': pinPrompt}, isUser: false);
     expect(find.byType(ChatPinPromptCard), findsOneWidget);
   });
 
@@ -69,8 +69,8 @@ void main() {
     //
     // The card now registers itself by transaction id on mount, so the
     // auto-opener can still reach it without any key at all.
-    await _pump(tester, metadata: const {'pin_prompt': pinPrompt},
-        isUser: false);
+    await _pump(tester,
+        metadata: const {'pin_prompt': pinPrompt}, isUser: false);
     final card = tester.widget<ChatPinPromptCard>(
       find.byType(ChatPinPromptCard),
     );
@@ -100,8 +100,8 @@ void main() {
   testWidgets('a USER message renders no payloads', (tester) async {
     // Payloads come from the agent. Rendering one for a user turn would put a
     // PIN pad under the user's own message.
-    await _pump(tester, metadata: const {'pin_prompt': pinPrompt},
-        isUser: true);
+    await _pump(tester,
+        metadata: const {'pin_prompt': pinPrompt}, isUser: true);
     expect(find.byType(ChatPinPromptCard), findsNothing);
   });
 

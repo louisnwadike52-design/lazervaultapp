@@ -130,8 +130,8 @@ void main() {
   /// gone.
   String codeOf(String path) => File(path)
       .readAsLinesSync()
-      .where((l) => !l.trimLeft().startsWith('//') &&
-          !l.trimLeft().startsWith('///'))
+      .where((l) =>
+          !l.trimLeft().startsWith('//') && !l.trimLeft().startsWith('///'))
       .join('\n');
 
   group('the two receipts cannot drift apart again', () {

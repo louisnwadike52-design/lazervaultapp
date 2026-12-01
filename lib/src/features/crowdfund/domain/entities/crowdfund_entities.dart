@@ -217,7 +217,8 @@ class Crowdfund extends Equatable {
         // direction for a stranger's view, and the first network
         // revalidation replaces it; the alternative, defaulting to approved,
         // would show a cached blocked campaign as live.
-        status: crowdfundModerationStateFrom(json['moderationStatus'] as String?),
+        status:
+            crowdfundModerationStateFrom(json['moderationStatus'] as String?),
         category: json['moderationCategory'] as String? ?? '',
         reason: json['moderationReason'] as String? ?? '',
         moderatedAt: json['moderatedAt'] != null

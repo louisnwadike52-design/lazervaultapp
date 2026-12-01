@@ -30,19 +30,17 @@ void main() {
   /// it, so a scan over raw text would find `intl_payout_enabled` inside a
   /// paragraph about it being missing and conclude all was well — a guard that
   /// passes by matching its own explanation. That has happened here before.
-  String stripComments(String src) => src
-      .split('\n')
-      .where((l) => !l.trimLeft().startsWith('//'))
-      .join('\n');
+  String stripComments(String src) =>
+      src.split('\n').where((l) => !l.trimLeft().startsWith('//')).join('\n');
 
   final flags = stripComments(flagsSrc);
   final registry = stripComments(registrySrc);
 
   /// `static const String fooBar = 'foo_bar';` → {fooBar: foo_bar}
   final keyByConst = <String, String>{
-    for (final m in RegExp(
-            r"static\s+const\s+String\s+(\w+)\s*=\s*\n?\s*'([a-z0-9_]+)'")
-        .allMatches(flags))
+    for (final m
+        in RegExp(r"static\s+const\s+String\s+(\w+)\s*=\s*\n?\s*'([a-z0-9_]+)'")
+            .allMatches(flags))
       m.group(1)!: m.group(2)!,
   };
 
@@ -80,15 +78,16 @@ void main() {
     final missing = <String>[];
     for (final constName in hydratedBoolConsts()) {
       final key = keyByConst[constName]!;
-      final covered = persistedKeys.contains(key) ||
-          persistedPrefixes.any(key.startsWith);
+      final covered =
+          persistedKeys.contains(key) || persistedPrefixes.any(key.startsWith);
       if (!covered) missing.add('$constName ($key)');
     }
 
     expect(
       missing,
       isEmpty,
-      reason: 'These flags are hydrated by FeatureFlags.applyRemoteSnapshot but '
+      reason:
+          'These flags are hydrated by FeatureFlags.applyRemoteSnapshot but '
           'are in neither _persistedNonUrlKeys nor _persistedNonUrlKeyPrefixes '
           'in EndpointRegistry.\n\n'
           'nonUrlSnapshot() emits ONLY those, so the admin value is dropped '

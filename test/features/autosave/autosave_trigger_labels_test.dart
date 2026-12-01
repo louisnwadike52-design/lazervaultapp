@@ -21,12 +21,14 @@ void main() {
     // Conflating them is how an override silently fails to apply.
     test('wireName matches the stored trigger_type', () {
       expect(AutoSaveTriggerLabels.wireName(TriggerType.roundUp), 'round_up');
-      expect(AutoSaveTriggerLabels.wireName(TriggerType.onDeposit), 'on_deposit');
+      expect(
+          AutoSaveTriggerLabels.wireName(TriggerType.onDeposit), 'on_deposit');
       expect(AutoSaveTriggerLabels.wireName(TriggerType.scheduledExternal),
           'scheduled_external');
       expect(AutoSaveTriggerLabels.wireName(TriggerType.externalInflow),
           'external_inflow');
-      expect(AutoSaveTriggerLabels.wireName(TriggerType.scheduled), 'scheduled');
+      expect(
+          AutoSaveTriggerLabels.wireName(TriggerType.scheduled), 'scheduled');
       expect(AutoSaveTriggerLabels.wireName(TriggerType.unknown), '');
     });
 
@@ -46,10 +48,12 @@ void main() {
 
     // The whole safety story: every "I do not know" path must render exactly
     // today's wording.
-    test('absent, blank, empty and null all fall back to the built-in copy', () {
+    test('absent, blank, empty and null all fall back to the built-in copy',
+        () {
       final builtIn = AutoSaveTriggerLabels.nameOf(TriggerType.roundUp);
       expect(AutoSaveTriggerLabels.nameFor(TriggerType.roundUp, null), builtIn);
-      expect(AutoSaveTriggerLabels.nameFor(TriggerType.roundUp, caps()), builtIn);
+      expect(
+          AutoSaveTriggerLabels.nameFor(TriggerType.roundUp, caps()), builtIn);
       expect(
           AutoSaveTriggerLabels.nameFor(
               TriggerType.roundUp, caps(labels: {'round_up': '   '})),

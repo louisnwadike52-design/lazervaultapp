@@ -51,11 +51,11 @@ void main() {
 
     test('and the app invents none the service does not send', () {
       final src = _handlerSource().readAsStringSync();
-      final unknown =
-          ticketRefusals.keys.where((c) => !src.contains('"$c"'));
+      final unknown = ticketRefusals.keys.where((c) => !src.contains('"$c"'));
       // A sentence for a code nothing sends is dead copy that reads as
       // supported behaviour.
-      expect(unknown, isEmpty, reason: 'no longer sent by the service: $unknown');
+      expect(unknown, isEmpty,
+          reason: 'no longer sent by the service: $unknown');
     });
 
     test('a refusal offers no retry; a transport failure does', () {
@@ -92,8 +92,7 @@ void main() {
       expect(r.message, isNot(contains('tickets:')),
           reason: '"tickets: " is a log convention, not something to read to '
               'a customer');
-      expect(r.isRetryable, isFalse,
-          reason: 'the input has to change first');
+      expect(r.isRetryable, isFalse, reason: 'the input has to change first');
     });
 
     test('an unknown failure is generic and retryable', () {

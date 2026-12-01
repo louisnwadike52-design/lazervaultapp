@@ -62,8 +62,7 @@ void main() {
           isTrue,
           reason: 'a whitelisted tester must still reach the feature while it '
               'is off for everyone else — that is what the list is for');
-      expect(
-          FeatureFlags.routeGateAllowed(gate, email: 'someone@else.com'),
+      expect(FeatureFlags.routeGateAllowed(gate, email: 'someone@else.com'),
           isFalse);
       // Case and padding are an operator typing into a text field.
       expect(
@@ -71,7 +70,8 @@ void main() {
           isTrue);
     });
 
-    test('an EXPLICITLY disabled whitelist does not leak the feature', () async {
+    test('an EXPLICITLY disabled whitelist does not leak the feature',
+        () async {
       // whitelistActive defaults TRUE when the flag is absent, so withdrawing
       // a list means setting it false — not merely clearing the enabled key.
       await apply({
@@ -95,7 +95,8 @@ void main() {
           isFalse);
     });
 
-    test('the route decision EQUALS the tile decision, for every service', () async {
+    test('the route decision EQUALS the tile decision, for every service',
+        () async {
       // The invariant, not just ticketing: the two must not drift again.
       await apply({
         'quick_service_crypto_visible': 'false',

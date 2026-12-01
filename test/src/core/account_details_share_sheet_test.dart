@@ -102,7 +102,8 @@ void main() {
       final share = tester.widget<ElevatedButton>(find.byType(ElevatedButton));
       expect(share.onPressed, isNull,
           reason: 'Share must be disabled with nothing to share');
-      final copyAll = tester.widget<OutlinedButton>(find.byType(OutlinedButton));
+      final copyAll =
+          tester.widget<OutlinedButton>(find.byType(OutlinedButton));
       expect(copyAll.onPressed, isNull);
     });
 

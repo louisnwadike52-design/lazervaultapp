@@ -35,6 +35,7 @@ Future<CoverageChoice> showCryptoConversionSheet(
   BuildContext context, {
   required CryptoQuotePreview preview,
   required CryptoCoverage coverage,
+
   /// The floor, in kobo, so the sheet can NAME it. A limit the customer is
   /// told about without its number is not a limit they can act on.
   int minFiatMinor = 0,
@@ -302,68 +303,68 @@ class _ConversionSheet extends StatelessWidget {
                 ],
               )
             else
-            Row(
-              children: [
-                Expanded(
-                  child: OutlinedButton(
-                    onPressed: () =>
-                        Navigator.of(context).pop(CoverageChoice.pickAnother),
-                    style: OutlinedButton.styleFrom(
-                      padding: EdgeInsets.symmetric(vertical: 13.h),
-                      side: const BorderSide(color: Color(0xFFD1D5DB)),
-                      shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12.r)),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: () =>
+                          Navigator.of(context).pop(CoverageChoice.pickAnother),
+                      style: OutlinedButton.styleFrom(
+                        padding: EdgeInsets.symmetric(vertical: 13.h),
+                        side: const BorderSide(color: Color(0xFFD1D5DB)),
+                        shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12.r)),
+                      ),
+                      child: Text('Change coin',
+                          style: GoogleFonts.inter(
+                              fontSize: 13.5.sp,
+                              fontWeight: FontWeight.w600,
+                              color: _ink)),
                     ),
-                    child: Text('Change coin',
-                        style: GoogleFonts.inter(
-                            fontSize: 13.5.sp,
-                            fontWeight: FontWeight.w600,
-                            color: _ink)),
                   ),
-                ),
-                SizedBox(width: 10.w),
-                Expanded(
-                  // NO "CONTINUE" WHEN THERE IS NOTHING TO CONTINUE TO.
-                  //
-                  // When neither the coin nor the wallet covers it, the
-                  // payment cannot run. Offering a confirm button would be a
-                  // refusal with extra steps — and a tap that spends a PIN
-                  // attempt to learn what this sheet already said.
-                  child: short
-                      ? OutlinedButton(
-                          onPressed: () =>
-                              Navigator.of(context).pop(CoverageChoice.cancel),
-                          style: OutlinedButton.styleFrom(
-                            padding: EdgeInsets.symmetric(vertical: 13.h),
-                            side: const BorderSide(color: Color(0xFFD1D5DB)),
-                            shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12.r)),
+                  SizedBox(width: 10.w),
+                  Expanded(
+                    // NO "CONTINUE" WHEN THERE IS NOTHING TO CONTINUE TO.
+                    //
+                    // When neither the coin nor the wallet covers it, the
+                    // payment cannot run. Offering a confirm button would be a
+                    // refusal with extra steps — and a tap that spends a PIN
+                    // attempt to learn what this sheet already said.
+                    child: short
+                        ? OutlinedButton(
+                            onPressed: () => Navigator.of(context)
+                                .pop(CoverageChoice.cancel),
+                            style: OutlinedButton.styleFrom(
+                              padding: EdgeInsets.symmetric(vertical: 13.h),
+                              side: const BorderSide(color: Color(0xFFD1D5DB)),
+                              shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12.r)),
+                            ),
+                            child: Text('Go back',
+                                style: GoogleFonts.inter(
+                                    fontSize: 13.5.sp,
+                                    fontWeight: FontWeight.w600,
+                                    color: _ink)),
+                          )
+                        : ElevatedButton(
+                            onPressed: () => Navigator.of(context)
+                                .pop(CoverageChoice.proceed),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: _brand,
+                              padding: EdgeInsets.symmetric(vertical: 13.h),
+                              elevation: 0,
+                              shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12.r)),
+                            ),
+                            child: Text('Confirm',
+                                style: GoogleFonts.inter(
+                                    fontSize: 13.5.sp,
+                                    fontWeight: FontWeight.w700,
+                                    color: Colors.white)),
                           ),
-                          child: Text('Go back',
-                              style: GoogleFonts.inter(
-                                  fontSize: 13.5.sp,
-                                  fontWeight: FontWeight.w600,
-                                  color: _ink)),
-                        )
-                      : ElevatedButton(
-                          onPressed: () =>
-                              Navigator.of(context).pop(CoverageChoice.proceed),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: _brand,
-                            padding: EdgeInsets.symmetric(vertical: 13.h),
-                            elevation: 0,
-                            shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12.r)),
-                          ),
-                          child: Text('Confirm',
-                              style: GoogleFonts.inter(
-                                  fontSize: 13.5.sp,
-                                  fontWeight: FontWeight.w700,
-                                  color: Colors.white)),
-                        ),
-                ),
-              ],
-            ),
+                  ),
+                ],
+              ),
             SizedBox(height: 4.h),
             Center(
               child: TextButton(

@@ -28,8 +28,8 @@ RecipientModel _r({
 void main() {
   group('institution prefix', () {
     test('stripped when the record carries no bank — the leaking case', () {
-      expect(_r(name: 'LAZERVAULT/Nnaemeka Ezeke').displayName,
-          'Nnaemeka Ezeke');
+      expect(
+          _r(name: 'LAZERVAULT/Nnaemeka Ezeke').displayName, 'Nnaemeka Ezeke');
     });
 
     test('stripped when it matches the record bank', () {
@@ -59,8 +59,8 @@ void main() {
   });
 
   test('both ends at once', () {
-    expect(_r(name: 'LAZERVAULT/Promise Ezike FLW').displayName,
-        'Promise Ezike');
+    expect(
+        _r(name: 'LAZERVAULT/Promise Ezike FLW').displayName, 'Promise Ezike');
   });
 
   test('never strips down to nothing', () {

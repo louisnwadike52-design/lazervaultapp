@@ -74,7 +74,8 @@ void main() {
 
     test('never prints backend text as the error fallback', () {
       expect(src, isNot(contains("_FriendlyError('Couldn\\'t save', raw)")),
-          reason: 'that is what showed "Couldn\'t save / triggered successfully"');
+          reason:
+              'that is what showed "Couldn\'t save / triggered successfully"');
       // The source escapes the apostrophe inside its single-quoted string.
       expect(src, contains(r"We couldn\'t complete that save"));
       expect(src, contains('Nothing has left your account'));

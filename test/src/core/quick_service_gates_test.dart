@@ -34,8 +34,7 @@ void main() {
     });
 
     test('an unconfigured message is never blank', () {
-      expect(FeatureFlags.quickServiceMessage('lazerspray').trim(),
-          isNotEmpty);
+      expect(FeatureFlags.quickServiceMessage('lazerspray').trim(), isNotEmpty);
     });
   });
 

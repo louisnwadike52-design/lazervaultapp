@@ -70,7 +70,13 @@ void main() {
   // check.
   group('ordering', () {
     test('the collapsed view shows the NEWEST events', () {
-      final oldestFirst = ['created', 'funded', 'disputed', 'resolved', 'released'];
+      final oldestFirst = [
+        'created',
+        'funded',
+        'disputed',
+        'resolved',
+        'released'
+      ];
       final newestFirst = oldestFirst.reversed.toList();
       expect(newestFirst.first, 'released');
       expect(newestFirst.take(2), ['released', 'resolved']);

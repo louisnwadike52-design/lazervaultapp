@@ -90,7 +90,9 @@ void main() {
     // Standing instruction: no Pascal/Title Case anywhere in PiggyVault.
     test('only the first word of a label is capitalised', () {
       bool startsUpper(String w) =>
-          w.isNotEmpty && w[0].toUpperCase() == w[0] && w[0].toLowerCase() != w[0];
+          w.isNotEmpty &&
+          w[0].toUpperCase() == w[0] &&
+          w[0].toLowerCase() != w[0];
       for (final a in MaturityAction.values) {
         final words = a.displayName.split(' ');
         expect(startsUpper(words.first), isTrue,

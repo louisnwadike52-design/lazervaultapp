@@ -53,9 +53,10 @@ void main() {
   /// already uses. Without it the customer fixes the thing that was wrong and
   /// is left on a screen with no indication that retrying would now work.
   test('a change in either editor closes the screen with true', () {
-    final closes = RegExp(r'changed == true && mounted\) Get\.back\(result: true\)')
-        .allMatches(src)
-        .length;
+    final closes =
+        RegExp(r'changed == true && mounted\) Get\.back\(result: true\)')
+            .allMatches(src)
+            .length;
     expect(closes, greaterThanOrEqualTo(2),
         reason: 'both the DOB and the phone editor must report a real change '
             'back to the caller so verification is re-run');

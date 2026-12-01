@@ -59,16 +59,18 @@ void main() {
   });
 
   test('the cubit paints the cache before deciding to fetch', () {
-    final src = code(read(
-        'lib/src/features/betting/presentation/cubit/betting_cubit.dart'));
+    final src = code(
+        read('lib/src/features/betting/presentation/cubit/betting_cubit.dart'));
     expect(src.contains('BettingPlatformsStore.platforms'), isTrue,
         reason: 'loadPlatforms no longer reads the cache, so every route '
             'entry refetches and blanks the screen again');
-    expect(src.contains('if (!force && !BettingPlatformsStore.isStale) return;'),
+    expect(
+        src.contains('if (!force && !BettingPlatformsStore.isStale) return;'),
         isTrue,
         reason: 'a fresh cache must short-circuit the network call');
     // Loading is only honest when there is nothing to show.
-    expect(src.contains('} else {\n      emit(const BettingPlatformsLoading());'),
+    expect(
+        src.contains('} else {\n      emit(const BettingPlatformsLoading());'),
         isTrue,
         reason: 'Loading is emitted unconditionally again, which is what '
             'blanked the form on re-entry');

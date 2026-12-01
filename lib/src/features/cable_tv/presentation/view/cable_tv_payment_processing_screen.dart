@@ -144,7 +144,11 @@ class _CableTVPaymentProcessingScreenState
   String _contactPhone() {
     try {
       final authState = context.read<AuthenticationCubit>().state;
-      if (authState is AuthenticationAuthenticated) {
+      // THE BASE, not AuthenticationAuthenticated. This matched only a
+      // RESTORED session, so a customer who had just signed in interactively
+      // sent an empty contact phone to the provider — and the comment above
+      // says the profile is the only honest source for this flow.
+      if (authState is AuthenticatedState) {
         final raw = authState.profile.user.phoneNumber;
         if (raw != null && raw.trim().isNotEmpty) {
           // Send the canonical 11-digit form, never the raw profile text —
@@ -311,7 +315,8 @@ class _CableTVPaymentProcessingScreenState
                       width: double.infinity,
                       height: 52.h,
                       child: ElevatedButton.icon(
-                        onPressed: () => offAllKeepingHome(AppRoutes.cableTVHome),
+                        onPressed: () =>
+                            offAllKeepingHome(AppRoutes.cableTVHome),
                         icon: Icon(Icons.arrow_back,
                             size: 18.sp, color: Colors.white),
                         label: Text(

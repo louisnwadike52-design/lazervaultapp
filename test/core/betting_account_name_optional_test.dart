@@ -24,12 +24,12 @@ void main() {
   late String receipt;
 
   setUpAll(() {
-    review =
-        File('lib/src/features/betting/presentation/view/betting_review_screen.dart')
-            .readAsStringSync();
-    receipt =
-        File('lib/src/features/betting/presentation/view/betting_receipt_screen.dart')
-            .readAsStringSync();
+    review = File(
+            'lib/src/features/betting/presentation/view/betting_review_screen.dart')
+        .readAsStringSync();
+    receipt = File(
+            'lib/src/features/betting/presentation/view/betting_receipt_screen.dart')
+        .readAsStringSync();
   });
 
   test('the Account name row only renders when a name resolved', () {
@@ -43,7 +43,8 @@ void main() {
 
   test('the confirmation sentence does not leave a gap', () {
     expect(
-      review.contains("_accountName.trim().isEmpty\n          ? 'Confirm funding \$_accountUserid"),
+      review.contains(
+          "_accountName.trim().isEmpty\n          ? 'Confirm funding \$_accountUserid"),
       isTrue,
       reason: 'with no name the message interpolated an empty string, giving '
           '"Confirm funding  on SportyBet" on a money-approval prompt',

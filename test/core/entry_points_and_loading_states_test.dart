@@ -55,7 +55,8 @@ void main() {
       expect(code.contains('onPressed: _cancelInFlight'), isTrue,
           reason: 'the Cancel button no longer disables itself while the '
               'cancel is in flight, so it can be tapped twice');
-      expect(code.contains("_cancelInFlight ? 'Cancelling…' : 'Cancel'"), isTrue,
+      expect(
+          code.contains("_cancelInFlight ? 'Cancelling…' : 'Cancel'"), isTrue,
           reason: 'the Cancel button no longer shows progress. The confirm '
               'dialog pops before the request starts, so with no state here '
               'the user sees an unchanged screen and taps again');
@@ -122,7 +123,8 @@ void main() {
       // end up disagreeing.
       final code = _codeOnly(file);
       expect(code.contains('FeatureFlags.quickServiceEntryBlocked'), isTrue);
-      expect(code.contains('quickServiceVisible(') ||
+      expect(
+          code.contains('quickServiceVisible(') ||
               code.contains('quickServiceAvailable('),
           isFalse,
           reason: 'this screen is re-deriving the gate from the individual '

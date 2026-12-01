@@ -418,8 +418,7 @@ void main() {
         expect(
           kGrantSpendableServices,
           isNot(contains(payout)),
-          reason:
-              '$payout moves money out and must not be offered as a '
+          reason: '$payout moves money out and must not be offered as a '
               'way to spend a restricted balance',
         );
       }

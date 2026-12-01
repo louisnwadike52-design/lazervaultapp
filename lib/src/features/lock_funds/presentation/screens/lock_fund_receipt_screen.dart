@@ -210,8 +210,7 @@ class _LockFundReceiptScreenState extends State<LockFundReceiptScreen> {
   /// is waiting on a person.
   Widget _buildSuccessHeader() {
     final pending = lockFund.status.awaitingDecision;
-    final accent =
-        pending ? const Color(0xFFF59E0B) : const Color(0xFF10B981);
+    final accent = pending ? const Color(0xFFF59E0B) : const Color(0xFF10B981);
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
@@ -242,7 +241,9 @@ class _LockFundReceiptScreenState extends State<LockFundReceiptScreen> {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                pending ? 'Plan submitted for review' : 'Funds Locked Successfully',
+                pending
+                    ? 'Plan submitted for review'
+                    : 'Funds Locked Successfully',
                 style: GoogleFonts.inter(
                   color: Colors.white,
                   fontSize: 17.sp,
@@ -476,7 +477,9 @@ class _LockFundReceiptScreenState extends State<LockFundReceiptScreen> {
           _buildDetailRow('Interest Rate', lockFund.formattedInterestRate),
           SizedBox(height: 8.h),
           _buildDetailRow(
-            lockFund.status.awaitingDecision ? 'Matures On (est.)' : 'Matures On',
+            lockFund.status.awaitingDecision
+                ? 'Matures On (est.)'
+                : 'Matures On',
             _formatDate(lockFund.unlockAt),
           ),
           if (lockFund.status == LockStatus.active &&

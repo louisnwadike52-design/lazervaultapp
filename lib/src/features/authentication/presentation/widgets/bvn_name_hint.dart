@@ -31,9 +31,8 @@ class BvnNameHint extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final muted = dark
-        ? Colors.white.withValues(alpha: 0.62)
-        : const Color(0xFF6B7280);
+    final muted =
+        dark ? Colors.white.withValues(alpha: 0.62) : const Color(0xFF6B7280);
     return Padding(
       padding: EdgeInsets.only(top: 6.h, left: 2.w, right: 2.w),
       child: Row(

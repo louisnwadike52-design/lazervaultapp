@@ -25,7 +25,8 @@ String attemptCopy({
   if (status == 'exhausted') {
     buf.write('We have stopped trying for this cycle, so please pay manually.');
   } else if (status == 'failed') {
-    buf.write('We will try again tomorrow. You can also pay manually at any time.');
+    buf.write(
+        'We will try again tomorrow. You can also pay manually at any time.');
   } else {
     buf.write('It went through.');
   }

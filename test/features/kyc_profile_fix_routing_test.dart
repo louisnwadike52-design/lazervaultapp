@@ -37,7 +37,8 @@ void main() {
     });
 
     test('a profile-data refusal still reaches the field it names', () {
-      expect(kycProfileFieldFor('we need a Nigerian phone number on your profile'),
+      expect(
+          kycProfileFieldFor('we need a Nigerian phone number on your profile'),
           KycProfileField.phone);
       expect(kycProfileFieldFor('we need an email address'),
           KycProfileField.email);

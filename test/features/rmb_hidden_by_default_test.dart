@@ -31,7 +31,8 @@ void main() {
   test('2. the key survives the settings snapshot the app polls', () {
     // The link that has broken repeatedly: without it the value is fetched
     // and then dropped on the floor.
-    expect(code('lib/core/services/endpoint_registry.dart'), contains("'$key'"));
+    expect(
+        code('lib/core/services/endpoint_registry.dart'), contains("'$key'"));
   });
 
   test('3. the tile is hidden at the one chokepoint', () {
@@ -44,8 +45,7 @@ void main() {
     final write = File(
       '../services/admin-gateway/internal/handlers/voice_agents_admin.go',
     ).readAsStringSync();
-    expect(write, contains('"$key": true'),
-        reason: 'the write allowlist');
+    expect(write, contains('"$key": true'), reason: 'the write allowlist');
 
     final list = File(
       '../services/admin-gateway/internal/handlers/voice_agents_admin_part1.go',

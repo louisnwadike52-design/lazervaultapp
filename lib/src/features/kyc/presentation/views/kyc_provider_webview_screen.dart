@@ -170,7 +170,10 @@ class _KYCProviderWebViewScreenState extends State<KYCProviderWebViewScreen> {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: const Text(
           'Verification Timed Out',
-          style: TextStyle(color: Color(0xFF111111), fontSize: 18, fontWeight: FontWeight.w700),
+          style: TextStyle(
+              color: Color(0xFF111111),
+              fontSize: 18,
+              fontWeight: FontWeight.w700),
         ),
         content: const Text(
           'The verification session has expired. Please try again.',
@@ -198,7 +201,10 @@ class _KYCProviderWebViewScreenState extends State<KYCProviderWebViewScreen> {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: const Text(
           'Cancel Verification?',
-          style: TextStyle(color: Color(0xFF111111), fontSize: 18, fontWeight: FontWeight.w700),
+          style: TextStyle(
+              color: Color(0xFF111111),
+              fontSize: 18,
+              fontWeight: FontWeight.w700),
         ),
         content: const Text(
           'Leaving will cancel the verification process. '

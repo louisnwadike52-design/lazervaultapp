@@ -42,7 +42,9 @@ void main() {
         StatusCode.permissionDenied, // not enabled for this account
         StatusCode.notFound, // the payment to fund is not there
       ]) {
-        final f = CryptoFundingFailure.from(err(code, 'That coin is not '
+        final f = CryptoFundingFailure.from(err(
+            code,
+            'That coin is not '
             'supported for payments yet.'));
         expect(f.refused, isTrue, reason: 'code $code must be a refusal');
         expect(f.message, contains('not supported'));
@@ -50,7 +52,8 @@ void main() {
     });
 
     test('a refusal with no message still says nothing was charged', () {
-      final f = CryptoFundingFailure.from(err(StatusCode.failedPrecondition, ''));
+      final f =
+          CryptoFundingFailure.from(err(StatusCode.failedPrecondition, ''));
       expect(f.refused, isTrue);
       expect(f.message, contains('Nothing has been charged'),
           reason: 'an empty server message must not become an empty dialog');

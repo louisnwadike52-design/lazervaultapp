@@ -52,6 +52,7 @@ class _SupportDeskScreenState extends State<SupportDeskScreen> {
   List<DeskTicket> _tickets = const [];
   bool _loading = true;
   String? _error;
+
   /// EVERYTHING BY DEFAULT.
   ///
   /// This opened on `open` only, so a responder arriving at the desk saw a
@@ -221,7 +222,8 @@ class _SupportDeskScreenState extends State<SupportDeskScreen> {
   /// framework uses, so this cannot disagree with Flutter about what "dark"
   /// means.
   static SystemUiOverlayStyle _overlayFor(Color barColor) {
-    final dark = ThemeData.estimateBrightnessForColor(barColor) == Brightness.dark;
+    final dark =
+        ThemeData.estimateBrightnessForColor(barColor) == Brightness.dark;
     return dark
         ? SystemUiOverlayStyle.light.copyWith(
             statusBarColor: Colors.transparent,
@@ -301,7 +303,8 @@ class _SupportDeskScreenState extends State<SupportDeskScreen> {
       padding: EdgeInsets.fromLTRB(12.w, 10.h, 12.w, 10.h),
       decoration: BoxDecoration(
         color: cs.surfaceContainerHighest.withValues(alpha: 0.35),
-        border: Border(bottom: BorderSide(color: cs.outlineVariant, width: 0.6)),
+        border:
+            Border(bottom: BorderSide(color: cs.outlineVariant, width: 0.6)),
       ),
       child: Wrap(
         spacing: 8.w,
@@ -403,7 +406,6 @@ class _SupportDeskScreenState extends State<SupportDeskScreen> {
     );
   }
 
-
   Widget _errorBanner(ThemeData theme, String msg) => Container(
         width: double.infinity,
         margin: EdgeInsets.symmetric(horizontal: 12.w),
@@ -453,97 +455,101 @@ class _SupportDeskScreenState extends State<SupportDeskScreen> {
     return Container(
       margin: EdgeInsets.symmetric(horizontal: 12.w),
       decoration: BoxDecoration(
-        color: waiting ? cs.primaryContainer.withValues(alpha: 0.28) : cs.surface,
+        color:
+            waiting ? cs.primaryContainer.withValues(alpha: 0.28) : cs.surface,
         borderRadius: BorderRadius.circular(14.r),
         border: Border.all(
-          color: waiting ? cs.primary.withValues(alpha: 0.45) : cs.outlineVariant,
+          color:
+              waiting ? cs.primary.withValues(alpha: 0.45) : cs.outlineVariant,
           width: waiting ? 1.2 : 0.7,
         ),
       ),
       clipBehavior: Clip.antiAlias,
       child: ListTile(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14.r)),
-      contentPadding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 4.h),
-      onTap: () => _openThread(t.id),
-      leading: CircleAvatar(
-        backgroundColor: waiting
-            ? theme.colorScheme.primary
-            : theme.colorScheme.surfaceContainerHighest,
-        child: Text(
-          t.who.trim().isEmpty ? '?' : t.who.trim()[0].toUpperCase(),
-          style: TextStyle(
-            color: waiting
-                ? theme.colorScheme.onPrimary
-                : theme.colorScheme.onSurfaceVariant,
+        shape:
+            RoundedRectangleBorder(borderRadius: BorderRadius.circular(14.r)),
+        contentPadding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 4.h),
+        onTap: () => _openThread(t.id),
+        leading: CircleAvatar(
+          backgroundColor: waiting
+              ? theme.colorScheme.primary
+              : theme.colorScheme.surfaceContainerHighest,
+          child: Text(
+            t.who.trim().isEmpty ? '?' : t.who.trim()[0].toUpperCase(),
+            style: TextStyle(
+              color: waiting
+                  ? theme.colorScheme.onPrimary
+                  : theme.colorScheme.onSurfaceVariant,
+            ),
           ),
         ),
-      ),
-      title: Row(
-        children: [
-          Expanded(
-            child: Text(t.title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  fontWeight: waiting ? FontWeight.w700 : FontWeight.w500,
-                )),
-          ),
-          // WITH ENGINEERING, marked in the queue itself.
-          //
-          // Without it the desk's "Everything" view cannot tell a ticket
-          // nobody has touched from one that is already being worked on
-          // somewhere else — and the first thing that produces is two people
-          // replying to the same customer with different answers.
-          if (t.isEscalated) ...[
-            SizedBox(width: 6.w),
-            Container(
-              padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 2.h),
-              decoration: BoxDecoration(
-                color: theme.colorScheme.tertiaryContainer,
-                borderRadius: BorderRadius.circular(5.r),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(Icons.engineering_outlined,
-                      size: 11.w, color: theme.colorScheme.onTertiaryContainer),
-                  SizedBox(width: 3.w),
-                  Text('Tech',
-                      style: TextStyle(
-                          fontSize: 10.sp,
-                          fontWeight: FontWeight.w700,
-                          color: theme.colorScheme.onTertiaryContainer)),
-                ],
-              ),
+        title: Row(
+          children: [
+            Expanded(
+              child: Text(t.title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    fontWeight: waiting ? FontWeight.w700 : FontWeight.w500,
+                  )),
             ),
+            // WITH ENGINEERING, marked in the queue itself.
+            //
+            // Without it the desk's "Everything" view cannot tell a ticket
+            // nobody has touched from one that is already being worked on
+            // somewhere else — and the first thing that produces is two people
+            // replying to the same customer with different answers.
+            if (t.isEscalated) ...[
+              SizedBox(width: 6.w),
+              Container(
+                padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 2.h),
+                decoration: BoxDecoration(
+                  color: theme.colorScheme.tertiaryContainer,
+                  borderRadius: BorderRadius.circular(5.r),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.engineering_outlined,
+                        size: 11.w,
+                        color: theme.colorScheme.onTertiaryContainer),
+                    SizedBox(width: 3.w),
+                    Text('Tech',
+                        style: TextStyle(
+                            fontSize: 10.sp,
+                            fontWeight: FontWeight.w700,
+                            color: theme.colorScheme.onTertiaryContainer)),
+                  ],
+                ),
+              ),
+            ],
           ],
-        ],
-      ),
-      subtitle: Text('${t.who} · ${t.ticketNumber}',
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: theme.textTheme.bodySmall),
-      trailing: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          if (waiting)
-            Container(
-              padding: EdgeInsets.symmetric(horizontal: 7.w, vertical: 2.h),
-              decoration: BoxDecoration(
-                color: theme.colorScheme.primary,
-                borderRadius: BorderRadius.circular(20.r),
+        ),
+        subtitle: Text('${t.who} · ${t.ticketNumber}',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.bodySmall),
+        trailing: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            if (waiting)
+              Container(
+                padding: EdgeInsets.symmetric(horizontal: 7.w, vertical: 2.h),
+                decoration: BoxDecoration(
+                  color: theme.colorScheme.primary,
+                  borderRadius: BorderRadius.circular(20.r),
+                ),
+                child: Text('${t.unreadForAdmin}',
+                    style: TextStyle(
+                        fontSize: 11.sp,
+                        color: theme.colorScheme.onPrimary,
+                        fontWeight: FontWeight.w700)),
               ),
-              child: Text('${t.unreadForAdmin}',
-                  style: TextStyle(
-                      fontSize: 11.sp,
-                      color: theme.colorScheme.onPrimary,
-                      fontWeight: FontWeight.w700)),
-            ),
-          SizedBox(height: 3.h),
-          Text(_ago(t.lastMessageAt), style: theme.textTheme.labelSmall),
-        ],
-      ),
+            SizedBox(height: 3.h),
+            Text(_ago(t.lastMessageAt), style: theme.textTheme.labelSmall),
+          ],
+        ),
       ),
     );
   }

@@ -30,11 +30,13 @@ void main() {
 
   const bvnScreen =
       'lib/src/features/kyc/presentation/views/bvn_signup_screen.dart';
-  const editor = 'lib/src/features/kyc/presentation/widgets/kyc_profile_fix.dart';
+  const editor =
+      'lib/src/features/kyc/presentation/widgets/kyc_profile_fix.dart';
   const cubit =
       'lib/src/features/authentication/cubit/authentication_cubit.dart';
 
-  test('link 1: a date-of-birth mismatch opens the editor, not a support ticket',
+  test(
+      'link 1: a date-of-birth mismatch opens the editor, not a support ticket',
       () {
     final src = read(bvnScreen);
     expect(src.contains('openKycProfileFix'), isTrue,
@@ -47,7 +49,8 @@ void main() {
     final src = read(editor);
     final save = src.indexOf('updateUserProfile(dateOfBirth:');
     final tell = src.indexOf('applyCorrectedDateOfBirth');
-    expect(save, greaterThan(-1), reason: 'the editor no longer writes the date');
+    expect(save, greaterThan(-1),
+        reason: 'the editor no longer writes the date');
     expect(tell, greaterThan(-1),
         reason: 'the session copy is what the retry and Mono read the date '
             'from; leaving it stale re-sends the OLD date');

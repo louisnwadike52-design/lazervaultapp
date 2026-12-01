@@ -356,7 +356,8 @@ class AccountVerificationCubit extends Cubit<AccountVerificationState> {
       return const <AccountSuggestion>[];
     }
 
-    final ordered = _dedupeDestinations(<AccountSuggestion>[...prefix, ...inner]);
+    final ordered =
+        _dedupeDestinations(<AccountSuggestion>[...prefix, ...inner]);
     return ordered.length <= limit ? ordered : ordered.sublist(0, limit);
   }
 

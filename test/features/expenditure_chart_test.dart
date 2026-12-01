@@ -91,8 +91,8 @@ void main() {
       // The period changed under a pie and the categories went away. This
       // happens on every period switch, so it is the common path, not an edge.
       final trendOnly = availableChartTypes(trendPoints: 8, categoryCount: 0);
-      expect(nextChartType(ExpenditureChartType.pie, trendOnly),
-          trendOnly.first);
+      expect(
+          nextChartType(ExpenditureChartType.pie, trendOnly), trendOnly.first);
       expect(resolveChartType(ExpenditureChartType.radar, trendOnly),
           trendOnly.first);
     });
@@ -121,7 +121,15 @@ void main() {
   group('niceAxisStep / niceAxisMax', () {
     test('steps are always 1, 2 or 5 times a power of ten', () {
       for (final max in [
-        3.0, 47.0, 180.0, 999.0, 1250.0, 4800.0, 25000.0, 123456.0, 9.9e6,
+        3.0,
+        47.0,
+        180.0,
+        999.0,
+        1250.0,
+        4800.0,
+        25000.0,
+        123456.0,
+        9.9e6,
       ]) {
         final step = niceAxisStep(max);
         final mantissa = step / _pow10((step.abs()).floorLog10());
@@ -198,7 +206,13 @@ void main() {
       // against the labels the axis actually renders catches a real clip at
       // any magnitude.
       for (final max in [
-        0.0, 37.0, 400.0, 1500.0, 48000.0, 9500000.0, 1.2e9,
+        0.0,
+        37.0,
+        400.0,
+        1500.0,
+        48000.0,
+        9500000.0,
+        1.2e9,
       ]) {
         final step = niceAxisStep(max);
         final top = niceAxisMax(max);
@@ -264,9 +278,8 @@ void main() {
     });
 
     test('exactly the share shapes are category charts', () {
-      final category = ExpenditureChartType.values
-          .where((t) => t.isCategoryChart)
-          .toSet();
+      final category =
+          ExpenditureChartType.values.where((t) => t.isCategoryChart).toSet();
       expect(category, {
         ExpenditureChartType.pie,
         ExpenditureChartType.donut,

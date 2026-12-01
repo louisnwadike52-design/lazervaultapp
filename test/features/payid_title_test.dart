@@ -85,8 +85,7 @@ void main() {
             'title: proto.title,',
       };
       layers.forEach((path, needle) {
-        expect(codeOf(path), contains(needle),
-            reason: '$path drops the title');
+        expect(codeOf(path), contains(needle), reason: '$path drops the title');
       });
     });
 

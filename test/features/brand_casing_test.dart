@@ -27,14 +27,13 @@ void main() {
       if (match == null) continue;
       // Identifier, not copy: glued to a word character on either side.
       final before = match.start > 0 ? line[match.start - 1] : ' ';
-      final after =
-          match.end < line.length ? line[match.end] : ' ';
+      final after = match.end < line.length ? line[match.end] : ' ';
       final wordChar = RegExp(r'[A-Za-z0-9_]');
       if (wordChar.hasMatch(before) || wordChar.hasMatch(after)) continue;
       // Inside a quote on this line?
       final head = line.substring(0, match.start);
-      final quoted = head.split("'").length.isEven ||
-          head.split('"').length.isEven;
+      final quoted =
+          head.split("'").length.isEven || head.split('"').length.isEven;
       if (!quoted) continue;
       // A storage path, not copy. The receipts folder is NOT renamed: new
       // receipts would land in a second directory and a user's previously

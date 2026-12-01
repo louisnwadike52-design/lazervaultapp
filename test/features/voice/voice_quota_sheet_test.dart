@@ -49,7 +49,8 @@ void main() {
       });
       expect(info.freeMinutes, 30);
       expect(info.usedMinutes, 31);
-      expect(VoiceQuotaInfo.fromEvent(const {'free_minutes': 'abc'}).freeMinutes,
+      expect(
+          VoiceQuotaInfo.fromEvent(const {'free_minutes': 'abc'}).freeMinutes,
           0);
     });
 
@@ -107,7 +108,6 @@ void main() {
       expect(code, contains('showVoiceQuotaSheet'));
     });
 
-
     test('the opt-in path handles a restart that refuses', () {
       // _startNewCall() returns early when the sheet is already closing or
       // auth has lapsed. The modal is gone by then, so a silent refusal left
@@ -127,7 +127,8 @@ void main() {
       final code = codeOf(sheetPath);
       expect(code, isNot(contains('_showQuotaSheet(BuildContext context')),
           reason: 'take State.context so the mounted guard applies');
-      expect(code, contains('Future<void> _showQuotaSheet(VoiceQuotaInfo info)'));
+      expect(
+          code, contains('Future<void> _showQuotaSheet(VoiceQuotaInfo info)'));
     });
 
     test('the comment strip actually strips (self-check)', () {

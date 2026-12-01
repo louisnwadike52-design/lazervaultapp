@@ -1,8 +1,10 @@
 import 'dart:async';
-import 'package:lazervault/src/generated/vendor_campaigns.pbgrpc.dart' as vendor_grpc;
+import 'package:lazervault/src/generated/vendor_campaigns.pbgrpc.dart'
+    as vendor_grpc;
 import 'package:lazervault/src/features/vendor_campaigns/data/vendor_campaign_repository.dart';
 import 'package:lazervault/src/features/vendor_campaigns/presentation/cubit/vendor_campaign_cubit.dart';
-import 'package:lazervault/src/generated/ticketing.pbgrpc.dart' as ticketing_grpc;
+import 'package:lazervault/src/generated/ticketing.pbgrpc.dart'
+    as ticketing_grpc;
 import 'package:lazervault/src/features/ticketing/data/ticketing_repository.dart';
 import 'package:lazervault/src/features/ticketing/presentation/cubit/ticketing_cubit.dart';
 
@@ -1106,8 +1108,7 @@ Future<void> init() async {
   );
   // Vendor Campaigns (launch-day promotions at partner venues) shares the
   // products gateway too.
-  serviceLocator
-      .registerLazySingleton<vendor_grpc.VendorCampaignServiceClient>(
+  serviceLocator.registerLazySingleton<vendor_grpc.VendorCampaignServiceClient>(
     () => vendor_grpc.VendorCampaignServiceClient(
       serviceLocator<ClientChannel>(instanceName: 'productsChannel'),
     ),

@@ -29,7 +29,6 @@ void main() {
     expect(src.contains('GrpcErrorHandler.userFriendlyMessage'), isTrue,
         reason: 'the repository builds its own message again; a raw \$e there '
             'is what put Cloudflare trailers on the Deposit page');
-
   });
 
   group('an authentication failure reads as one', () {
@@ -40,8 +39,15 @@ void main() {
       expect(shown, contains('session'));
       expect(shown.toLowerCase(), contains('log in'));
       // The things that were on screen and should never be.
-      for (final leak in ['cf-ray', 'trailers', 'rawResponse', 'cloudflare',
-        'nel', 'code: 16', 'UNAUTHENTICATED']) {
+      for (final leak in [
+        'cf-ray',
+        'trailers',
+        'rawResponse',
+        'cloudflare',
+        'nel',
+        'code: 16',
+        'UNAUTHENTICATED'
+      ]) {
         expect(shown.toLowerCase(), isNot(contains(leak.toLowerCase())),
             reason: '"$leak" is infrastructure detail, not an instruction');
       }
@@ -67,8 +73,7 @@ void main() {
       // Refusing on no information would block the very first call of every
       // session — the deep-link gate reads this before anything has looked.
       expect(GrpcCallOptionsHelper.lastKnownTokenUsable, isNull);
-      final gateWouldAllow =
-          GrpcCallOptionsHelper.lastKnownTokenUsable ?? true;
+      final gateWouldAllow = GrpcCallOptionsHelper.lastKnownTokenUsable ?? true;
       expect(gateWouldAllow, isTrue);
     });
 

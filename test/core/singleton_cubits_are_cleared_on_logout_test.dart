@@ -37,15 +37,16 @@ void main() {
 
   test('every singleton cubit is cleared on logout, or justified here', () {
     final di = File('lib/core/services/injection_container.dart');
-    final auth = File(
-        'lib/src/features/authentication/cubit/authentication_cubit.dart');
+    final auth =
+        File('lib/src/features/authentication/cubit/authentication_cubit.dart');
     expect(di.existsSync(), isTrue, reason: 'DI container moved');
     expect(auth.existsSync(), isTrue, reason: 'AuthenticationCubit moved');
 
-    final registered = RegExp(r'registerLazySingleton<\s*([A-Za-z0-9_]*Cubit)\s*>')
-        .allMatches(stripComments(di.readAsStringSync()))
-        .map((m) => m.group(1)!)
-        .toSet();
+    final registered =
+        RegExp(r'registerLazySingleton<\s*([A-Za-z0-9_]*Cubit)\s*>')
+            .allMatches(stripComments(di.readAsStringSync()))
+            .map((m) => m.group(1)!)
+            .toSet();
 
     expect(registered, isNotEmpty,
         reason: 'found no singleton cubits — the registration shape changed '

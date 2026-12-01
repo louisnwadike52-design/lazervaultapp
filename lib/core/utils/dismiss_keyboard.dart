@@ -36,8 +36,8 @@ void dismissKeyboard() {
   // logout does not complete. Logging out is a security action and has to
   // happen whether or not the keyboard cooperated.
   SystemChannels.textInput.invokeMethod<void>('TextInput.hide').catchError(
-    (_) {},
-  );
+        (_) {},
+      );
 }
 
 /// Put away every transient surface floating ABOVE the page stack, then the

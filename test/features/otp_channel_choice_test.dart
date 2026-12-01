@@ -87,7 +87,8 @@ void main() {
       // switch, which is how SMS gets offered to people it cannot reach.
       if (src.contains('_smsConfirmedForThisUser')) {
         expect(
-            src.contains("if (_method == 'sms') _smsConfirmedForThisUser = true"),
+            src.contains(
+                "if (_method == 'sms') _smsConfirmedForThisUser = true"),
             isTrue,
             reason: 'the per-user override must be set ONLY from a resend the '
                 'server accepted — never from a local guess');

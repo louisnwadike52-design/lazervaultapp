@@ -34,8 +34,8 @@ void main() {
   test('the window expires, so a user who never got the mail is not stranded',
       () async {
     final past = DateTime.now()
-            .subtract(EmailOtpSendGuard.window + const Duration(seconds: 5))
-            .millisecondsSinceEpoch;
+        .subtract(EmailOtpSendGuard.window + const Duration(seconds: 5))
+        .millisecondsSinceEpoch;
     SharedPreferences.setMockInitialValues(
         {'email_otp_last_sent_a@b.com': past});
     expect(await EmailOtpSendGuard.mayAutoSend('a@b.com'), isTrue);
@@ -139,7 +139,8 @@ void main() {
       expect(screen.contains('void _resetCodeInput()'), isTrue,
           reason: 'no way to clear a refused code');
       expect(screen.contains("key: ValueKey('code-\$_codeResetKey')"), isTrue,
-          reason: 'the input needs the reset key or remounting cannot clear it');
+          reason:
+              'the input needs the reset key or remounting cannot clear it');
 
       // And it has to run on the error branch.
       final errBranch = screen.indexOf('if (state.errorMessage.isNotEmpty) {');

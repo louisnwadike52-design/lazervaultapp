@@ -3847,8 +3847,7 @@ class AppRouter {
         title: 'Guest list',
         builder: (_) => BlocProvider(
           create: (_) => serviceLocator<TicketingCubit>(),
-          child:
-              EventAttendeesScreen(eventId: Get.parameters['eventId'] ?? ''),
+          child: EventAttendeesScreen(eventId: Get.parameters['eventId'] ?? ''),
         ),
       ),
       transition: Transition.rightToLeft,

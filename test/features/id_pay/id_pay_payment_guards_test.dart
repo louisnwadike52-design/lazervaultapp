@@ -75,8 +75,8 @@ void main() {
       // say "Payment Successful" when the cubit reached IDPayPaid.
       expect(() => throwIfPaymentRefused(IDPayInitial()), returnsNormally);
       expect(
-        () => throwIfPaymentRefused(
-            IDPayProcessing(payId: 'PAY-1', amount: 200)),
+        () =>
+            throwIfPaymentRefused(IDPayProcessing(payId: 'PAY-1', amount: 200)),
         returnsNormally,
       );
     });

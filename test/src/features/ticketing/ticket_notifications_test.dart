@@ -118,7 +118,8 @@ void main() {
       expect(src.contains("money('Refunded', 'ticket_refund_amount')"), isTrue,
           reason: 'a buyer who paid 5,200 and received 5,000 is handed a '
               'document saying 5,200 came back');
-      expect(src.contains("money('Booking fee kept', 'ticket_refund_fee_kept')"),
+      expect(
+          src.contains("money('Booking fee kept', 'ticket_refund_fee_kept')"),
           isTrue,
           reason: 'the gap between the two figures must be named, or the '
               'receipt reads as a short payment');
@@ -143,8 +144,7 @@ void main() {
         'ticket.event_cancelled',
         'ticket.payout',
       ]) {
-        expect(notificationServiceFor(t).serviceName,
-            AppServiceName.ticketing,
+        expect(notificationServiceFor(t).serviceName, AppServiceName.ticketing,
             reason: '$t falls through to the generic glyph, so the feed '
                 'cannot be read at a glance');
       }
@@ -166,11 +166,10 @@ void main() {
     });
 
     test('an organiser tap lands on THAT event, not a list', () {
-      final target = NotificationRouteResolver.resolve(
-          'ticket.sold', const {'event_id': 'd7a1e8f2-0000-4000-8000-000000000001'});
+      final target = NotificationRouteResolver.resolve('ticket.sold',
+          const {'event_id': 'd7a1e8f2-0000-4000-8000-000000000001'});
       expect(target, isNotNull);
-      expect(target!.route,
-          contains('d7a1e8f2-0000-4000-8000-000000000001'),
+      expect(target!.route, contains('d7a1e8f2-0000-4000-8000-000000000001'),
           reason: 'the organiser is told they sold a ticket and sent to a '
               'list to go and find which event');
     });
@@ -185,8 +184,7 @@ void main() {
     });
 
     test('a cancelled event opens the event, where the answer is', () {
-      final target = NotificationRouteResolver.resolve(
-          'ticket.event_cancelled',
+      final target = NotificationRouteResolver.resolve('ticket.event_cancelled',
           const {'event_id': 'd7a1e8f2-0000-4000-8000-000000000002'});
       expect(target, isNotNull);
       expect(target!.route, contains('d7a1e8f2-0000-4000-8000-000000000002'));

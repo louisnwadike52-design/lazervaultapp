@@ -30,7 +30,8 @@ void main() {
       );
     });
 
-    test('the refusal names the nearest allowed values, not just "invalid"', () {
+    test('the refusal names the nearest allowed values, not just "invalid"',
+        () {
       // A creator told "invalid" has to guess, and the guess is the thing we
       // already know.
       final msg =
@@ -67,8 +68,8 @@ void main() {
 
     test('rounds are reported only for a valid count', () {
       expect(ContributionEditRules.roundsFor(cycles: 6, activeMembers: 3), 2);
-      expect(ContributionEditRules.roundsFor(cycles: 5, activeMembers: 3),
-          isNull);
+      expect(
+          ContributionEditRules.roundsFor(cycles: 5, activeMembers: 3), isNull);
     });
   });
 
@@ -78,8 +79,7 @@ void main() {
           ContributionEditRules.targetIsDerived(
               ContributionType.rotatingSavings),
           isTrue);
-      expect(
-          ContributionEditRules.targetIsDerived(ContributionType.oneTime),
+      expect(ContributionEditRules.targetIsDerived(ContributionType.oneTime),
           isFalse,
           reason: 'a one-time pot has a goal the creator genuinely chooses');
     });
@@ -194,9 +194,13 @@ void dialogRules() {
       ];
       final active = ContributionEditRules.activeMemberCount(roster);
       expect(active, 2);
-      expect(ContributionEditRules.validateCycles(cycles: 4, activeMembers: active),
+      expect(
+          ContributionEditRules.validateCycles(
+              cycles: 4, activeMembers: active),
           isNull);
-      expect(ContributionEditRules.validateCycles(cycles: 3, activeMembers: active),
+      expect(
+          ContributionEditRules.validateCycles(
+              cycles: 3, activeMembers: active),
           isNotNull);
     });
   });

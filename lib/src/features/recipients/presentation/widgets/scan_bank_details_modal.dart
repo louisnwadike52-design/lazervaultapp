@@ -1410,8 +1410,7 @@ class _SmartScanResultSheetState extends State<SmartScanResultSheet> {
   /// serves as the account number for OPay / PalmPay / Moniepoint wallets.
   /// Mirrors the manual bank-entry validator (add_recipient.dart) so the scan
   /// path accepts exactly what typing the account by hand would.
-  bool _accountLengthOk(String v) =>
-      isCompleteDestinationAccount(v);
+  bool _accountLengthOk(String v) => isCompleteDestinationAccount(v);
 
   /// Strip everything but digits — used to clean OCR/phone values.
   String _digitsOnly(String v) => v.replaceAll(RegExp(r'[^0-9]'), '');

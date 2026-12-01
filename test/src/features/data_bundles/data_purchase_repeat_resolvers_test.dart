@@ -82,7 +82,8 @@ void main() {
       expect(_row(phone: '07067334850').dataCatalogueNetwork, 'mtn-data');
     });
 
-    test('empty for an unallocated prefix with no metadata — say so, do not '
+    test(
+        'empty for an unallocated prefix with no metadata — say so, do not '
         'navigate nowhere', () {
       expect(_row(phone: '0100000000').dataCatalogueNetwork, '');
     });

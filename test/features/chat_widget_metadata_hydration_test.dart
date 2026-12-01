@@ -40,7 +40,9 @@ void main() {
     test('every sentinel maps to the key its renderer reads', () {
       for (final entry in kChatEntitySentinelToMetaKey.entries) {
         final out = hydrateChatWidgetMetadata(
-          entities: {entry.key: const {'x': 1}},
+          entities: {
+            entry.key: const {'x': 1}
+          },
         );
         expect(out?.containsKey(entry.value), isTrue,
             reason: '${entry.key} must hydrate as ${entry.value}');

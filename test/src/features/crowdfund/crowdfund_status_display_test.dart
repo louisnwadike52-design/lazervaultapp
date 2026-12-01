@@ -87,7 +87,8 @@ void main() {
     test('the three endings get three different colours', () {
       final completed =
           crowdfundStatusVisual(_c(status: CrowdfundStatus.completed));
-      final expired = crowdfundStatusVisual(_c(status: CrowdfundStatus.expired));
+      final expired =
+          crowdfundStatusVisual(_c(status: CrowdfundStatus.expired));
       final cancelled =
           crowdfundStatusVisual(_c(status: CrowdfundStatus.cancelled));
 
@@ -98,7 +99,8 @@ void main() {
 
     test('expired is not painted as a failure', () {
       // Missing a target is not misconduct; red says it was.
-      expect(crowdfundStatusVisual(_c(status: CrowdfundStatus.expired)).color,
+      expect(
+          crowdfundStatusVisual(_c(status: CrowdfundStatus.expired)).color,
           isNot(crowdfundStatusVisual(_c(status: CrowdfundStatus.cancelled))
               .color));
     });
@@ -360,8 +362,7 @@ void main() {
     });
 
     test('a campaign with no deadline stays open', () {
-      expect(
-          crowdfundAcceptsContributions(_c(status: CrowdfundStatus.active)),
+      expect(crowdfundAcceptsContributions(_c(status: CrowdfundStatus.active)),
           true);
     });
   });

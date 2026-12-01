@@ -40,7 +40,8 @@ const _liveBanks = <Map<String, String>>[
 ];
 
 void main() {
-  test('every common scanned spelling resolves confidently to the right code', () {
+  test('every common scanned spelling resolves confidently to the right code',
+      () {
     const expected = <String, String>{
       'GTBank': '058', 'GTB': '058', 'gtb': '058',
       'Guaranty Trust Bank': '058', 'GT Bank': '058', 'GTCO': '058',
@@ -71,7 +72,8 @@ void main() {
       } else if (best.code != wantCode) {
         failures.add('$scanned: got ${best.name}/${best.code}, want $wantCode');
       } else if (!best.isConfident) {
-        failures.add('$scanned: matched ${best.name} only at tier ${best.tier}');
+        failures
+            .add('$scanned: matched ${best.name} only at tier ${best.tier}');
       }
     });
     expect(failures, isEmpty, reason: failures.join('\n'));
@@ -93,8 +95,15 @@ void main() {
   });
 
   test('an unreadable bank yields no confident match', () {
-    for (final scanned in ['', '   ', 'Bank', 'Bank PLC', 'Microfinance Bank',
-      'Totally Fictional Savings And Loans', 'xyzzy']) {
+    for (final scanned in [
+      '',
+      '   ',
+      'Bank',
+      'Bank PLC',
+      'Microfinance Bank',
+      'Totally Fictional Savings And Loans',
+      'xyzzy'
+    ]) {
       final r = BankNameResolver.resolve(scanned, _liveBanks);
       expect(r.best == null || !r.best!.isConfident, isTrue,
           reason: '$scanned confidently resolved to ${r.best?.name}');
@@ -117,7 +126,8 @@ void main() {
     ];
     expect(BankNameResolver.resolve('Kuda', flutterwave).best?.code, '50211');
     expect(BankNameResolver.resolve('Opay', flutterwave).best?.code, '999992');
-    expect(BankNameResolver.resolve('Moniepoint', flutterwave).best?.code, '50515');
+    expect(BankNameResolver.resolve('Moniepoint', flutterwave).best?.code,
+        '50515');
 
     const nomba = <Map<String, String>>[
       {'name': 'Kuda Microfinance Bank', 'code': '090267'},
@@ -136,12 +146,30 @@ void main() {
 
   test('distinct banks get distinct keys', () {
     const distinct = [
-      'Access Bank', 'Zenith Bank', 'First Bank of Nigeria', 'Fidelity Bank',
-      'Union Bank of Nigeria', 'Sterling Bank', 'Stanbic IBTC Bank',
-      'Ecobank Nigeria', 'Polaris Bank', 'Keystone Bank', 'Unity Bank',
-      'Providus Bank', 'Globus Bank', 'Titan Trust Bank', 'Lotus Bank',
-      'Suntrust Bank', 'Citibank Nigeria', 'Jaiz Bank', 'TAJ Bank',
-      'PalmPay', 'Paga', 'Carbon', 'Sparkle', 'VFD Microfinance Bank',
+      'Access Bank',
+      'Zenith Bank',
+      'First Bank of Nigeria',
+      'Fidelity Bank',
+      'Union Bank of Nigeria',
+      'Sterling Bank',
+      'Stanbic IBTC Bank',
+      'Ecobank Nigeria',
+      'Polaris Bank',
+      'Keystone Bank',
+      'Unity Bank',
+      'Providus Bank',
+      'Globus Bank',
+      'Titan Trust Bank',
+      'Lotus Bank',
+      'Suntrust Bank',
+      'Citibank Nigeria',
+      'Jaiz Bank',
+      'TAJ Bank',
+      'PalmPay',
+      'Paga',
+      'Carbon',
+      'Sparkle',
+      'VFD Microfinance Bank',
     ];
     final seen = <String, String>{};
     for (final n in distinct) {

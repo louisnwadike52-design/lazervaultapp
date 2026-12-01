@@ -40,9 +40,11 @@ void main() {
 
   testWidgets('draws the requested number of rows', (tester) async {
     for (final n in [1, 3, 6]) {
-      await _pump(tester, UserSearchSkeleton(rows: n, showSectionHeader: false));
+      await _pump(
+          tester, UserSearchSkeleton(rows: n, showSectionHeader: false));
       // Each row is a circle avatar plus two bars.
-      final circles = tester.widgetList<Container>(find.byType(Container)).where((c) {
+      final circles =
+          tester.widgetList<Container>(find.byType(Container)).where((c) {
         final d = c.decoration;
         return d is BoxDecoration && d.shape == BoxShape.circle;
       }).length;
@@ -53,28 +55,34 @@ void main() {
   testWidgets('the section header can be withheld', (tester) async {
     // Load-more and the contacts list append below existing content, where a
     // heading placeholder would read as a new section that never arrives.
-    await _pump(tester, const UserSearchSkeleton(rows: 1, showSectionHeader: false));
-    final withoutHeader = tester.widgetList<Container>(find.byType(Container)).length;
+    await _pump(
+        tester, const UserSearchSkeleton(rows: 1, showSectionHeader: false));
+    final withoutHeader =
+        tester.widgetList<Container>(find.byType(Container)).length;
     await _pump(tester, const UserSearchSkeleton(rows: 1));
-    final withHeader = tester.widgetList<Container>(find.byType(Container)).length;
+    final withHeader =
+        tester.widgetList<Container>(find.byType(Container)).length;
     expect(withHeader, greaterThan(withoutHeader));
   });
 
   testWidgets('row widths vary, so it reads as text and not as a graphic',
       (tester) async {
-    await _pump(tester, const UserSearchSkeleton(rows: 6, showSectionHeader: false));
+    await _pump(
+        tester, const UserSearchSkeleton(rows: 6, showSectionHeader: false));
     final widths = tester
         .widgetList<Container>(find.byType(Container))
         .map((c) => c.constraints?.maxWidth)
         .whereType<double>()
         .toSet();
     expect(widths.length, greaterThan(2),
-        reason: 'identical bars read as a loading graphic rather than pending text');
+        reason:
+            'identical bars read as a loading graphic rather than pending text');
   });
 
   testWidgets('is safe to render with zero rows', (tester) async {
     // Guards the load-more path if a caller ever passes a computed count.
-    await _pump(tester, const UserSearchSkeleton(rows: 0, showSectionHeader: false));
+    await _pump(
+        tester, const UserSearchSkeleton(rows: 0, showSectionHeader: false));
     expect(tester.takeException(), isNull);
   });
 }

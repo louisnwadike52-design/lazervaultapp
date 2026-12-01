@@ -60,18 +60,28 @@ void main() {
 
   /// screen path → (voice pin, chat sourceContext)
   const landings = <String, List<String>>{
-    'lib/src/features/sprayme/presentation/screens/sprayme_home_screen.dart':
-        ['sprayme', 'sprayme'],
-    'lib/src/features/referral/presentation/screens/lazer_points_screen.dart':
-        ['accounts', 'accounts'],
+    'lib/src/features/sprayme/presentation/screens/sprayme_home_screen.dart': [
+      'sprayme',
+      'sprayme'
+    ],
+    'lib/src/features/referral/presentation/screens/lazer_points_screen.dart': [
+      'accounts',
+      'accounts'
+    ],
     'lib/src/features/crowdfund/presentation/views/crowdfund_home_screen.dart':
         ['crowdfund', 'financial_products'],
-    'lib/src/features/uplift/presentation/views/uplift_home_screen.dart':
-        ['uplift', 'uplift'],
-    'lib/src/features/id_pay/presentation/view/id_pay_home_screen.dart':
-        ['idpay', 'idpay'],
-    'lib/src/features/crypto/presentation/view/crypto_screen.dart':
-        ['crypto', 'crypto'],
+    'lib/src/features/uplift/presentation/views/uplift_home_screen.dart': [
+      'uplift',
+      'uplift'
+    ],
+    'lib/src/features/id_pay/presentation/view/id_pay_home_screen.dart': [
+      'idpay',
+      'idpay'
+    ],
+    'lib/src/features/crypto/presentation/view/crypto_screen.dart': [
+      'crypto',
+      'crypto'
+    ],
     'lib/src/features/lock_funds/presentation/screens/lock_funds_list_screen.dart':
         ['lockfunds', 'lockfunds'],
   };

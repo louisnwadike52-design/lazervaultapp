@@ -42,7 +42,8 @@ void main() {
     // are already visible to every getter.
   }
 
-  group('precedence mirrors the server: global first, per-user widens only', () {
+  group('precedence mirrors the server: global first, per-user widens only',
+      () {
     test('provider off and no per-user answer: unavailable', () async {
       await setFlags(providerActive: false);
       expect(SmsPolicy.available, isFalse);
@@ -115,7 +116,8 @@ void main() {
   test('it is cached in the one mapper every auth response passes', () {
     final src = _readSource(
         'lib/src/features/authentication/data/models/user_model.dart');
-    expect(src.contains('rememberSmsAvailableForUser(user.smsAvailable)'), isTrue,
+    expect(
+        src.contains('rememberSmsAvailableForUser(user.smsAvailable)'), isTrue,
         reason: 'recording it at the call sites instead is a step one of them '
             'forgets, and that one is a resumption path');
   });

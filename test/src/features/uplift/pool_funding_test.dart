@@ -55,7 +55,8 @@ void main() {
       expect(s.shortfallKobo, 0);
     });
 
-    test('an OVER-funded pool needs nothing — it does not owe the difference', () {
+    test('an OVER-funded pool needs nothing — it does not owe the difference',
+        () {
       // A negative shortfall would prefill a negative amount and read as the
       // fund asking for money back, which is not what over-funding means.
       final s = UpliftCommitScreen(

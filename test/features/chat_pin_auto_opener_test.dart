@@ -340,18 +340,18 @@ void main() {
     });
   });
 
-/// THE REQUEST HAS TO SURVIVE AN UNMOUNTED CARD.
-///
-/// `autoOpenFor` used to be `state?.openModal()` — a null-safe call that did
-/// nothing, and said nothing, when the card was not mounted yet. The opener
-/// marks a transaction opened BEFORE its post-frame callback runs and never
-/// retries, so one missed attempt was permanent: the sheet never came up for
-/// that transaction and the user tapped "Enter PIN" by hand every time.
-///
-/// The card is routinely unmounted at that moment. The transcript is a lazy
-/// list, so a prompt appended below the fold is not built until it scrolls into
-/// view, and _scrollToBottom() has not landed when the callback fires. Short
-/// conversations fit on screen and worked, which is how it shipped looking fine.
+  /// THE REQUEST HAS TO SURVIVE AN UNMOUNTED CARD.
+  ///
+  /// `autoOpenFor` used to be `state?.openModal()` — a null-safe call that did
+  /// nothing, and said nothing, when the card was not mounted yet. The opener
+  /// marks a transaction opened BEFORE its post-frame callback runs and never
+  /// retries, so one missed attempt was permanent: the sheet never came up for
+  /// that transaction and the user tapped "Enter PIN" by hand every time.
+  ///
+  /// The card is routinely unmounted at that moment. The transcript is a lazy
+  /// list, so a prompt appended below the fold is not built until it scrolls into
+  /// view, and _scrollToBottom() has not landed when the callback fires. Short
+  /// conversations fit on screen and worked, which is how it shipped looking fine.
 
   group('auto-open survives a card that is not mounted yet', () {
     setUp(ChatPinPromptCard.debugResetAutoOpen);

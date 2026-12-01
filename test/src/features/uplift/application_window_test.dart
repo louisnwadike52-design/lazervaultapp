@@ -63,7 +63,9 @@ void main() {
       final midnightToday = DateTime(today.year, today.month, today.day);
       // Only meaningful when some of today has actually elapsed.
       if (DateTime.now().isAfter(midnightToday)) {
-        expect(upApplicationsClosed(_fund(applicationDeadline: midnightToday.toUtc())),
+        expect(
+            upApplicationsClosed(
+                _fund(applicationDeadline: midnightToday.toUtc())),
             true);
       }
     });

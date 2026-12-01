@@ -64,8 +64,7 @@ void main() {
       final out = f.formatEditUpdate(
         const TextEditingValue(text: ''),
         const TextEditingValue(
-            text: 'pay-rsw6dq',
-            selection: TextSelection.collapsed(offset: 10)),
+            text: 'pay-rsw6dq', selection: TextSelection.collapsed(offset: 10)),
       );
       expect(out.text, 'RSW6DQ');
       // The caret must not sit past the end of the shortened text.
@@ -141,7 +140,8 @@ void main() {
 
     test('paid, expired and cancelled are drawn solid; active is not', () {
       final s = badge();
-      expect(s, contains('bool get _isTerminal => status != IDPayStatus.active;'),
+      expect(
+          s, contains('bool get _isTerminal => status != IDPayStatus.active;'),
           reason: 'making EVERY badge shout makes none of them heard');
       expect(s, contains('color: _isTerminal ? accent : accent.withValues('),
           reason: 'a 15% tint on a #1F1F1F card is a 4-point luminance step — '

@@ -134,7 +134,7 @@ class _AppStartupGateState extends State<AppStartupGate>
   bool _isAuthenticated() {
     try {
       final s = serviceLocator<AuthenticationCubit>().state;
-      return s is AuthenticatedState || s is AuthenticationAuthenticated;
+      return s is AuthenticatedState;
     } catch (_) {
       return false; // DI/cubit not ready yet → treat as not-yet-authenticated
     }

@@ -34,7 +34,8 @@ void main() {
       'Lazerfunds': 'uplift',
     };
 
-    test('each withdrawn service is still reached by the token its keys use', () {
+    test('each withdrawn service is still reached by the token its keys use',
+        () {
       for (final entry in expected.entries) {
         final matches = AppServiceName.values
             .where((s) => s.displayName == entry.key)

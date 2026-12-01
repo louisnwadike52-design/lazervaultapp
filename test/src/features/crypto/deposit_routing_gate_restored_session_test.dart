@@ -94,10 +94,29 @@ void main() {
       // 41 files and 86 occurrences of the same bug, left in place by a fix
       // that looked complete. The negated form is the more dangerous one: it
       // returns early and the function silently does nothing.
-      if (src.contains('is AuthenticationSuccess') ||
-          src.contains('is! AuthenticationSuccess') ||
-          src.contains('as AuthenticationSuccess')) {
-        offenders.add(f.path);
+      // EITHER concrete state, tested on its own, is the same defect pointing
+      // a different way. AuthenticationSuccess alone is false on every cold
+      // start; AuthenticationAuthenticated alone is false right after an
+      // interactive sign-in. The audit found two of the latter already live on
+      // money paths — an education purchase and a cable-TV payment, both
+      // reading the customer's phone number and getting null for anyone who
+      // had just signed in.
+      //
+      // A file may still NAME a concrete state (a comment, or the sign-in
+      // flow's own emit) — what is banned is deciding "are they signed in"
+      // from one of the two.
+      for (final form in const [
+        'is AuthenticationSuccess',
+        'is! AuthenticationSuccess',
+        'as AuthenticationSuccess',
+        'is AuthenticationAuthenticated',
+        'is! AuthenticationAuthenticated',
+        'as AuthenticationAuthenticated',
+      ]) {
+        if (src.contains(form)) {
+          offenders.add('${f.path} ($form)');
+          break;
+        }
       }
     }
     expect(offenders, isEmpty,

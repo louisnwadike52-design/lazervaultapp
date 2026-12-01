@@ -65,7 +65,8 @@ void main() {
           KycProfileField.phone);
       expect(kycProfileFieldFor('we need a valid email on your profile'),
           KycProfileField.email);
-      expect(kycProfileFieldFor('that BVN is already linked to another account'),
+      expect(
+          kycProfileFieldFor('that BVN is already linked to another account'),
           KycProfileField.support);
       expect(kycProfileFieldFor(null), KycProfileField.none);
       expect(kycProfileFieldFor(''), KycProfileField.none);

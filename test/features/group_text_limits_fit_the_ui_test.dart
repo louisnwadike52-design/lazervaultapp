@@ -20,7 +20,8 @@ void main() {
     });
 
     test('the minimums still leave room to say something useful', () {
-      expect(GroupValidators.nameMinLength, lessThan(GroupValidators.nameMaxLength));
+      expect(GroupValidators.nameMinLength,
+          lessThan(GroupValidators.nameMaxLength));
       expect(GroupValidators.descriptionMinLength,
           lessThan(GroupValidators.descriptionMaxLength));
     });
@@ -29,7 +30,8 @@ void main() {
   group('the validators enforce them', () {
     test('a name at the limit passes and one over it fails', () {
       expect(GroupValidators.name('a' * GroupValidators.nameMaxLength), isNull);
-      final over = GroupValidators.name('a' * (GroupValidators.nameMaxLength + 1));
+      final over =
+          GroupValidators.name('a' * (GroupValidators.nameMaxLength + 1));
       expect(over, isNotNull);
       expect(over, contains('${GroupValidators.nameMaxLength}'),
           reason: 'the message must name the limit, or the user cannot tell '
@@ -38,7 +40,8 @@ void main() {
 
     test('a description at the limit passes and one over it fails', () {
       expect(
-          GroupValidators.description('a' * GroupValidators.descriptionMaxLength),
+          GroupValidators.description(
+              'a' * GroupValidators.descriptionMaxLength),
           isNull);
       final over = GroupValidators.description(
           'a' * (GroupValidators.descriptionMaxLength + 1));

@@ -36,7 +36,8 @@ class LockedOutSupport {
   /// Quiet on purpose: it must be findable when someone is stuck without
   /// competing with the thing they are supposed to be doing, which is typing
   /// their passcode.
-  static Widget icon(BuildContext context, {
+  static Widget icon(
+    BuildContext context, {
     required String stuckOn,
     Color? color,
   }) {
@@ -151,14 +152,13 @@ class _LockedOutSupportSheetState extends State<_LockedOutSupportSheet> {
   Widget build(BuildContext context) {
     final done = _sentTicket != null || _alreadyOpen != null;
     return Padding(
-      padding: EdgeInsets.only(
-          bottom: MediaQuery.of(context).viewInsets.bottom),
+      padding:
+          EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
       child: Container(
         padding: EdgeInsets.fromLTRB(20.w, 16.h, 20.w, 24.h),
         decoration: BoxDecoration(
           color: const Color(0xFF1C1C1E),
-          borderRadius:
-              BorderRadius.vertical(top: Radius.circular(20.r)),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(20.r)),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -198,8 +198,7 @@ class _LockedOutSupportSheetState extends State<_LockedOutSupportSheet> {
                 width: double.infinity,
                 child: FilledButton(
                   style: FilledButton.styleFrom(
-                      backgroundColor:
-                          const Color.fromARGB(255, 78, 3, 208),
+                      backgroundColor: const Color.fromARGB(255, 78, 3, 208),
                       padding: EdgeInsets.symmetric(vertical: 14.h)),
                   onPressed: () => Navigator.of(context).pop(),
                   child: Text('Done',
@@ -232,8 +231,7 @@ class _LockedOutSupportSheetState extends State<_LockedOutSupportSheet> {
                 width: double.infinity,
                 child: FilledButton(
                   style: FilledButton.styleFrom(
-                      backgroundColor:
-                          const Color.fromARGB(255, 78, 3, 208),
+                      backgroundColor: const Color.fromARGB(255, 78, 3, 208),
                       padding: EdgeInsets.symmetric(vertical: 14.h)),
                   onPressed: _sending ? null : _send,
                   child: _sending
@@ -245,8 +243,7 @@ class _LockedOutSupportSheetState extends State<_LockedOutSupportSheet> {
                         )
                       : Text('Send to support',
                           style: GoogleFonts.inter(
-                              fontSize: 14.sp,
-                              fontWeight: FontWeight.w600)),
+                              fontSize: 14.sp, fontWeight: FontWeight.w600)),
                 ),
               ),
             ],
@@ -265,12 +262,11 @@ class _LockedOutSupportSheetState extends State<_LockedOutSupportSheet> {
       style: GoogleFonts.inter(color: Colors.white, fontSize: 14.sp),
       decoration: InputDecoration(
         hintText: hint,
-        hintStyle: GoogleFonts.inter(
-            color: const Color(0xFF6B7280), fontSize: 13.sp),
+        hintStyle:
+            GoogleFonts.inter(color: const Color(0xFF6B7280), fontSize: 13.sp),
         filled: true,
         fillColor: const Color(0xFF2C2C2E),
-        contentPadding:
-            EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.h),
+        contentPadding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.h),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12.r),
           borderSide: BorderSide.none,

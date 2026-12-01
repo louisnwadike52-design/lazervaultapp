@@ -25,12 +25,12 @@ String _code(String path) {
 }
 
 void main() {
-  final signup = _code(
-      'lib/src/features/kyc/presentation/views/bvn_signup_screen.dart');
+  final signup =
+      _code('lib/src/features/kyc/presentation/views/bvn_signup_screen.dart');
   final verification = _code(
       'lib/src/features/kyc/presentation/views/bvn_verification_screen.dart');
-  final exitCta = _code(
-      'lib/src/features/kyc/presentation/widgets/kyc_gate_exit_cta.dart');
+  final exitCta =
+      _code('lib/src/features/kyc/presentation/widgets/kyc_gate_exit_cta.dart');
 
   group('the OS back gesture has somewhere to go', () {
     test('the signup gate intercepts back instead of closing the app', () {

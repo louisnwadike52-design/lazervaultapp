@@ -16,19 +16,19 @@ void main() {
     cubit =
         File('lib/src/features/voice_session/cubit/voice_session_cubit.dart')
             .readAsStringSync();
-    sheet = File(
-            'lib/src/features/voice_session/widgets/voice_command_sheet.dart')
-        .readAsStringSync();
-    screen =
-        File('lib/src/features/voice/screens/voice_settings_screen.dart')
+    sheet =
+        File('lib/src/features/voice_session/widgets/voice_command_sheet.dart')
             .readAsStringSync();
+    screen = File('lib/src/features/voice/screens/voice_settings_screen.dart')
+        .readAsStringSync();
   });
 
   test('setVoice applies the choice to a live session itself', () {
     expect(cubit.contains('Future<void> _applyVoiceToLiveSession('), isTrue);
     // The call must be inside setVoice, after the preference writes.
     final setVoiceAt = cubit.indexOf('Future<void> setVoice(String voiceId)');
-    final applyCallAt = cubit.indexOf('await _applyVoiceToLiveSession(voiceId);');
+    final applyCallAt =
+        cubit.indexOf('await _applyVoiceToLiveSession(voiceId);');
     expect(setVoiceAt, greaterThan(-1));
     expect(applyCallAt, greaterThan(setVoiceAt),
         reason: 'setVoice no longer applies the voice to a live session');
@@ -48,7 +48,10 @@ void main() {
   });
 
   test('the UI no longer dispatches voice events itself', () {
-    for (final entry in {'voice_command_sheet': sheet, 'voice_settings_screen': screen}.entries) {
+    for (final entry in {
+      'voice_command_sheet': sheet,
+      'voice_settings_screen': screen
+    }.entries) {
       expect(entry.value.contains('cubit.notifyVoiceChanged('), isFalse,
           reason: '${entry.key} still dispatches the voice event directly; '
               'setVoice does it, so this double-sends');

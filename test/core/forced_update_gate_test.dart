@@ -45,7 +45,13 @@ void main() {
     // The button, not the body sentence that also says "Update now".
     expect(find.widgetWithText(ElevatedButton, 'Update now ⬆️'), findsOneWidget,
         reason: 'the single action is to open the store');
-    for (final escape in const ['Not now', 'Later', 'Skip', 'Dismiss', 'Close']) {
+    for (final escape in const [
+      'Not now',
+      'Later',
+      'Skip',
+      'Dismiss',
+      'Close'
+    ]) {
       expect(find.text(escape), findsNothing,
           reason: '"$escape" belongs on the OPTIONAL update sheet, never here');
     }
@@ -93,8 +99,14 @@ void main() {
         .widgetList<Text>(find.byType(Text))
         .map((t) => (t.data ?? '').toLowerCase())
         .join(' ');
-    for (final word in const ['sorry', 'apolog', 'unfortunately', 'error',
-      'failed', 'problem']) {
+    for (final word in const [
+      'sorry',
+      'apolog',
+      'unfortunately',
+      'error',
+      'failed',
+      'problem'
+    ]) {
       expect(texts.contains(word), isFalse,
           reason: 'an older build is not something the customer did wrong');
     }

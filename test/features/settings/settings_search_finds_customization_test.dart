@@ -114,7 +114,8 @@ void main() {
     });
 
     test('case and padding do not matter', () {
-      expect(settingsQueryMatches('  DASHBOARD  ', const ['dashboard']), isTrue);
+      expect(
+          settingsQueryMatches('  DASHBOARD  ', const ['dashboard']), isTrue);
     });
 
     test('an unrelated query still finds nothing', () {

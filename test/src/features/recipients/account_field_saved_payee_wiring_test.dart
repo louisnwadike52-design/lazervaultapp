@@ -41,7 +41,8 @@ void main() {
       src.indexOf('void _onAccountNumberChanged('),
       src.indexOf('void _revealBankField('),
     );
-    expect(onChanged.contains('if (!complete) {\n        _bankSuggestions = [];'),
+    expect(
+        onChanged.contains('if (!complete) {\n        _bankSuggestions = [];'),
         isFalse,
         reason: 'an incomplete number is clearing the list again, which is '
             'exactly the behaviour that made saved payees invisible until '
@@ -76,7 +77,8 @@ void main() {
 
   test('dismissing a typing preview does not open the bank fallback', () {
     final at = src.indexOf('void _dismissSuggestionsRevealBank() {');
-    final body = src.substring(at, src.indexOf('}', src.indexOf('_revealBankField();', at)));
+    final body = src.substring(
+        at, src.indexOf('}', src.indexOf('_revealBankField();', at)));
     expect(body.contains('if (_savedOnlyPreview) return;'), isTrue,
         reason: 'the Bank field means "we could not resolve this number". A '
             'payer three digits in has not reached that question, and the '

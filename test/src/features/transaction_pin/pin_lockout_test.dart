@@ -20,7 +20,9 @@ void main() {
       expect(pinLockRemaining(DateTime.fromMillisecondsSinceEpoch(0), now: now),
           isNull);
       // And the message must then state the policy rather than a number.
-      expect(formatPinLockRemaining(pinLockRemaining(DateTime.utc(1970), now: now)),
+      expect(
+          formatPinLockRemaining(
+              pinLockRemaining(DateTime.utc(1970), now: now)),
           'in a few minutes');
       expect(
         pinLockedMessage(pinLockRemaining(DateTime.utc(1970), now: now)),
@@ -30,13 +32,16 @@ void main() {
     });
 
     test('a real remaining lock is reported as-is', () {
-      final r = pinLockRemaining(now.add(const Duration(minutes: 3, seconds: 20)), now: now);
+      final r = pinLockRemaining(
+          now.add(const Duration(minutes: 3, seconds: 20)),
+          now: now);
       expect(r, const Duration(minutes: 3, seconds: 20));
       expect(formatPinLockRemaining(r), 'in 3 minutes and 20 seconds');
     });
 
     test('an expired lock is zero, not negative', () {
-      final r = pinLockRemaining(now.subtract(const Duration(minutes: 2)), now: now);
+      final r =
+          pinLockRemaining(now.subtract(const Duration(minutes: 2)), now: now);
       expect(r, Duration.zero);
       expect(formatPinLockRemaining(r), 'now');
     });
@@ -85,16 +90,20 @@ void main() {
 
     test('singular and plural read correctly', () {
       expect(formatPinLockRemaining(const Duration(minutes: 1)), 'in 1 minute');
-      expect(formatPinLockRemaining(const Duration(minutes: 2)), 'in 2 minutes');
+      expect(
+          formatPinLockRemaining(const Duration(minutes: 2)), 'in 2 minutes');
       expect(formatPinLockRemaining(const Duration(seconds: 1)), 'in 1 second');
-      expect(formatPinLockRemaining(const Duration(seconds: 2)), 'in 2 seconds');
+      expect(
+          formatPinLockRemaining(const Duration(seconds: 2)), 'in 2 seconds');
       // A whole number of minutes doesn't say "and 0 seconds".
-      expect(formatPinLockRemaining(const Duration(minutes: 3)), 'in 3 minutes');
+      expect(
+          formatPinLockRemaining(const Duration(minutes: 3)), 'in 3 minutes');
     });
   });
 
   group('pinLockedMessage', () {
-    test('always offers the reset, because being locked is when it is needed', () {
+    test('always offers the reset, because being locked is when it is needed',
+        () {
       for (final d in <Duration?>[null, Duration.zero, kMaxPinLockout]) {
         expect(pinLockedMessage(d).toLowerCase(), contains('reset'));
       }

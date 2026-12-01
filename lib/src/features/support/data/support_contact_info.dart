@@ -47,9 +47,8 @@ class SupportContactInfo {
   /// network failure must not silently strip the address off a receipt.
   static Future<void> refresh() async {
     try {
-      final settings =
-          await SupportApi(serviceLocator<SecureStorageService>())
-              .supportSettings();
+      final settings = await SupportApi(serviceLocator<SecureStorageService>())
+          .supportSettings();
       final v = settings.contactEmail?.trim() ?? '';
       if (v.isNotEmpty) _cached = v;
     } catch (_) {

@@ -20,7 +20,8 @@ const _policy = SessionClockPolicy(
   maxTotalHours: 12,
   warnAtMinutes: [15, 5, 1],
   options: [
-    SessionExtensionOption(minutes: 30, priceKobo: 50000, label: '30 more minutes'),
+    SessionExtensionOption(
+        minutes: 30, priceKobo: 50000, label: '30 more minutes'),
     SessionExtensionOption(minutes: 60, priceKobo: 90000, label: '1 more hour'),
   ],
 );
@@ -50,8 +51,8 @@ void main() {
 
   group('time remaining', () {
     test('counts down from the deadline', () {
-      final s = _session(
-          expiresAt: DateTime.now().add(const Duration(minutes: 30)));
+      final s =
+          _session(expiresAt: DateTime.now().add(const Duration(minutes: 30)));
       final left = s.timeRemaining!;
       expect(left.inMinutes, inInclusiveRange(29, 30));
     });

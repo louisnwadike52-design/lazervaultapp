@@ -77,8 +77,7 @@ class _FilterSheetState extends State<_FilterSheet> {
   static const _accent = Color(0xFF4E03D0);
   static const _muted = Color(0xFF9CA3AF);
 
-  bool get _isDefault =>
-      _status == 'All' && _sort == CrowdfundSort.fundedFirst;
+  bool get _isDefault => _status == 'All' && _sort == CrowdfundSort.fundedFirst;
 
   @override
   Widget build(BuildContext context) {
@@ -238,8 +237,7 @@ class _FilterSheetState extends State<_FilterSheet> {
         ),
         child: Row(
           children: [
-            Icon(s.icon,
-                size: 18.sp, color: selected ? Colors.white : _muted),
+            Icon(s.icon, size: 18.sp, color: selected ? Colors.white : _muted),
             SizedBox(width: 12.w),
             Expanded(
               child: Column(

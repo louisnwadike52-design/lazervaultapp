@@ -95,9 +95,9 @@ void main() {
     });
 
     test('Lifestyle carries it, behind BOTH the admin gate and the role', () {
-      final src =
-          File('lib/src/features/lifestyle/presentation/screens/lifestyle_screen.dart')
-              .readAsStringSync();
+      final src = File(
+              'lib/src/features/lifestyle/presentation/screens/lifestyle_screen.dart')
+          .readAsStringSync();
       expect(src, contains("'Vendor Campaigns'"));
       expect(src, contains("featurePrefix('lifestyle', 'vendorcampaigns')"),
           reason: 'an operator must be able to withdraw it without a release');

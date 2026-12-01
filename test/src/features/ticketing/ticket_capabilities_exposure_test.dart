@@ -24,10 +24,8 @@ void main() {
     return f.readAsStringSync();
   }
 
-  String code(String src) => src
-      .split('\n')
-      .where((l) => !l.trimLeft().startsWith('//'))
-      .join('\n');
+  String code(String src) =>
+      src.split('\n').where((l) => !l.trimLeft().startsWith('//')).join('\n');
 
   const repoRoot = '..';
   const svcProto = '$repoRoot/microservices/financial-products-service/'
@@ -133,8 +131,8 @@ void main() {
 
     test('the proxy copies them', () {
       final src = code(read(gwProxy));
-      expect(src.contains('RefundsEnabled:    resp.GetRefundsEnabled()'),
-          isTrue,
+      expect(
+          src.contains('RefundsEnabled:    resp.GetRefundsEnabled()'), isTrue,
           reason: 'dropped here, both buttons are hidden for every buyer '
               'whatever the operator switched on — a silent zero that looks '
               'like the feature was never built');

@@ -43,7 +43,8 @@ void main() {
         reason: 'the app must refuse exactly what the server refuses');
   });
 
-  test('a missing value falls back to the MEASURED floor, not to zero', () async {
+  test('a missing value falls back to the MEASURED floor, not to zero',
+      () async {
     await withFloor(null);
     expect(
       FeatureFlags.externalPayoutFloorMinor,

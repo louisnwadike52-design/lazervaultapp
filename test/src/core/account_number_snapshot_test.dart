@@ -55,14 +55,16 @@ void main() {
   group('the reported repeat cannot happen', () {
     test('a partial first pass does not forge a bank change', () {
       // Pass 1: the summary arrived with the number but no bank yet.
-      final first = AccountNumberChangeWatcher.snapshotFor('1234567890', '', '');
+      final first =
+          AccountNumberChangeWatcher.snapshotFor('1234567890', '', '');
       final prev = AccountNumberChangeWatcher.parseSnapshot(first);
 
       // Pass 2: the bank is now populated. This is the exact comparison the
       // watcher makes.
       const currentBank = 'Nombank MFB';
-      final bankMoved =
-          prev.bank != null && currentBank.isNotEmpty && prev.bank != currentBank;
+      final bankMoved = prev.bank != null &&
+          currentBank.isNotEmpty &&
+          prev.bank != currentBank;
 
       expect(bankMoved, isFalse,
           reason: 'the bank was never recorded, so it cannot have "changed"');
@@ -140,8 +142,8 @@ void main() {
       // known": the bank sits in the middle slot and had to be written empty.
       // Reading that as "recorded as absent" would re-create the phantom
       // change through a narrower door.
-      final stored =
-          AccountNumberChangeWatcher.snapshotFor('1234567890', '', 'PRAIZ ONAH');
+      final stored = AccountNumberChangeWatcher.snapshotFor(
+          '1234567890', '', 'PRAIZ ONAH');
       final prev = AccountNumberChangeWatcher.parseSnapshot(stored);
 
       expect(prev.holder, 'PRAIZ ONAH');
@@ -149,8 +151,9 @@ void main() {
           reason: 'the bank was never loaded, so it cannot have changed');
 
       const currentBank = 'Nombank MFB';
-      final bankMoved =
-          prev.bank != null && currentBank.isNotEmpty && prev.bank != currentBank;
+      final bankMoved = prev.bank != null &&
+          currentBank.isNotEmpty &&
+          prev.bank != currentBank;
       expect(bankMoved, isFalse);
     });
   });

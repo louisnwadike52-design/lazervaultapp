@@ -69,7 +69,8 @@ void main() {
     }
   });
 
-  test('both themes are on Material 3, so the default would otherwise apply', () {
+  test('both themes are on Material 3, so the default would otherwise apply',
+      () {
     // If this ever goes false the assertions above stop guarding anything,
     // because the M3 scroll-under behaviour is what they exist to pin.
     expect('useMaterial3: true'.allMatches(read()).length, 2);

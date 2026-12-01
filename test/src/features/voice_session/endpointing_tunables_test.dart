@@ -85,8 +85,10 @@ void main() {
       // The ternary exists because the two recognisers finalise differently —
       // iOS needs the longer wait. Equal is fine; shorter on iOS means the
       // branch is now backwards, which no band check would catch.
-      expect(platformDefault('_turnSilenceDefaultMs', true),
-          greaterThanOrEqualTo(platformDefault('_turnSilenceDefaultMs', false)));
+      expect(
+          platformDefault('_turnSilenceDefaultMs', true),
+          greaterThanOrEqualTo(
+              platformDefault('_turnSilenceDefaultMs', false)));
       expect(platformDefault('_graceDefaultMs', true),
           greaterThanOrEqualTo(platformDefault('_graceDefaultMs', false)));
     });

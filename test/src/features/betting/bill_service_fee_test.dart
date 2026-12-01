@@ -34,10 +34,14 @@ void main() {
 
   Future<void> seed(Map<String, String> rows) async {
     for (final k in [
-      'betting_service_fee_enabled', 'betting_fee_type',
-      'betting_fee_fixed', 'betting_fee_percentage',
-      'epin_service_fee_enabled', 'epin_fee_type',
-      'epin_fee_fixed', 'epin_fee_percentage',
+      'betting_service_fee_enabled',
+      'betting_fee_type',
+      'betting_fee_fixed',
+      'betting_fee_percentage',
+      'epin_service_fee_enabled',
+      'epin_fee_type',
+      'epin_fee_fixed',
+      'epin_fee_percentage',
     ]) {
       await prefs.remove(k);
     }
@@ -46,7 +50,8 @@ void main() {
     }
   }
 
-  test('no fee at all until an admin switches it on — a rail nobody priced '
+  test(
+      'no fee at all until an admin switches it on — a rail nobody priced '
       'must look exactly as it did before', () async {
     await seed({'betting_fee_fixed': '28'});
     expect(FeatureFlags.billServiceFee('betting', 200), 0);
@@ -82,7 +87,8 @@ void main() {
     expect(FeatureFlags.billServiceFee('betting', -5), 0);
   });
 
-  test('a malformed or negative row reads as NO fee, never as a discount '
+  test(
+      'a malformed or negative row reads as NO fee, never as a discount '
       'nobody authorised', () async {
     for (final bad in ['', '  ', 'abc', '-10', 'NaN', 'Infinity']) {
       await seed({
@@ -91,7 +97,8 @@ void main() {
         'betting_fee_fixed': bad,
       });
       expect(FeatureFlags.billServiceFee('betting', 200), 0,
-          reason: 'betting_fee_fixed=$bad must not reduce what the customer pays');
+          reason:
+              'betting_fee_fixed=$bad must not reduce what the customer pays');
     }
   });
 
@@ -147,7 +154,10 @@ void main() {
       expect(FeatureFlags.billFeeSettingKeys.length, 8);
       for (final bt in ['betting', 'epin']) {
         for (final sfx in [
-          '_service_fee_enabled', '_fee_type', '_fee_fixed', '_fee_percentage',
+          '_service_fee_enabled',
+          '_fee_type',
+          '_fee_fixed',
+          '_fee_percentage',
         ]) {
           expect(FeatureFlags.billFeeSettingKeys, contains('$bt$sfx'));
         }
@@ -156,10 +166,12 @@ void main() {
   });
 
   test('the key names are exactly the ones the server prices from', () {
-    expect(FeatureFlags.billFeeEnabledKey('betting'), 'betting_service_fee_enabled');
+    expect(FeatureFlags.billFeeEnabledKey('betting'),
+        'betting_service_fee_enabled');
     expect(FeatureFlags.billFeeTypeKey('betting'), 'betting_fee_type');
     expect(FeatureFlags.billFeeFixedKey('betting'), 'betting_fee_fixed');
-    expect(FeatureFlags.billFeePercentageKey('betting'), 'betting_fee_percentage');
+    expect(
+        FeatureFlags.billFeePercentageKey('betting'), 'betting_fee_percentage');
   });
 }
 

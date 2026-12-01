@@ -185,4 +185,5 @@ class CableTVCubit extends Cubit<CableTVState> {
 /// a record that was never written, about money that never moved. Only a LOST
 /// REPLY is genuinely ambiguous, and that is the one case the old sentence is
 /// right for. See CryptoFundingFailure.
-String _fundingMessage(Object error) => CryptoFundingFailure.from(error).message;
+String _fundingMessage(Object error) =>
+    CryptoFundingFailure.from(error).message;

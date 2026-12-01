@@ -47,6 +47,7 @@ class _ForgotPasscodePhoneScreenState extends State<ForgotPasscodePhoneScreen> {
 
   String _countryCode = 'NG';
   String? _initialNsn;
+
   /// The national number read from secure storage, kept apart from
   /// [_initialNsn] so switching to Email and back restores it instead of
   /// handing the user an empty field and the job of retyping their number.
@@ -148,6 +149,7 @@ class _ForgotPasscodePhoneScreenState extends State<ForgotPasscodePhoneScreen> {
 
   // OTP phase
   String _code = '';
+
   /// Masked destination the server reported sending to, for the OTP copy.
   String _sentToMasked = '';
   int _resendInitial = 0;
@@ -614,8 +616,9 @@ class _ForgotPasscodePhoneScreenState extends State<ForgotPasscodePhoneScreen> {
   }
 
   Widget _buildOtpPhase(bool isLoading) {
-    final destination =
-        _sentToMasked.isNotEmpty ? _sentToMasked : context.read<PasscodeResetCubit>().phone;
+    final destination = _sentToMasked.isNotEmpty
+        ? _sentToMasked
+        : context.read<PasscodeResetCubit>().phone;
     return PhoneFlowScaffold(
       title: _isPhoneIdentifier ? 'Verify your number' : 'Check your email',
       subtitle: 'Enter the 6-digit code we sent to $destination.',

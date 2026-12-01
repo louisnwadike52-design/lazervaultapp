@@ -30,7 +30,8 @@ void main() {
 
   const screen =
       'lib/src/features/transaction_pin/presentation/views/forgot_pin_screen.dart';
-  const cubit = 'lib/src/features/transaction_pin/cubit/pin_management_cubit.dart';
+  const cubit =
+      'lib/src/features/transaction_pin/cubit/pin_management_cubit.dart';
   const service =
       'lib/src/features/transaction_pin/services/transaction_pin_service.dart';
 
@@ -41,7 +42,8 @@ void main() {
           s,
           isNot(contains(RegExp(
               r'if \(code\.length == 6\) \{\s*\n\s*setState\(\(\) \{\s*\n\s*_storedOtpCode'))),
-          reason: 'six digits typed is not a test of whether the code is right');
+          reason:
+              'six digits typed is not a test of whether the code is right');
       expect(s, contains('_verifyThenAdvance(code)'),
           reason: 'the code must be checked before the step changes');
     });

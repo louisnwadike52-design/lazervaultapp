@@ -28,7 +28,8 @@ void main() {
 
   group('an unfetchable url never reaches the retry machinery', () {
     test('build short-circuits to the fallback', () {
-      expect(src, contains('if (!_looksFetchable(widget.url)) return fallback;'));
+      expect(
+          src, contains('if (!_looksFetchable(widget.url)) return fallback;'));
       // Before Image.network, not after: reaching Image.network at all is the
       // defect, because failing is what starts the loop.
       final guard = src.indexOf('_looksFetchable(widget.url)');

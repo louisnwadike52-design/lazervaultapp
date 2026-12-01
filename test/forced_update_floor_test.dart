@@ -21,7 +21,10 @@ bool wouldForce({
   required int latestBuild,
 }) {
   final floorIsReachable = latestBuild > 0 && minBuild <= latestBuild;
-  return currentBuild > 0 && minBuild > 0 && currentBuild < minBuild && floorIsReachable;
+  return currentBuild > 0 &&
+      minBuild > 0 &&
+      currentBuild < minBuild &&
+      floorIsReachable;
 }
 
 void main() {
@@ -72,9 +75,11 @@ void main() {
       // The recovery path: an operator sets the floor back to 0 and the next
       // check lets them in. The gate re-runs on app resume.
       expect(wouldForce(currentBuild: 480, minBuild: 499, latestBuild: 499),
-          isTrue, reason: 'locked out while the floor stands');
-      expect(wouldForce(currentBuild: 480, minBuild: 0, latestBuild: 499),
-          isFalse, reason: 'and released the moment it is cleared');
+          isTrue,
+          reason: 'locked out while the floor stands');
+      expect(
+          wouldForce(currentBuild: 480, minBuild: 0, latestBuild: 499), isFalse,
+          reason: 'and released the moment it is cleared');
     });
   });
 

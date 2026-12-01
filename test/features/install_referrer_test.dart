@@ -65,8 +65,10 @@ void main() {
     test('a code outside the issued shape is refused', () {
       // Same bounds as the website and the deep-link path: 4..16 alphanumeric.
       expect(referralCodeFromReferrer('ref=ABC'), isNull, reason: 'too short');
-      expect(referralCodeFromReferrer('ref=${'A' * 17}'), isNull, reason: 'too long');
-      expect(referralCodeFromReferrer('ref=!!!!'), isNull, reason: 'no alphanumerics');
+      expect(referralCodeFromReferrer('ref=${'A' * 17}'), isNull,
+          reason: 'too long');
+      expect(referralCodeFromReferrer('ref=!!!!'), isNull,
+          reason: 'no alphanumerics');
     });
 
     test('a different key is not mistaken for ours', () {

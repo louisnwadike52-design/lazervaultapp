@@ -26,8 +26,8 @@ void main() {
         600: 10,
       };
       cases.forEach((seconds, wantMinutes) {
-        final e = KycSessionCooldownException(
-            retryAfter: Duration(seconds: seconds));
+        final e =
+            KycSessionCooldownException(retryAfter: Duration(seconds: seconds));
         expect(e.minutesRemaining, wantMinutes,
             reason: '$seconds seconds should read as $wantMinutes minute(s)');
       });

@@ -68,10 +68,12 @@ void main() {
       .readAsStringSync());
 
   test('the long flow also keeps the money outcome off the PIN pad', () {
-    expect(longSrc.contains('showProcessingPhase: !_paySource.isCrypto'), isTrue,
+    expect(
+        longSrc.contains('showProcessingPhase: !_paySource.isCrypto'), isTrue,
         reason: 'the long flow runs its Processing beat for a crypto send '
             'again, so the payment outcome paints over the PIN pad');
-    expect(longSrc.contains('_longDeferredFailure = finalState.message'), isTrue,
+    expect(
+        longSrc.contains('_longDeferredFailure = finalState.message'), isTrue,
         reason: 'the long flow throws a crypto decline out of onPinValidated '
             'again instead of carrying it to the receipt');
     expect(longSrc.contains('_longDeferredFailure = null;'), isTrue,

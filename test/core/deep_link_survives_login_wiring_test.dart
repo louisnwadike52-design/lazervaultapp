@@ -11,11 +11,11 @@ void main() {
   late String observer;
 
   setUpAll(() {
-    navigator =
-        File('lib/core/notifications/notification_navigator.dart').readAsStringSync();
+    navigator = File('lib/core/notifications/notification_navigator.dart')
+        .readAsStringSync();
     main = File('lib/main.dart').readAsStringSync();
-    observer =
-        File('lib/core/notifications/deep_link_replay_observer.dart').readAsStringSync();
+    observer = File('lib/core/notifications/deep_link_replay_observer.dart')
+        .readAsStringSync();
   });
 
   test('the stash is restored at startup', () {

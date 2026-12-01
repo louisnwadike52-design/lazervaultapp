@@ -1,6 +1,5 @@
 import 'dart:async';
 
-
 import 'package:dartz/dartz.dart' show Either;
 
 import 'package:lazervault/core/utils/dob_display.dart';
@@ -484,10 +483,11 @@ Future<bool> openKycDateOfBirthFix({
     // the honest answer to the caller's question ("may I retry verification
     // on this?"): we do not know that the profile changed, and retrying a
     // billed attempt on a guess is the loop this file exists to prevent.
-    Get.snackbar('Still saving',
+    Get.snackbar(
+        'Still saving',
         'Your network is slow, so we could not confirm your date of birth was '
-        'saved. Check your connection and open this again — if it saved, the '
-        'date you picked will already be there.');
+            'saved. Check your connection and open this again — if it saved, the '
+            'date you picked will already be there.');
     return false;
   } catch (_) {
     // The repository converts gRPC errors into a LEFT, so reaching here means

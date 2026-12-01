@@ -17,7 +17,8 @@ import 'package:lazervault/src/features/authentication/presentation/widgets/phon
 /// The same screen can and cannot go back depending on how it was entered, so
 /// no screen can answer this with a constant — the scaffold has to ask the
 /// navigator. These pin that it does.
-Future<void> _pump(WidgetTester tester, Widget home, {List<Widget>? pushTo}) async {
+Future<void> _pump(WidgetTester tester, Widget home,
+    {List<Widget>? pushTo}) async {
   await tester.pumpWidget(
     ScreenUtilInit(
       designSize: const Size(390, 844),

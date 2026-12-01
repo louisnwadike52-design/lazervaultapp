@@ -41,8 +41,7 @@ void main() {
     await _pump(tester);
     expect(find.byType(SmsDndNotice), findsOneWidget);
     expect(find.text('Still no code?'), findsNothing,
-        reason:
-            'with SMS off no SMS is attempted, so telling the customer to '
+        reason: 'with SMS off no SMS is attempted, so telling the customer to '
             'unblock SMS is misleading');
   });
 
@@ -92,7 +91,8 @@ void main() {
     expect(FeatureFlags.smsDndHelpKeyword, '1');
   });
 
-  testWidgets('does not show until the operator-set number of waits', (tester) async {
+  testWidgets('does not show until the operator-set number of waits',
+      (tester) async {
     await FeatureFlags.applyRemoteSnapshot({
       'sms_provider_active': 'true',
       'sms_dnd_help_after_attempts': '3',
@@ -175,7 +175,8 @@ void main() {
             'would strand a DND customer with no code and no explanation');
   });
 
-  test('the lighter category unblock is the default, not a full DND lift', () async {
+  test('the lighter category unblock is the default, not a full DND lift',
+      () async {
     await FeatureFlags.applyRemoteSnapshot({});
     expect(FeatureFlags.smsDndHelpKeyword, '1',
         reason: '"1" allows only financial messages; "ALLOW" would switch off '

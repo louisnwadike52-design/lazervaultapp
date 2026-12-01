@@ -35,6 +35,8 @@ class AssistantIdentity {
 
   static String disconnected({String? service}) {
     final s = (service ?? '').trim();
-    return s.isEmpty ? 'Disconnected from $name' : 'Disconnected from $name · $s';
+    return s.isEmpty
+        ? 'Disconnected from $name'
+        : 'Disconnected from $name · $s';
   }
 }

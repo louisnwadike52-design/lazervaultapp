@@ -96,8 +96,7 @@ class _SupportDeskHeaderButtonState extends State<SupportDeskHeaderButton> {
     try {
       final rows = await _api.queue(status: 'open', limit: 40);
       if (!mounted) return;
-      setState(() =>
-          _waiting = rows.where((t) => t.unreadForAdmin > 0).length);
+      setState(() => _waiting = rows.where((t) => t.unreadForAdmin > 0).length);
     } catch (_) {
       // A failed count leaves the previous one. Zeroing it on a transport
       // error would tell an agent the queue is clear when it is not, which is
@@ -132,8 +131,8 @@ class _SupportDeskHeaderButtonState extends State<SupportDeskHeaderButton> {
             IconButton(
               tooltip: 'Support desk',
               padding: EdgeInsets.zero,
-              icon: Icon(Icons.headset_mic_outlined,
-                  color: colour, size: 20.sp),
+              icon:
+                  Icon(Icons.headset_mic_outlined, color: colour, size: 20.sp),
               onPressed: () async {
                 await Get.to(() => const SupportDeskScreen());
                 // The agent has almost certainly read something. Refetched on

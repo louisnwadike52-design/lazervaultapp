@@ -14,10 +14,8 @@ import 'package:flutter_test/flutter_test.dart';
 /// switches tabs, the content behind it, and a deep link carrying
 /// initialTab=sell.
 void main() {
-  String strip(String src) => src
-      .split('\n')
-      .where((l) => !l.trimLeft().startsWith('//'))
-      .join('\n');
+  String strip(String src) =>
+      src.split('\n').where((l) => !l.trimLeft().startsWith('//')).join('\n');
 
   final screen = strip(File(
           'lib/src/features/gift_cards/presentation/view/gift_cards_screen.dart')
@@ -32,7 +30,8 @@ void main() {
         isTrue,
         reason: 'defaulting ON would ship the Sell tab to everyone the moment '
             'a settings fetch failed');
-    expect(flags.contains("giftcardSellPrefix = 'feature_giftcard_sell'"), isTrue,
+    expect(
+        flags.contains("giftcardSellPrefix = 'feature_giftcard_sell'"), isTrue,
         reason: 'the prefix is what the dashboard builds its keys from — '
             'feature_giftcard_sell_(available|whitelist|message)');
   });

@@ -8,7 +8,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 void main() {
   group('resolveKycState — the three ways to be verified', () {
     test('tier 2 or better is verified whatever the status says', () {
-      expect(resolveKycState(tier: 2, status: 'not_started'), KycState.verified);
+      expect(
+          resolveKycState(tier: 2, status: 'not_started'), KycState.verified);
       expect(resolveKycState(tier: 3, status: ''), KycState.verified);
     });
 
@@ -36,7 +37,8 @@ void main() {
       // transfer and nothing on screen explaining why.
       expect(resolveKycState(tier: 1, status: 'approved'), KycState.unverified);
       expect(resolveKycState(tier: 1, status: 'verified'), KycState.unverified);
-      expect(resolveKycState(tier: 1, status: 'completed'), KycState.unverified);
+      expect(
+          resolveKycState(tier: 1, status: 'completed'), KycState.unverified);
     });
 
     test('an UNKNOWN tier still falls through to the status', () {
@@ -46,19 +48,22 @@ void main() {
       // payload omitted it would be the opposite mistake. A real account
       // always carries a tier of at least 1, so "0 or null" means "not told".
       expect(resolveKycState(tier: 0, status: 'approved'), KycState.verified);
-      expect(resolveKycState(tier: null, status: 'approved'), KycState.verified);
+      expect(
+          resolveKycState(tier: null, status: 'approved'), KycState.verified);
     });
 
     test('a sub-tier-2 holder in review or rejected keeps that state', () {
       // The floor only intercepts the statuses that GRANT verification. A
       // Tier-1 holder waiting on a review must still read as inReview, or the
       // app would walk them back into a form whose documents we already hold.
-      expect(resolveKycState(tier: 1, status: 'pending_review'), KycState.inReview);
+      expect(resolveKycState(tier: 1, status: 'pending_review'),
+          KycState.inReview);
       expect(resolveKycState(tier: 1, status: 'rejected'), KycState.rejected);
     });
 
     test('tier 1 is NOT verified — it is the baseline everyone starts on', () {
-      expect(resolveKycState(tier: 1, status: 'not_started'), KycState.unverified);
+      expect(
+          resolveKycState(tier: 1, status: 'not_started'), KycState.unverified);
     });
   });
 
@@ -80,7 +85,8 @@ void main() {
       }
     });
 
-    test("but a real account's 'not_started' IS unverified and DOES prompt", () {
+    test("but a real account's 'not_started' IS unverified and DOES prompt",
+        () {
       // The users table defaults kyc_status to 'not_started', so a genuine
       // unverified holder always carries it. This is what stops the unknown
       // state swallowing the people the prompt exists for.
@@ -107,8 +113,10 @@ void main() {
     test('an unrecognised status falls back to the tier, not to a refusal', () {
       // A value added server-side tomorrow must degrade to "judge by tier",
       // never to "unverified — go and do it again".
-      expect(resolveKycState(tier: 3, status: 'some_new_state'), KycState.verified);
-      expect(resolveKycState(tier: 1, status: 'some_new_state'), KycState.unverified);
+      expect(resolveKycState(tier: 3, status: 'some_new_state'),
+          KycState.verified);
+      expect(resolveKycState(tier: 1, status: 'some_new_state'),
+          KycState.unverified);
     });
   });
 

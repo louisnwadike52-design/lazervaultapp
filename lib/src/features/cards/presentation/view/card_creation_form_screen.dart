@@ -57,10 +57,7 @@ class _CardCreationFormScreenState extends State<CardCreationFormScreen> {
 
     // Pre-fill card holder name from user profile
     final authState = context.read<AuthenticationCubit>().state;
-    if (authState is AuthenticationAuthenticated) {
-      final profile = authState.profile;
-      cardHolderName = '${profile.user.firstName} ${profile.user.lastName}';
-    } else if (authState is AuthenticatedState) {
+    if (authState is AuthenticatedState) {
       final profile = authState.profile;
       cardHolderName = '${profile.user.firstName} ${profile.user.lastName}';
     }
@@ -72,9 +69,7 @@ class _CardCreationFormScreenState extends State<CardCreationFormScreen> {
       final authState = context.read<AuthenticationCubit>().state;
       String userId = '';
 
-      if (authState is AuthenticationAuthenticated) {
-        userId = authState.profile.user.id;
-      } else if (authState is AuthenticatedState) {
+      if (authState is AuthenticatedState) {
         userId = authState.profile.user.id;
       }
 

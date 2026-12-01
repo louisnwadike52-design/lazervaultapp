@@ -47,7 +47,8 @@ void main() {
       // The other half of the rule: a masked class must stay masked. Nothing
       // here is the payer's business and nothing they do changes it.
       final shown = friendlyError(
-        GrpcError.internal('dial tcp 10.0.0.4:9090: connect: connection refused'),
+        GrpcError.internal(
+            'dial tcp 10.0.0.4:9090: connect: connection refused'),
         context: 'complete this payment',
       );
       expect(shown, isNot(contains('dial tcp')));

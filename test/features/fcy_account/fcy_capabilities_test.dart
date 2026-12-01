@@ -65,7 +65,8 @@ void main() {
   // TZS, RWF and UGX are accepted for judging. Offering the KYC wizard for the
   // first four and nothing for the last six was exactly backwards.
 
-  test('activation is offered only for currencies a request would be accepted for',
+  test(
+      'activation is offered only for currencies a request would be accepted for',
       () {
     FcyCapabilities.instance.seedForTest(
       ['USD', 'GBP', 'EUR', 'CAD', 'GHS', 'KES', 'XAF', 'TZS', 'RWF', 'UGX'],
@@ -113,8 +114,8 @@ void main() {
   });
 
   test('adopt ignores an older server that sends neither list', () {
-    FcyCapabilities.instance.seedForTest(['USD', 'GHS'],
-        activatable: ['GHS'], gated: ['USD']);
+    FcyCapabilities.instance
+        .seedForTest(['USD', 'GHS'], activatable: ['GHS'], gated: ['USD']);
     FcyCapabilities.instance.adopt(const FCYStatus(
       status: 'none',
       message: '',
@@ -166,7 +167,8 @@ void main() {
     test('an open currency with no number offers activation', () {
       for (final c in ['GHS', 'KES']) {
         expect(
-          FcyCapabilities.instance.numberSlotFor(currency: c, accountNumber: ''),
+          FcyCapabilities.instance
+              .numberSlotFor(currency: c, accountNumber: ''),
           FcyNumberSlot.activate,
           reason: c,
         );
@@ -176,7 +178,8 @@ void main() {
     test('a gated currency says so instead of offering a dead-end form', () {
       for (final c in ['USD', 'GBP']) {
         expect(
-          FcyCapabilities.instance.numberSlotFor(currency: c, accountNumber: ''),
+          FcyCapabilities.instance
+              .numberSlotFor(currency: c, accountNumber: ''),
           FcyNumberSlot.gated,
           reason: c,
         );

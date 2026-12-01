@@ -67,8 +67,7 @@ extension CrowdfundSortWire on CrowdfundSort {
         CrowdfundSort.mostDonors => 'Most people who have given',
         CrowdfundSort.endingSoon =>
           'Closest to their deadline. Campaigns with no deadline come last.',
-        CrowdfundSort.nearlyComplete =>
-          'Not yet at their goal, closest first',
+        CrowdfundSort.nearlyComplete => 'Not yet at their goal, closest first',
       };
 
   IconData get icon => switch (this) {
@@ -159,7 +158,8 @@ class _SortSheet extends StatelessWidget {
                       Icon(
                         s.icon,
                         size: 18.sp,
-                        color: selected ? scheme.primary : scheme.onSurfaceVariant,
+                        color:
+                            selected ? scheme.primary : scheme.onSurfaceVariant,
                       ),
                       SizedBox(width: 12.w),
                       Expanded(

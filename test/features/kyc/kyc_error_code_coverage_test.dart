@@ -47,7 +47,8 @@ void main() {
       expect(isIdentityInfrastructureFailure('IDENTITY_DETAILS_MISMATCH'),
           isFalse);
       expect(isIdentityInfrastructureFailure('IDENTITY_DOB_MISMATCH'), isFalse);
-      expect(isIdentityInfrastructureFailure('BVN_ALREADY_REGISTERED'), isFalse);
+      expect(
+          isIdentityInfrastructureFailure('BVN_ALREADY_REGISTERED'), isFalse);
     });
   });
 
@@ -55,7 +56,8 @@ void main() {
     // It fell to `default` → unavailable, which says nothing AND leaves the
     // stash in place — so every later attempt ran another BILLED lookup that
     // failed identically, silently, for ever.
-    final src = code('lib/src/features/kyc/domain/pending_signup_identity.dart');
+    final src =
+        code('lib/src/features/kyc/domain/pending_signup_identity.dart');
     expect(src.contains("case 'IDENTITY_DOB_MISMATCH':"), isTrue,
         reason: 'an unhandled DOB mismatch re-bills a NIN lookup on every '
             'attempt and never tells the customer what is wrong');
@@ -95,8 +97,8 @@ void main() {
   });
 
   test('internal Go error strings never reach a customer', () {
-    final src = code(
-        'lib/src/features/kyc/data/services/prove_kyc_http_service.dart');
+    final src =
+        code('lib/src/features/kyc/data/services/prove_kyc_http_service.dart');
     for (final c in const [
       'PROVE_INITIATE_FAILED',
       'PROVE_COMPLETE_FAILED',

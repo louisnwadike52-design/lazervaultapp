@@ -53,7 +53,8 @@ void main() {
     test('is allowed, but confirmed', () {
       expect(create, contains('_confirmDuplicateTitle('));
       expect(create, contains('Create anyway'),
-          reason: 'it must remain possible — people really do split Dinner twice');
+          reason:
+              'it must remain possible — people really do split Dinner twice');
       expect(create, contains('Go back'));
     });
 

@@ -40,7 +40,8 @@ void main() {
         category: _food, note: null, defaultNarration: fallback);
     expect(n, _food.analyticsLabel);
     expect(n.contains(':'), isFalse,
-        reason: 'the old "<Category>: Transfer" filler reached the recipient bank narration');
+        reason:
+            'the old "<Category>: Transfer" filler reached the recipient bank narration');
   });
 
   test('a note alone is used verbatim', () {
@@ -73,7 +74,8 @@ void main() {
     );
   });
 
-  test('the narration uses analyticsLabel, which is what the spend SQL matches', () {
+  test('the narration uses analyticsLabel, which is what the spend SQL matches',
+      () {
     // accounts-service buckets transfer spend with
     //   description ILIKE '<analyticsLabel>%'
     // so the narration MUST be the analytics label, not displayName. They
@@ -82,6 +84,7 @@ void main() {
         category: _food, note: null, defaultNarration: fallback);
     expect(n, 'Food & Drinks');
     expect(n, isNot(_food.displayName),
-        reason: 'displayName would not match the analytics arm and the spend would fall to Other');
+        reason:
+            'displayName would not match the analytics arm and the spend would fall to Other');
   });
 }

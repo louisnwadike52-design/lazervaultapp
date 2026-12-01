@@ -94,7 +94,8 @@ void main() {
     final cubit = build(repo);
     await cubit.loadOffers();
     final state = cubit.state as EscrowOffersLoaded;
-    expect(state.totalPages, 1, reason: '"page 1 of 0" reads as a broken counter');
+    expect(state.totalPages, 1,
+        reason: '"page 1 of 0" reads as a broken counter');
   });
 
   test('the next page is prefetched after the current one lands', () async {
@@ -140,8 +141,7 @@ void main() {
         reason: 'a different role is a different list and must be fetched');
   });
 
-  test('changing page keeps the current list visible while it loads',
-      () async {
+  test('changing page keeps the current list visible while it loads', () async {
     final repo = _RecordingRepo(total: 12);
     final cubit = build(repo);
     await cubit.loadOffers();
@@ -170,7 +170,14 @@ void main() {
   test('page arithmetic has no off-by-one', () {
     // A wrong total renders a page that does not exist, and tapping it shows
     // an empty list that looks like lost data.
-    for (final (total, pages) in [(0, 1), (1, 1), (5, 1), (6, 2), (10, 2), (11, 3)]) {
+    for (final (total, pages) in [
+      (0, 1),
+      (1, 1),
+      (5, 1),
+      (6, 2),
+      (10, 2),
+      (11, 3)
+    ]) {
       expect(
           EscrowOffersPage(items: const [], total: total, page: 1, limit: 5)
               .totalPages,

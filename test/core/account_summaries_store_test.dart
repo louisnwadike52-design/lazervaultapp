@@ -4,8 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lazervault/core/services/account_summaries_store.dart';
 import 'package:lazervault/src/features/account_cards_summary/domain/entities/account_summary_entity.dart';
 
-AccountSummaryEntity _row(String id) =>
-    AccountSummaryEntity(
+AccountSummaryEntity _row(String id) => AccountSummaryEntity(
       id: id,
       accountType: 'personal',
       currency: 'NGN',
@@ -72,8 +71,8 @@ void main() {
   // pinned by a test rather than a comment.
   group('the account-resolution helpers never read a locator-made cubit', () {
     test('active_account_snapshot resolves from the shared store', () {
-      final src =
-          File('lib/core/services/active_account_snapshot.dart').readAsStringSync();
+      final src = File('lib/core/services/active_account_snapshot.dart')
+          .readAsStringSync();
       expect(src.contains('AccountSummariesStore.rows'), isTrue,
           reason: 'the resolver must read the shared store');
       expect(
@@ -92,8 +91,8 @@ void main() {
       // it with `BlocProvider(create: ...)`, which CLOSES the cubit it was
       // given when the route pops. This test exists so that change is made
       // deliberately rather than by accident.
-      final di = File('lib/core/services/injection_container.dart')
-          .readAsStringSync();
+      final di =
+          File('lib/core/services/injection_container.dart').readAsStringSync();
       expect(di.contains('registerFactory<AccountCardsSummaryCubit>'), isTrue,
           reason: 'if this moved to a singleton, re-check every '
               'BlocProvider(create: ...) that would close it on pop');
@@ -106,13 +105,15 @@ void main() {
           .whereType<File>()
           .where((f) => f.path.endsWith('.dart'))) {
         final src = f.readAsStringSync();
-        if (RegExp(r'(serviceLocator|GetIt\.I)<AccountCardsSummaryCubit>\(\)\s*\.state')
+        if (RegExp(
+                r'(serviceLocator|GetIt\.I)<AccountCardsSummaryCubit>\(\)\s*\.state')
             .hasMatch(src)) {
           offenders.add(f.path);
         }
         // Binding a BlocBuilder/BlocListener to a locator-made instance is the
         // same bug with a rebuild-time cubit leak on top.
-        if (RegExp(r'bloc:\s*(serviceLocator|GetIt\.I)<AccountCardsSummaryCubit>\(\)')
+        if (RegExp(
+                r'bloc:\s*(serviceLocator|GetIt\.I)<AccountCardsSummaryCubit>\(\)')
             .hasMatch(src)) {
           offenders.add('${f.path} (bloc: binding)');
         }

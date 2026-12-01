@@ -188,8 +188,7 @@ class _SmartIdentifierInputState extends State<SmartIdentifierInput> {
       return widget.emptyStateType!;
     }
     final detected = detectLoginIdentifierType(raw);
-    if (!widget.allowUsername &&
-        detected == LoginIdentifierType.username) {
+    if (!widget.allowUsername && detected == LoginIdentifierType.username) {
       // Letters with no '@' YET. On a username-less field that is an email
       // mid-typing, so the leading glyph and the badge both say Email and
       // nothing flickers through a third state on the way there.

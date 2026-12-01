@@ -59,7 +59,8 @@ void main() {
     final caps = FcyCapabilities.instance;
     caps.adopt(status(supported: const ['GHS', 'KES'], known: true));
     expect(caps.currencies, ['GHS', 'KES']);
-    expect(caps.supports('ghs'), isTrue, reason: 'matching is case-insensitive');
+    expect(caps.supports('ghs'), isTrue,
+        reason: 'matching is case-insensitive');
   });
 
   test('with nothing issuable, a foreign wallet is convert-only not activate',

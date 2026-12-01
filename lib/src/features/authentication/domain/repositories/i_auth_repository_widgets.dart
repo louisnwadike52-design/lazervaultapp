@@ -230,7 +230,6 @@ class AccountDeletionOutcome {
   bool get isFundsBlocked => errorCode == 'FUNDS_PRESENT';
 }
 
-
 /// The outcome of a step-up resend, including WHICH CHANNEL it went out on.
 ///
 /// The server's answer, never the client's request. A switch can be refused —

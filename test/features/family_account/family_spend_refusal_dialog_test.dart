@@ -133,8 +133,7 @@ void main() {
 
     testWidgets('a non-funds refusal keeps the neutral title', (tester) async {
       await pump(tester,
-          message: 'This account is frozen',
-          mode: FamilyFundMode.sharedPool);
+          message: 'This account is frozen', mode: FamilyFundMode.sharedPool);
       expect(find.text("This payment wasn't allowed"), findsOneWidget);
       expect(find.text('Not enough in the family pool'), findsNothing);
       expect(find.text('Add money to the pool'), findsNothing);
@@ -142,7 +141,8 @@ void main() {
 
     testWidgets('the server sentence is always shown verbatim', (tester) async {
       const msg = 'You have 20.00 left of your 200.00 allowance';
-      await pump(tester, message: msg, mode: FamilyFundMode.individualAllocation);
+      await pump(tester,
+          message: msg, mode: FamilyFundMode.individualAllocation);
       // It carries the figure, which is the whole reason the dialog exists.
       expect(find.text(msg), findsOneWidget);
     });

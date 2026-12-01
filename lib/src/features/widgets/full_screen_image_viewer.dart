@@ -150,8 +150,7 @@ class _FullScreenImageViewerState extends State<FullScreenImageViewer> {
         // A tap anywhere also closes — the whole surface is the way out.
         // Suppressed while zoomed, where a tap is how people re-centre.
         onTap: _zoomed ? null : () => Navigator.of(context).maybePop(),
-        onPanUpdate:
-            dragging ? (d) => setState(() => _drag += d.delta) : null,
+        onPanUpdate: dragging ? (d) => setState(() => _drag += d.delta) : null,
         onPanEnd: dragging ? _onDragEnd : null,
         child: Stack(
           children: [

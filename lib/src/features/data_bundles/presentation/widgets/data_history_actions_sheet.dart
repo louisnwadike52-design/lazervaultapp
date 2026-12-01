@@ -236,8 +236,8 @@ class DataHistoryActionsSheet {
                   // Safe to pop to: isOpen means the route IS in the stack, so
                   // this cannot unwind past it. Usually a no-op — the sheet is
                   // already dismissed and the data screen is right there.
-                  Get.until(
-                      (route) => route.settings.name == AppRoutes.dataBundlesHome);
+                  Get.until((route) =>
+                      route.settings.name == AppRoutes.dataBundlesHome);
                   return;
                 }
                 Get.toNamed(

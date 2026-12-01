@@ -75,8 +75,8 @@ void main() {
       final src = _app(
         'lib/src/features/microservice_chat/cubit/microservice_chat_cubit.dart',
       );
-      expect(src.contains('serviceLocator<LocaleManager>().currentLocale'),
-          isTrue,
+      expect(
+          src.contains('serviceLocator<LocaleManager>().currentLocale'), isTrue,
           reason: 'the chat no longer reads the active locale');
       // A locale that is read once at construction and never again goes stale
       // the moment the user switches region mid-conversation.

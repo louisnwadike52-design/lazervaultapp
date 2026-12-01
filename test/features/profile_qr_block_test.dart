@@ -71,7 +71,8 @@ void main() {
     test('both sizes use one tag', () {
       // A Hero whose two ends disagree does not animate — it cuts, which
       // reads as a bug rather than as a transition.
-      expect('kProfileQrHeroTag'.allMatches(src).length, greaterThanOrEqualTo(3),
+      expect(
+          'kProfileQrHeroTag'.allMatches(src).length, greaterThanOrEqualTo(3),
           reason: 'the constant must be declared and used at both ends');
       expect(src.contains("const String kProfileQrHeroTag"), isTrue);
     });

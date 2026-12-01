@@ -63,11 +63,13 @@ void main() {
 
   group('the subtitle says something new, or nothing', () {
     testWidgets('an exact repeat of the title is dropped', (tester) async {
-      await _pump(tester, _tx(
-        amount: 123,
-        title: 'Transfer to GRACE C. ONWUANAKU',
-        description: 'Transfer to GRACE C. ONWUANAKU',
-      ));
+      await _pump(
+          tester,
+          _tx(
+            amount: 123,
+            title: 'Transfer to GRACE C. ONWUANAKU',
+            description: 'Transfer to GRACE C. ONWUANAKU',
+          ));
       expect(find.text('Transfer to GRACE C. ONWUANAKU'), findsOneWidget,
           reason: 'the same sentence was printed twice, the top one '
               'ellipsised, so the second line only showed the ending the '
@@ -76,31 +78,37 @@ void main() {
 
     testWidgets('a prefix repeat is dropped too', (tester) async {
       // What an ellipsised title actually produces.
-      await _pump(tester, _tx(
-        amount: 123,
-        title: 'Transfer to GRACE C. ONWUA',
-        description: 'Transfer to GRACE C. ONWUANAKU',
-      ));
+      await _pump(
+          tester,
+          _tx(
+            amount: 123,
+            title: 'Transfer to GRACE C. ONWUA',
+            description: 'Transfer to GRACE C. ONWUANAKU',
+          ));
       expect(find.textContaining('ONWUANAKU'), findsNothing);
     });
 
     testWidgets('a subtitle that adds information is kept', (tester) async {
-      await _pump(tester, _tx(
-        amount: 100,
-        title: 'Payment',
-        description: 'Airtime 07067334850',
-      ));
+      await _pump(
+          tester,
+          _tx(
+            amount: 100,
+            title: 'Payment',
+            description: 'Airtime 07067334850',
+          ));
       expect(find.text('Airtime 07067334850'), findsOneWidget,
           reason: 'this is the line that makes the row recognisable');
     });
 
     testWidgets('case and punctuation cannot smuggle a duplicate through',
         (tester) async {
-      await _pump(tester, _tx(
-        amount: 123,
-        title: 'Transfer to Louis Nwadike',
-        description: 'transfer to louis nwadike.',
-      ));
+      await _pump(
+          tester,
+          _tx(
+            amount: 123,
+            title: 'Transfer to Louis Nwadike',
+            description: 'transfer to louis nwadike.',
+          ));
       expect(find.textContaining('louis nwadike'), findsNothing);
     });
   });
@@ -109,15 +117,20 @@ void main() {
     testWidgets('the badge names the coin', (tester) async {
       // A customer scrolling for "the one I paid with USDT" has nothing to
       // scan for otherwise — the row is identical to every wallet payment.
-      await _pump(tester, _tx(amount: 5023, description: 'Transfer', ).copyWith(
-        metadata: const {
-          'funding_source': 'crypto',
-          'funding_asset': 'usdt',
-          'funding_crypto_minor': 300000,
-          'funding_fiat_minor': 202300,
-          'funding_total_minor': 502300,
-        },
-      ));
+      await _pump(
+          tester,
+          _tx(
+            amount: 5023,
+            description: 'Transfer',
+          ).copyWith(
+            metadata: const {
+              'funding_source': 'crypto',
+              'funding_asset': 'usdt',
+              'funding_crypto_minor': 300000,
+              'funding_fiat_minor': 202300,
+              'funding_total_minor': 502300,
+            },
+          ));
       expect(find.textContaining('USDT'), findsOneWidget);
       expect(find.textContaining('wallet'), findsOneWidget,
           reason: 'a split must name BOTH legs, or the row implies the coin '
@@ -135,23 +148,24 @@ void main() {
         (tester) async {
       // The row has ONE second line. Rendering both would push the row
       // taller than every other row in the list.
-      await _pump(tester, _tx(amount: 5023, description: 'Some note').copyWith(
-        metadata: const {
-          'funding_source': 'crypto',
-          'funding_asset': 'btc',
-          'funding_crypto_minor': 502300,
-          'funding_fiat_minor': 0,
-          'funding_total_minor': 502300,
-        },
-      ));
+      await _pump(
+          tester,
+          _tx(amount: 5023, description: 'Some note').copyWith(
+            metadata: const {
+              'funding_source': 'crypto',
+              'funding_asset': 'btc',
+              'funding_crypto_minor': 502300,
+              'funding_fiat_minor': 0,
+              'funding_total_minor': 502300,
+            },
+          ));
       expect(find.textContaining('BTC'), findsOneWidget);
       expect(find.text('Some note'), findsNothing);
     });
   });
 
   group('the direction pip is legible on any avatar', () {
-    testWidgets('its fill is opaque, not a wash over the logo',
-        (tester) async {
+    testWidgets('its fill is opaque, not a wash over the logo', (tester) async {
       // A 12%-white fill takes its real colour from whatever is beneath it,
       // and beneath it are bank logos, brand tiles and photos. Over a dark
       // logo the outgoing pip became a grey arrow on a near-identical grey.

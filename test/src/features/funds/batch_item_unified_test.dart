@@ -25,7 +25,13 @@ void main() {
     });
 
     test('success spellings all complete', () {
-      for (final s in ['success', 'successful', 'completed', 'COMPLETED', ' completed ']) {
+      for (final s in [
+        'success',
+        'successful',
+        'completed',
+        'COMPLETED',
+        ' completed '
+      ]) {
         expect(batchItemStatus(s), UnifiedTransactionStatus.completed,
             reason: s);
       }
@@ -96,7 +102,10 @@ void main() {
 
     test('an absent field produces no empty row', () {
       final bare = batchItemUnified(
-        itemId: 'i', status: 'completed', amount: 10, currency: 'NGN',
+        itemId: 'i',
+        status: 'completed',
+        amount: 10,
+        currency: 'NGN',
       );
       for (final k in [
         'recipient_bank_name',
@@ -113,7 +122,10 @@ void main() {
 
     test('a failure reason becomes the receipt reason row', () {
       final failed = batchItemUnified(
-        itemId: 'i', status: 'failed', amount: 10, currency: 'NGN',
+        itemId: 'i',
+        status: 'failed',
+        amount: 10,
+        currency: 'NGN',
         failureReason: 'Account does not exist',
       );
       expect(failed.status, UnifiedTransactionStatus.refunded);

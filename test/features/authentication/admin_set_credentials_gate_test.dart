@@ -26,20 +26,21 @@ void main() {
     String? step,
     String? status,
     KycLoginGate? kyc,
-  }) => resolvePostLoginRoute(
-    step: step,
-    status: status,
-    email: 'customer@example.com',
-    phone: '+2348030000000',
-    hasPasscode: hasPasscode,
-    hasTransactionPin: hasTransactionPin,
-    kyc: kyc ?? KycLoginGate.none,
-    isEmailVerified: isEmailVerified,
-    emailVerificationRequired: true,
-    phoneVerified: phoneVerified,
-    phoneVerificationRequired: true,
-    mustChangeCredentials: mustChange,
-  );
+  }) =>
+      resolvePostLoginRoute(
+        step: step,
+        status: status,
+        email: 'customer@example.com',
+        phone: '+2348030000000',
+        hasPasscode: hasPasscode,
+        hasTransactionPin: hasTransactionPin,
+        kyc: kyc ?? KycLoginGate.none,
+        isEmailVerified: isEmailVerified,
+        emailVerificationRequired: true,
+        phoneVerified: phoneVerified,
+        phoneVerificationRequired: true,
+        mustChangeCredentials: mustChange,
+      );
 
   test('the holder is sent to choose their own passcode', () {
     final r = resolve();
@@ -47,8 +48,7 @@ void main() {
     expect(
       r.args?['mustChangeCredentials'],
       isTrue,
-      reason:
-          'the screen must know this is a required replacement, '
+      reason: 'the screen must know this is a required replacement, '
           'so it cannot offer a skip',
     );
   });
@@ -106,8 +106,7 @@ void main() {
     expect(
       src.contains('someone '),
       isTrue,
-      reason:
-          'the copy must name the actual fact — that another person '
+      reason: 'the copy must name the actual fact — that another person '
           'knows the passcode just used',
     );
     expect(
@@ -127,8 +126,7 @@ void main() {
     expect(
       src.contains('_allowSkip => !_fromLoginFlow'),
       isTrue,
-      reason:
-          'the skip gate must key off fromLoginFlow, not off the copy '
+      reason: 'the skip gate must key off fromLoginFlow, not off the copy '
           'flag — enforcement and explanation are separate concerns',
     );
   });

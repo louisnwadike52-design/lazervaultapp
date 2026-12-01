@@ -51,7 +51,8 @@ void main() {
       const minToStart = 2;
       final accepted = roster.where((m) => m.isActiveParticipant).length;
       final onRoster = roster
-          .where((m) => m.membershipStatus != ContributionMembershipStatus.declined)
+          .where((m) =>
+              m.membershipStatus != ContributionMembershipStatus.declined)
           .length;
 
       expect(onRoster >= minToStart, isTrue,
@@ -61,8 +62,8 @@ void main() {
     });
 
     test('declined rows are neither, so they must not block a re-invite', () {
-      final declined = roster
-          .where((m) => m.membershipStatus == ContributionMembershipStatus.declined);
+      final declined = roster.where(
+          (m) => m.membershipStatus == ContributionMembershipStatus.declined);
       expect(declined.length, 1);
       for (final m in declined) {
         expect(m.isActiveParticipant, isFalse);

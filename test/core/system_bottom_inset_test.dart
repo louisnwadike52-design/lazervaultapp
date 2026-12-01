@@ -35,7 +35,8 @@ void main() {
     tester.view.devicePixelRatio = 1.0;
     tester.view.physicalSize = Size(w, height);
     tester.view.padding = FakeViewPadding(bottom: padBottom);
-    tester.view.viewPadding = FakeViewPadding(bottom: viewPadBottom ?? padBottom);
+    tester.view.viewPadding =
+        FakeViewPadding(bottom: viewPadBottom ?? padBottom);
     tester.view.viewInsets = FakeViewPadding(bottom: viewInsetBottom);
     addTearDown(tester.view.reset);
   }

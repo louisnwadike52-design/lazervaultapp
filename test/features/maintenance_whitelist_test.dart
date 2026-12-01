@@ -32,7 +32,8 @@ void main() {
 
   /// The server's transform, mirrored: lowercase, SHA-256, hex, comma-joined.
   String digestsOf(Iterable<String> entries) => entries
-      .map((e) => sha256.convert(utf8.encode(e.trim().toLowerCase())).toString())
+      .map(
+          (e) => sha256.convert(utf8.encode(e.trim().toLowerCase())).toString())
       .join(',');
 
   Future<void> setRaw(String raw) async {
@@ -93,9 +94,11 @@ void main() {
             'slip through on an empty string');
   });
 
-  test('separators are forgiving because the server joins with commas and a '
+  test(
+      'separators are forgiving because the server joins with commas and a '
       'cached value may carry whitespace', () async {
-    final d = digestsOf(['a@b.com', 'c@d.com', 'e@f.com', 'g@h.com']).split(',');
+    final d =
+        digestsOf(['a@b.com', 'c@d.com', 'e@f.com', 'g@h.com']).split(',');
     await setRaw('${d[0]},${d[1]}\n${d[2]}  ${d[3]}');
     expect(FeatureFlags.maintenanceWhitelist, hasLength(4));
     for (final e in ['a@b.com', 'c@d.com', 'e@f.com', 'g@h.com']) {

@@ -18,7 +18,8 @@ void main() {
       expect(countryTitle.toLowerCase(), contains('country'));
       expect(countryBody.toLowerCase(), contains('country'));
 
-      final (genericTitle, _) = InternationalPayoutUnavailable.copyFor('generic');
+      final (genericTitle, _) =
+          InternationalPayoutUnavailable.copyFor('generic');
       // The generic message must NOT blame the account or the country, since it
       // is shown precisely when we are not claiming either.
       expect(genericTitle.toLowerCase(), isNot(contains('your account')));

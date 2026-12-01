@@ -39,7 +39,8 @@ void main() {
     expect(FeatureFlags.referralMinKycTier, 2);
   });
 
-  test('a nonsense value falls back to strict, never to a wider promise', () async {
+  test('a nonsense value falls back to strict, never to a wider promise',
+      () async {
     for (final bad in ['', '  ', 'two', '0', '-1']) {
       await withSetting(bad);
       expect(FeatureFlags.referralMinKycTier, 3,

@@ -35,9 +35,8 @@ void main() {
     final start = code.lastIndexOf('onPressed:', cancelIdx);
     final handler = code.substring(start, cancelIdx);
 
-    final popCalls = RegExp(r'\.pop\(\)|maybePop\(\)')
-        .allMatches(handler)
-        .length;
+    final popCalls =
+        RegExp(r'\.pop\(\)|maybePop\(\)').allMatches(handler).length;
     expect(popCalls, lessThanOrEqualTo(1),
         reason: 'the handler performs $popCalls pops; the second one closes '
             'the swap screen under the sheet');
@@ -48,8 +47,7 @@ void main() {
     final code = _codeOf(path);
     final hostIdx = code.indexOf('onCancelled: () {');
     expect(hostIdx, greaterThan(0), reason: 'sheet host handler moved');
-    final end =
-        (hostIdx + 200) < code.length ? hostIdx + 200 : code.length;
+    final end = (hostIdx + 200) < code.length ? hostIdx + 200 : code.length;
     final host = code.substring(hostIdx, end);
     expect(host.contains('.pop('), isFalse,
         reason: 'the card owns the single pop; popping here too closes the '

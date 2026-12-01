@@ -1,7 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lazervault/core/config/country_config.dart';
 
-
 /// NG's limits must match shared/kyctiers.Matrix["NG"] EXACTLY.
 ///
 /// That table is the single source of truth the backend enforces against, in
@@ -38,10 +37,13 @@ void main() {
       expect(ng.monthlyLimits[KycLevel.advanced], 0, reason: '0 = Unlimited');
     });
 
-    test('no single multiplier can produce both — which is why the heuristic was wrong', () {
-      final t1 = ng.monthlyLimits[KycLevel.basic]! / ng.dailyLimits[KycLevel.basic]!;
-      final t2 =
-          ng.monthlyLimits[KycLevel.standard]! / ng.dailyLimits[KycLevel.standard]!;
+    test(
+        'no single multiplier can produce both — which is why the heuristic was wrong',
+        () {
+      final t1 =
+          ng.monthlyLimits[KycLevel.basic]! / ng.dailyLimits[KycLevel.basic]!;
+      final t2 = ng.monthlyLimits[KycLevel.standard]! /
+          ng.dailyLimits[KycLevel.standard]!;
       expect(t1, 6.0);
       expect(t2, 25.0);
       expect(t1, isNot(equals(t2)),

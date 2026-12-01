@@ -127,7 +127,8 @@ void main() {
     expect(
       offenders,
       isEmpty,
-      reason: 'these append a bare /v1/ path to endpointRegistry.httpFinancial, '
+      reason:
+          'these append a bare /v1/ path to endpointRegistry.httpFinancial, '
           'which already ends in /api/v1 — the request goes out as '
           '/api/v1/v1/... and 404s from core-gateway. Use '
           'endpointRegistry.httpFinancialRoot (or '

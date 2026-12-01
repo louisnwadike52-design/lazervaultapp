@@ -517,8 +517,7 @@ class AccountCardsSummaryCubit extends Cubit<AccountCardsSummaryState> {
       final stampedAt = prefs.getInt(_cacheStampKey(userId));
       final tooOld = stampedAt == null ||
           DateTime.now()
-                  .difference(
-                      DateTime.fromMillisecondsSinceEpoch(stampedAt))
+                  .difference(DateTime.fromMillisecondsSinceEpoch(stampedAt))
                   .compareTo(_cachedNumberMaxAge) >
               0;
       if (tooOld) {

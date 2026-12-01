@@ -35,10 +35,8 @@ void main() {
 
   /// Strips `//` comments so the explanations above a fix — which legitimately
   /// name the old constants — cannot fail the test that enforces it.
-  String code(String src) => src
-      .split('\n')
-      .where((l) => !l.trimLeft().startsWith('//'))
-      .join('\n');
+  String code(String src) =>
+      src.split('\n').where((l) => !l.trimLeft().startsWith('//')).join('\n');
 
   group('the AI chat paints from the accent, not a fixed palette', () {
     const path =

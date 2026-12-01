@@ -54,7 +54,8 @@ void main() {
     expect(forced, lessThan(optional),
         reason: 'forced must be decided before optional');
     expect(guard, greaterThan(optional),
-        reason: 'the guard must apply to the OPTIONAL branch only — suppressing '
+        reason:
+            'the guard must apply to the OPTIONAL branch only — suppressing '
             'a forced update would leave someone stuck on a build the backend '
             'no longer supports, with no prompt to escape it');
   });

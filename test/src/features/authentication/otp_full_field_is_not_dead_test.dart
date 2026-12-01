@@ -21,7 +21,8 @@ import 'package:lazervault/src/features/widgets/verification_code_input.dart';
 /// guarantee is that a CLEARED field is immediately usable again — which is
 /// the property the fix depends on.
 void main() {
-  Widget host({Key? codeKey, bool sms = false, ValueChanged<String>? onChanged}) {
+  Widget host(
+      {Key? codeKey, bool sms = false, ValueChanged<String>? onChanged}) {
     return ScreenUtilInit(
       designSize: const Size(390, 844),
       builder: (_, __) => MaterialApp(
@@ -61,7 +62,8 @@ void main() {
     ime(tester, '1234567');
     await tester.pump();
     expect(ctrl(tester).text, '123456',
-        reason: 'a seventh digit is discarded, which is why the keypad felt dead');
+        reason:
+            'a seventh digit is discarded, which is why the keypad felt dead');
   });
 
   testWidgets('remounting with a new key clears it and it types again',

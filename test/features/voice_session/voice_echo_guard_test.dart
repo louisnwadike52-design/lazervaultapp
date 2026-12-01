@@ -64,7 +64,8 @@ void main() {
       final g = VoiceEchoGuard()..noteAgentUtterance(agentSaid);
       g.noteAgentStoppedSpeaking(t0);
       final later = t0.add(const Duration(seconds: 5));
-      expect(g.isEcho('send two thousand naira to John', later,
+      expect(
+          g.isEcho('send two thousand naira to John', later,
               agentIsSpeaking: false),
           isFalse);
     });
@@ -79,9 +80,11 @@ void main() {
       );
     });
 
-    test('short confirmations during the tail are treated as echo only when '
+    test(
+        'short confirmations during the tail are treated as echo only when '
         'they match the agent', () {
-      final g = VoiceEchoGuard()..noteAgentUtterance('would you like to try again');
+      final g = VoiceEchoGuard()
+        ..noteAgentUtterance('would you like to try again');
       g.noteAgentStoppedSpeaking(t0);
       final inTail = t0.add(const Duration(milliseconds: 200));
       // "yes" is the user answering — the agent did not say it.
@@ -179,8 +182,7 @@ void main() {
     });
 
     test('audibility includes the live audio track, not just captions', () {
-      expect(
-          cubit().contains('_agentSpeaking || _agentAudioAudible'), isTrue,
+      expect(cubit().contains('_agentSpeaking || _agentAudioAudible'), isTrue,
           reason: 'the only signal that tracks real playback has been dropped');
     });
 

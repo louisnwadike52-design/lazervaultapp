@@ -94,9 +94,13 @@ void main() {
       // The suffix strip must not collapse rows that merely END in something
       // similar, and an ordinary transfer has no execution row at all.
       final out = mergeExternalTransfers(
-        [_row(id: 'l', ref: 'HOLD-CAP-x', amount: 223, metadata: const {
-          'reference': 'TRF-7000'
-        })],
+        [
+          _row(
+              id: 'l',
+              ref: 'HOLD-CAP-x',
+              amount: 223,
+              metadata: const {'reference': 'TRF-7000'})
+        ],
         [_row(id: 'p', ref: 'TRF-7000', amount: 200)],
       );
       expect(out, hasLength(1));
@@ -185,10 +189,13 @@ void main() {
 
     test('a wallet transfer has no breakdown', () {
       final out = mergeExternalTransfers(
-        [_row(id: 'l', ref: 'HOLD-CAP-y', amount: 223, metadata: const {
-          'reference': 'TRF-8000',
-          'bank_name': 'Access'
-        })],
+        [
+          _row(
+              id: 'l',
+              ref: 'HOLD-CAP-y',
+              amount: 223,
+              metadata: const {'reference': 'TRF-8000', 'bank_name': 'Access'})
+        ],
         [_row(id: 'p', ref: 'TRF-8000', amount: 200)],
       );
       expect(PaymentMethodBreakdown.from(out.first.metadata), isNull);

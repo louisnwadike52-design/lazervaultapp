@@ -104,7 +104,8 @@ void main() {
       final body = s.substring(i, (i + 1600).clamp(0, s.length));
       expect(body, contains('emit(ContributionDetailsLoaded('),
           reason: 'the fetched contribution is thrown away again');
-      expect(body, isNot(contains("emit(GroupAccountSuccess('Contribution loaded')")),
+      expect(body,
+          isNot(contains("emit(GroupAccountSuccess('Contribution loaded')")),
           reason: 'a success MESSAGE tells the screen nothing it can render');
       expect(body, contains('await getContributionById(contributionId)'),
           reason: 'the result must be captured, not awaited for side effects');

@@ -126,6 +126,7 @@ class ProfileRepositoryImpl implements IProfileRepository {
   Future<Either<Failure, User>> updateUserProfile({
     String? firstName,
     String? lastName,
+
     /// OPTIONAL. NULL means "leave it alone"; a non-null value (including the
     /// empty string, which clears it) sets the companion flag so the server
     /// applies it. Without that distinction every save from every screen would
@@ -139,6 +140,7 @@ class ProfileRepositoryImpl implements IProfileRepository {
     String? country,
     String? profilePicture,
     PostalAddress? address,
+
     /// ISO YYYY-MM-DD. Null or empty leaves the stored date alone — the server
     /// treats empty as "not touched" for the same reason updateAddress exists,
     /// so a name save can never blank someone's date of birth.

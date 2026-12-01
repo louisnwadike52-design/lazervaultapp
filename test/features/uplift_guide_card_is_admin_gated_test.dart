@@ -57,8 +57,8 @@ void main() {
       // matter most: a bill type must still be available when unconfigured.
       await FeatureFlags.applyRemoteSnapshot({});
       expect(FeatureFlags.gateAvailable('feature_bill_education'), isTrue);
-      await FeatureFlags
-          .applyRemoteSnapshot({'feature_bill_education_available': ''});
+      await FeatureFlags.applyRemoteSnapshot(
+          {'feature_bill_education_available': ''});
       expect(FeatureFlags.gateAvailable('feature_bill_education'), isTrue,
           reason: 'a blanked field must not take a live service off the app');
     });
@@ -137,7 +137,8 @@ void main() {
               'final lazerfundsGuidesEnabled = FeatureFlags.lazerfundsGuideCardEnabled;'),
           reason: 'a switch promising "explain each tab the first time you '
               'open it" must not be offered while no tab can show it');
-      expect(code, contains('if (lazerfundsGuidesEnabled) lazerfundsGuidesTile'),
+      expect(
+          code, contains('if (lazerfundsGuidesEnabled) lazerfundsGuidesTile'),
           reason: 'the search results list must be gated too — item search '
               'reaches tiles the grouped layout has dropped');
       expect(code, contains('if (lazerfundsGuidesEnabled) ...['),

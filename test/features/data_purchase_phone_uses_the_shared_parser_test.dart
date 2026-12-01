@@ -74,7 +74,8 @@ void main() {
     setUpAll(() {
       final f = File(
           'lib/src/features/data_bundles/presentation/view/data_recipient_input_screen.dart');
-      expect(f.existsSync(), isTrue, reason: 'screen moved — re-point this test');
+      expect(f.existsSync(), isTrue,
+          reason: 'screen moved — re-point this test');
       // Comments stripped: that file explains this change and names the
       // parser, so a raw scan would match the explanation.
       src = f

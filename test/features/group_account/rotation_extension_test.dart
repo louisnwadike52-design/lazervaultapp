@@ -146,12 +146,14 @@ void main() {
     });
 
     test('the extension is saved BEFORE the cycle is retried', () {
-      final save = src.indexOf('updateContributionDetails(contribution.copyWith');
-      final retry = src.indexOf('advanceRotation(contributionId: contribution.id)',
-          save);
+      final save =
+          src.indexOf('updateContributionDetails(contribution.copyWith');
+      final retry =
+          src.indexOf('advanceRotation(contributionId: contribution.id)', save);
       expect(save, greaterThan(0));
       expect(retry, greaterThan(save),
-          reason: 'a circle must never be told it was extended when it was not');
+          reason:
+              'a circle must never be told it was extended when it was not');
     });
   });
 }

@@ -611,7 +611,8 @@ class _PaymentProcessingScreenState extends State<PaymentProcessingScreen>
             SizedBox(width: 12.w),
             Expanded(
               child: ElevatedButton(
-                onPressed: () => offAllKeepingHome(AppRoutes.electricityBillHome),
+                onPressed: () =>
+                    offAllKeepingHome(AppRoutes.electricityBillHome),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFF4E03D0),
                   foregroundColor: Colors.white,

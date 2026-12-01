@@ -111,8 +111,8 @@ class UserModel extends User {
           : null,
       profilePicture:
           protoUser.hasProfilePicture() && protoUser.profilePicture.isNotEmpty
-          ? protoUser.profilePicture
-          : null,
+              ? protoUser.profilePicture
+              : null,
       address: PostalAddress(
         line1: protoUser.addressLine1,
         line2: protoUser.addressLine2,
@@ -156,16 +156,14 @@ class UserModel extends User {
       verified: user.phoneVerified,
       isEmailVerified: user.emailVerified,
       twoFactorEnabled: user.twoFactorEnabled,
-      twoFactorMethod: user.twoFactorMethod.isNotEmpty
-          ? user.twoFactorMethod
-          : null,
+      twoFactorMethod:
+          user.twoFactorMethod.isNotEmpty ? user.twoFactorMethod : null,
       profilePicture: user.profilePicture.isEmpty ? null : user.profilePicture,
       createdAt: DateTime.tryParse(user.createdAt) ?? DateTime.now(),
       updatedAt: DateTime.tryParse(user.updatedAt) ?? DateTime.now(),
       signupStatus: user.signupStatus.isNotEmpty ? user.signupStatus : null,
-      currentSignupStep: user.currentSignupStep.isNotEmpty
-          ? user.currentSignupStep
-          : null,
+      currentSignupStep:
+          user.currentSignupStep.isNotEmpty ? user.currentSignupStep : null,
       hasPassword: user.hasPassword,
       // An ADMIN set this account's login credential and the holder has not
       // replaced it. Read from EVERY auth response, not just login, because
@@ -200,9 +198,8 @@ class UserModel extends User {
       // false. Defaulting to false is the safe read — it leaves the server as
       // the authority on whether the date of birth may change, which is what
       // it was before this field was carried at all.
-      identityVerified: user.hasIdentityVerified()
-          ? user.identityVerified
-          : false,
+      identityVerified:
+          user.hasIdentityVerified() ? user.identityVerified : false,
       kycStatus: user.kycStatus.isNotEmpty ? user.kycStatus : null,
       address: PostalAddress(
         line1: user.addressLine1,
@@ -324,55 +321,55 @@ class UserModel extends User {
   }
 
   UserModel.fromMap(DataMap map)
-    : this(
-        id: map['id'] as String,
-        firstName: map['firstName'] as String,
-        lastName: map['lastName'] as String,
-        email: map['email'] as String,
-        phoneNumber: map['phoneNumber'] as String?,
-        username: map['username'] as String?,
-        role: map['role'] as String?,
-        roles: (map['roles'] as List<dynamic>?)
-            ?.map((e) => e as String)
-            .toList(),
-        verified: map['verified'] as bool,
-        isEmailVerified: map['isEmailVerified'] as bool,
-        createdAt: map['createdAt'] as DateTime,
-        updatedAt: map['updatedAt'] as DateTime,
-        signupStatus: map['signupStatus'] as String?,
-        currentSignupStep: map['currentSignupStep'] as String?,
-        hasPasscode: map['hasPasscode'] as bool? ?? false,
-        hasTransactionPin: map['hasTransactionPin'] as bool? ?? false,
-        mustChangeCredentials: map['mustChangeCredentials'] as bool? ?? false,
-        hasPassword: map['hasPassword'] as bool? ?? false,
-        preferredLoginMethod: map['preferredLoginMethod'] as String?,
-        authType: map['authType'] as String?,
-        dateOfBirth: map['dateOfBirth'] as String?,
-      );
+      : this(
+          id: map['id'] as String,
+          firstName: map['firstName'] as String,
+          lastName: map['lastName'] as String,
+          email: map['email'] as String,
+          phoneNumber: map['phoneNumber'] as String?,
+          username: map['username'] as String?,
+          role: map['role'] as String?,
+          roles: (map['roles'] as List<dynamic>?)
+              ?.map((e) => e as String)
+              .toList(),
+          verified: map['verified'] as bool,
+          isEmailVerified: map['isEmailVerified'] as bool,
+          createdAt: map['createdAt'] as DateTime,
+          updatedAt: map['updatedAt'] as DateTime,
+          signupStatus: map['signupStatus'] as String?,
+          currentSignupStep: map['currentSignupStep'] as String?,
+          hasPasscode: map['hasPasscode'] as bool? ?? false,
+          hasTransactionPin: map['hasTransactionPin'] as bool? ?? false,
+          mustChangeCredentials: map['mustChangeCredentials'] as bool? ?? false,
+          hasPassword: map['hasPassword'] as bool? ?? false,
+          preferredLoginMethod: map['preferredLoginMethod'] as String?,
+          authType: map['authType'] as String?,
+          dateOfBirth: map['dateOfBirth'] as String?,
+        );
 
   DataMap toMap() => {
-    "id": id,
-    "firstName": firstName,
-    "lastName": lastName,
-    "email": email,
-    "phoneNumber": phoneNumber,
-    "username": username,
-    "role": role,
-    if (roles != null) "roles": roles,
-    "verified": verified,
-    "isEmailVerified": isEmailVerified,
-    "createdAt": createdAt,
-    "updatedAt": updatedAt,
-    "signupStatus": signupStatus,
-    "currentSignupStep": currentSignupStep,
-    "hasPasscode": hasPasscode,
-    "hasTransactionPin": hasTransactionPin,
-    "mustChangeCredentials": mustChangeCredentials,
-    "hasPassword": hasPassword,
-    "preferredLoginMethod": preferredLoginMethod,
-    "authType": authType,
-    "dateOfBirth": dateOfBirth,
-  };
+        "id": id,
+        "firstName": firstName,
+        "lastName": lastName,
+        "email": email,
+        "phoneNumber": phoneNumber,
+        "username": username,
+        "role": role,
+        if (roles != null) "roles": roles,
+        "verified": verified,
+        "isEmailVerified": isEmailVerified,
+        "createdAt": createdAt,
+        "updatedAt": updatedAt,
+        "signupStatus": signupStatus,
+        "currentSignupStep": currentSignupStep,
+        "hasPasscode": hasPasscode,
+        "hasTransactionPin": hasTransactionPin,
+        "mustChangeCredentials": mustChangeCredentials,
+        "hasPassword": hasPassword,
+        "preferredLoginMethod": preferredLoginMethod,
+        "authType": authType,
+        "dateOfBirth": dateOfBirth,
+      };
 
   String toJson() => jsonEncode(toMap());
 }

@@ -327,11 +327,7 @@ class LockTypeSelector extends StatelessWidget {
     final rows = <(IconData, String, String)>[
       (Icons.percent_rounded, 'Interest rate', config.interestRangeText),
       (Icons.schedule_rounded, 'Duration', durationText()),
-      (
-        Icons.account_balance_wallet_rounded,
-        amountRow().$1,
-        amountRow().$2
-      ),
+      (Icons.account_balance_wallet_rounded, amountRow().$1, amountRow().$2),
       (
         Icons.savings_rounded,
         'Interest payout',

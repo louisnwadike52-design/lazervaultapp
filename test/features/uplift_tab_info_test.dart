@@ -11,7 +11,8 @@ void main() {
   String codeOf(String p) => File(p)
       .readAsStringSync()
       .split('\n')
-      .where((l) => !l.trimLeft().startsWith('//') && !l.trimLeft().startsWith('///'))
+      .where((l) =>
+          !l.trimLeft().startsWith('//') && !l.trimLeft().startsWith('///'))
       .join('\n');
 
   const card =
@@ -25,7 +26,10 @@ void main() {
       expect(code, contains('UpliftTabInfoLink(tabId: tab)'),
           reason: 'a dismissed guide used to return SizedBox.shrink(), making '
               'the copy unreachable for good');
-      expect(code, isNot(contains('if (_showGuide[tab] != true) return const SizedBox.shrink();')),
+      expect(
+          code,
+          isNot(contains(
+              'if (_showGuide[tab] != true) return const SizedBox.shrink();')),
           reason: 'the vanishing branch is the bug');
     });
 
@@ -64,7 +68,8 @@ void main() {
 
     test('an unknown tab renders nothing rather than an empty dialog', () {
       final code = codeOf(card);
-      expect(code, contains('if (copy == null) return const SizedBox.shrink();'));
+      expect(
+          code, contains('if (copy == null) return const SizedBox.shrink();'));
       expect(code, contains('if (copy == null) return Future<void>.value();'));
     });
 

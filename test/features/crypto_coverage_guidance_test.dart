@@ -14,7 +14,8 @@ void main() {
   group('what the coin covers', () {
     test('a coin worth more than the payment needs no dialog', () {
       expect(
-        assessCoverage(amountMinor: 50000, coinValueMinor: 90000, walletMinor: 0),
+        assessCoverage(
+            amountMinor: 50000, coinValueMinor: 90000, walletMinor: 0),
         CryptoCoverage.covers,
       );
     });
@@ -23,7 +24,8 @@ void main() {
       // An off-by-one here puts a dialog in front of somebody whose coin is
       // precisely enough.
       expect(
-        assessCoverage(amountMinor: 50000, coinValueMinor: 50000, walletMinor: 0),
+        assessCoverage(
+            amountMinor: 50000, coinValueMinor: 50000, walletMinor: 0),
         CryptoCoverage.covers,
       );
     });
@@ -60,7 +62,8 @@ void main() {
       // A ticker outage must never decline a payment the customer could make.
       // The server makes the real decision.
       expect(
-        assessCoverage(amountMinor: 50000, coinValueMinor: null, walletMinor: 0),
+        assessCoverage(
+            amountMinor: 50000, coinValueMinor: null, walletMinor: 0),
         CryptoCoverage.unknown,
       );
       expect(

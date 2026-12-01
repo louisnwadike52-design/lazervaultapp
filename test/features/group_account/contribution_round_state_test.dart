@@ -122,8 +122,7 @@ void main() {
       // would put a button in front of an action the server is going to
       // refuse.
       for (final v in ['round_something_new', '', null, '  ']) {
-        expect(ContributionRoundCode.fromWire(v),
-            ContributionRoundCode.unknown,
+        expect(ContributionRoundCode.fromWire(v), ContributionRoundCode.unknown,
             reason: 'unknown code $v leaked into a real value');
       }
     });

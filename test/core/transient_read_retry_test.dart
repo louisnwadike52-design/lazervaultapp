@@ -24,14 +24,16 @@ void main() {
         attempts++;
         if (attempts == 1) {
           // What a GOAWAY surfaces as.
-          throw GrpcError.unavailable('Connection is being forcefully terminated');
+          throw GrpcError.unavailable(
+              'Connection is being forcefully terminated');
         }
         return 'loaded';
       });
 
       expect(result, 'loaded');
-      expect(attempts, 2, reason: 'exactly one retry — the channel has already '
-          'been swapped, so a second attempt is all it takes');
+      expect(attempts, 2,
+          reason: 'exactly one retry — the channel has already '
+              'been swapped, so a second attempt is all it takes');
     });
 
     test('gives up after one retry rather than hiding a real outage', () async {

@@ -14,8 +14,7 @@ import 'package:lazervault/src/features/transaction_history/data/repository/tran
 /// so the test is on the `HOLD-` family rather than on the three prefixes that
 /// happened to be listed when this was written.
 void main() {
-  String? q(String? s) =>
-      TransactionHistoryRepositoryGrpc.quotableReference(s);
+  String? q(String? s) => TransactionHistoryRepositoryGrpc.quotableReference(s);
 
   group('internal references never reach the UI', () {
     test('every hold namespace is rejected, not just the ones once listed', () {

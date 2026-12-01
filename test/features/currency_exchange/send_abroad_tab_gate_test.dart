@@ -18,10 +18,8 @@ import 'package:flutter_test/flutter_test.dart';
 /// Source-level because the screen needs the whole service locator to pump,
 /// and because each defect here is a MISSING guard rather than a wrong value.
 void main() {
-  String stripComments(String src) => src
-      .split('\n')
-      .where((l) => !l.trimLeft().startsWith('//'))
-      .join('\n');
+  String stripComments(String src) =>
+      src.split('\n').where((l) => !l.trimLeft().startsWith('//')).join('\n');
 
   final home = stripComments(File(
           'lib/src/features/currency_exchange/presentation/views/exchange_home_screen.dart')
@@ -29,8 +27,8 @@ void main() {
   final toggle = stripComments(File(
           'lib/src/features/currency_exchange/presentation/widgets/exchange_mode_toggle.dart')
       .readAsStringSync());
-  final flags =
-      stripComments(File('lib/core/config/feature_flags.dart').readAsStringSync());
+  final flags = stripComments(
+      File('lib/core/config/feature_flags.dart').readAsStringSync());
   final registry = stripComments(
       File('lib/core/services/endpoint_registry.dart').readAsStringSync());
 
@@ -66,7 +64,8 @@ void main() {
 
   test('the toggle omits itself rather than rendering one dead pill', () {
     expect(toggle.contains('final bool showSendAbroad'), isTrue);
-    expect(toggle.contains('if (!showSendAbroad) return const SizedBox.shrink();'),
+    expect(
+        toggle.contains('if (!showSendAbroad) return const SizedBox.shrink();'),
         isTrue,
         reason: 'with one mode left there is nothing to toggle; a single '
             'full-width pill looks like a button and does nothing');

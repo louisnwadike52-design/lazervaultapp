@@ -20,9 +20,9 @@ void main() {
   late String cubit;
 
   setUpAll(() {
-    cubit = File(
-            'lib/src/features/authentication/cubit/phone_passcode_cubit.dart')
-        .readAsStringSync();
+    cubit =
+        File('lib/src/features/authentication/cubit/phone_passcode_cubit.dart')
+            .readAsStringSync();
   });
 
   test('the signup phone step always asks the server', () {

@@ -105,7 +105,8 @@ class ChatProgressChannel {
     // closed the half-built channel, so there is nothing to clean up here.
     final result = await wsConnect(uri, context: 'chat-progress');
     if (!result.ok) {
-      _scheduleRetry('handshake: ${result.error}', retryable: result.isRetryable);
+      _scheduleRetry('handshake: ${result.error}',
+          retryable: result.isRetryable);
       return;
     }
     if (_closed) {
@@ -189,7 +190,8 @@ class ChatProgressChannel {
     }
     _attempts += 1;
     if (_attempts > _maxAttempts) {
-      debugPrint('ChatProgressChannel giving up after $_attempts attempts ($why)');
+      debugPrint(
+          'ChatProgressChannel giving up after $_attempts attempts ($why)');
       return;
     }
     // 1s, 2s, 4s, 8s, 16s, capped at 20s.

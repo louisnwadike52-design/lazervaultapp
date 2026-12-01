@@ -1,5 +1,4 @@
-import 'package:lazervault/core/config/country_config.dart'
-    show CountryConfigs;
+import 'package:lazervault/core/config/country_config.dart' show CountryConfigs;
 import 'package:lazervault/src/features/authentication/utils/login_identifier.dart';
 
 /// Carries the identifier a user just proved control of, from a RESET flow to

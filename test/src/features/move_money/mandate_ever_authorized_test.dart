@@ -57,19 +57,24 @@ void main() {
 
     test('any single piece of evidence is enough', () {
       final at = DateTime(2026, 5, 1);
-      expect(mandate(status: MandateStatus.expired, authorizedAt: at)
-          .everAuthorized, isTrue);
       expect(
-          mandate(status: MandateStatus.expired, readyAt: at).everAuthorized,
+          mandate(status: MandateStatus.expired, authorizedAt: at)
+              .everAuthorized,
+          isTrue);
+      expect(mandate(status: MandateStatus.expired, readyAt: at).everAuthorized,
           isTrue);
       expect(
           mandate(status: MandateStatus.cancelled, lastDebitAt: at)
               .everAuthorized,
           isTrue);
-      expect(mandate(status: MandateStatus.cancelled, debitCount: 1)
-          .everAuthorized, isTrue);
-      expect(mandate(status: MandateStatus.rejected, totalDebited: 500)
-          .everAuthorized, isTrue);
+      expect(
+          mandate(status: MandateStatus.cancelled, debitCount: 1)
+              .everAuthorized,
+          isTrue);
+      expect(
+          mandate(status: MandateStatus.rejected, totalDebited: 500)
+              .everAuthorized,
+          isTrue);
     });
 
     test('a status unreachable without authorization counts on its own', () {
@@ -95,8 +100,7 @@ void main() {
         MandateStatus.rejected,
       ]) {
         final m = mandate(status: status);
-        expect(m.needsNewAuthorization, isTrue,
-            reason: 'still needs a prompt');
+        expect(m.needsNewAuthorization, isTrue, reason: 'still needs a prompt');
         expect(m.setupNeverCompleted, isTrue);
         expect(m.needsReauthorization, isFalse,
             reason: 'nothing was ever authorized to re-authorize');
@@ -156,8 +160,8 @@ void main() {
     // props, a mandate that just became authorized would keep rendering
     // "Finish setting up".
     final before = mandate(status: MandateStatus.expired);
-    final after =
-        mandate(status: MandateStatus.expired, authorizedAt: DateTime(2026, 2, 1));
+    final after = mandate(
+        status: MandateStatus.expired, authorizedAt: DateTime(2026, 2, 1));
     expect(before == after, isFalse);
   });
 }

@@ -16,7 +16,8 @@ import 'package:lazervault/src/features/transaction_history/utils/export_date_ra
 void main() {
   test('the end day is included in full', () {
     // The account-statement bug, exactly.
-    final r = ExportDateRange.wholeDays(DateTime(2026, 10, 1), DateTime(2026, 10, 19));
+    final r = ExportDateRange.wholeDays(
+        DateTime(2026, 10, 1), DateTime(2026, 10, 19));
     expect(r.end, DateTime(2026, 10, 19, 23, 59, 59),
         reason: 'a statement to 19 Oct must include 19 Oct, not stop at its '
             'first instant');
@@ -28,7 +29,8 @@ void main() {
   test('the start day is included from its first instant', () {
     // The dashboard-export bug: a range built at 06:00 from DateTime.now().
     final builtAtSixAm = DateTime(2026, 9, 19, 6, 0);
-    final r = ExportDateRange.wholeDays(builtAtSixAm, DateTime(2026, 10, 19, 6, 0));
+    final r =
+        ExportDateRange.wholeDays(builtAtSixAm, DateTime(2026, 10, 19, 6, 0));
     expect(r.start, DateTime(2026, 9, 19));
     final earlyThatDay = DateTime(2026, 9, 19, 2, 15);
     expect(earlyThatDay.isBefore(r.start), isFalse,
@@ -37,7 +39,8 @@ void main() {
   });
 
   test('a single day is a whole day, not an instant', () {
-    final r = ExportDateRange.wholeDays(DateTime(2026, 10, 19), DateTime(2026, 10, 19));
+    final r = ExportDateRange.wholeDays(
+        DateTime(2026, 10, 19), DateTime(2026, 10, 19));
     expect(r.spanInDays, 0);
     expect(r.isInverted, isFalse);
     expect(DateTime(2026, 10, 19, 23, 59).isBefore(r.end), isTrue);
@@ -48,13 +51,15 @@ void main() {
     // 23:59:59 the Duration is 366 days AND 23:59:59, so a
     // `> Duration(days: 366)` comparison rejects a range that is exactly at
     // the limit. spanInDays counts whole days instead.
-    final r = ExportDateRange.wholeDays(DateTime(2026, 1, 1), DateTime(2026, 1, 1).add(const Duration(days: 366)));
+    final r = ExportDateRange.wholeDays(DateTime(2026, 1, 1),
+        DateTime(2026, 1, 1).add(const Duration(days: 366)));
     expect(r.spanInDays, 366);
     expect(r.spanInDays > 366, isFalse);
   });
 
   test('an inverted range is still reported as inverted', () {
-    final r = ExportDateRange.wholeDays(DateTime(2026, 10, 19), DateTime(2026, 10, 1));
+    final r = ExportDateRange.wholeDays(
+        DateTime(2026, 10, 19), DateTime(2026, 10, 1));
     expect(r.isInverted, isTrue,
         reason: 'widening to whole days must not hide a backwards range');
   });

@@ -79,8 +79,8 @@ void main() {
       expect(b, isNotNull);
       expect(b!.isSplit, isTrue);
 
-      final rows = breakdownEntries(
-          b, (m) => '₦${(m / 100).toStringAsFixed(2)}');
+      final rows =
+          breakdownEntries(b, (m) => '₦${(m / 100).toStringAsFixed(2)}');
       final text = rows.map((e) => '${e.key}: ${e.value}').join('\n');
 
       expect(text, contains('USDT'), reason: 'the coin that was used');
@@ -101,7 +101,8 @@ void main() {
         'funding_asset': 'btc',
         'funding_asset_amount': '0.00042',
       });
-      final rows = breakdownEntries(b!, (m) => '₦${(m / 100).toStringAsFixed(2)}');
+      final rows =
+          breakdownEntries(b!, (m) => '₦${(m / 100).toStringAsFixed(2)}');
       expect(rows, hasLength(1),
           reason: 'a "₦0.00" wallet row invites the question of what it means');
       expect(rows.single.key, 'Payment method');
@@ -114,8 +115,7 @@ void main() {
       expect(PaymentMethodBreakdown.from(null), isNull);
       // Marked crypto-funded but with no figures — an older record. Nothing
       // to show beats a fabricated split.
-      expect(
-          PaymentMethodBreakdown.from(const {'funding_source': 'crypto'}),
+      expect(PaymentMethodBreakdown.from(const {'funding_source': 'crypto'}),
           isNull);
     });
 

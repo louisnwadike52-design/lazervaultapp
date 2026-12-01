@@ -40,7 +40,8 @@ void main() {
 
   List<Map<String, dynamic>> clientsFor(String packageName) {
     final out = <Map<String, dynamic>>[];
-    for (final client in (config['client'] as List).cast<Map<String, dynamic>>()) {
+    for (final client
+        in (config['client'] as List).cast<Map<String, dynamic>>()) {
       final info = client['client_info'] as Map<String, dynamic>;
       final android = info['android_client_info'] as Map<String, dynamic>?;
       if (android?['package_name'] == packageName) {
@@ -58,8 +59,8 @@ void main() {
   test('an ANDROID oauth client with a certificate SHA-1 is registered', () {
     final androidOauthClients = <Map<String, dynamic>>[];
     for (final client in clientsFor('com.lazervault.app')) {
-      for (final oauth
-          in (client['oauth_client'] as List? ?? []).cast<Map<String, dynamic>>()) {
+      for (final oauth in (client['oauth_client'] as List? ?? [])
+          .cast<Map<String, dynamic>>()) {
         if (oauth.containsKey('android_info')) androidOauthClients.add(oauth);
       }
     }
@@ -98,8 +99,8 @@ void main() {
     // the Android client would move the breakage rather than fix it.
     final webClients = <Map<String, dynamic>>[];
     for (final client in clientsFor('com.lazervault.app')) {
-      for (final oauth
-          in (client['oauth_client'] as List? ?? []).cast<Map<String, dynamic>>()) {
+      for (final oauth in (client['oauth_client'] as List? ?? [])
+          .cast<Map<String, dynamic>>()) {
         if (oauth['client_type'] == webClientType &&
             !oauth.containsKey('android_info')) {
           webClients.add(oauth);

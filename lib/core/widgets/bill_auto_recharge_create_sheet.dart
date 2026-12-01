@@ -364,8 +364,8 @@ class _BillAutoRechargeCreateSheetState
               (widget.amountLockedNote ?? '').isNotEmpty) ...[
             SizedBox(height: 6.h),
             Text(widget.amountLockedNote!,
-                style: TextStyle(
-                    color: const Color(0xFF9CA3AF), fontSize: 11.sp)),
+                style:
+                    TextStyle(color: const Color(0xFF9CA3AF), fontSize: 11.sp)),
           ],
           if (widget.amountPresets.isNotEmpty) ...[
             SizedBox(height: 10.h),

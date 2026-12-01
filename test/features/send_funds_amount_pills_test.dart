@@ -56,11 +56,8 @@ void main() {
     // bill.
     final m = RegExp(r'_quickAmounts = \[([^\]]+)\]').firstMatch(src);
     expect(m, isNotNull);
-    final amounts = m!
-        .group(1)!
-        .split(',')
-        .map((s) => int.parse(s.trim()))
-        .toList();
+    final amounts =
+        m!.group(1)!.split(',').map((s) => int.parse(s.trim())).toList();
     expect(amounts.any((a) => a < 1000), isTrue,
         reason: 'every shortcut was ≥ ₦1,000');
     expect(amounts.first, lessThan(amounts.last),

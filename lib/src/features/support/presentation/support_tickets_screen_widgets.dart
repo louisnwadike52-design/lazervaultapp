@@ -59,12 +59,14 @@ class _NewTicketSheetState extends State<_NewTicketSheet> {
     final subject = widget.initialSubject?.trim() ?? '';
     final message = widget.initialMessage?.trim() ?? '';
     if (subject.isNotEmpty) {
-      _subject.text =
-          subject.length > _maxSubject ? subject.substring(0, _maxSubject) : subject;
+      _subject.text = subject.length > _maxSubject
+          ? subject.substring(0, _maxSubject)
+          : subject;
     }
     if (message.isNotEmpty) {
-      _message.text =
-          message.length > _maxMessage ? message.substring(0, _maxMessage) : message;
+      _message.text = message.length > _maxMessage
+          ? message.substring(0, _maxMessage)
+          : message;
     }
   }
 

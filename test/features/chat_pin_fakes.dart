@@ -100,7 +100,6 @@ class FakePinService implements ITransactionPinService {
     required String operationType,
   }) async =>
       PinOTPVerifyResult(success: true, message: '');
-
 }
 
 Map<String, dynamic> pinPayload({
@@ -119,4 +118,3 @@ Map<String, dynamic> pinPayload({
       'recipient_name': 'Chris Okoye',
       if (expiresAt != null) 'expires_at': expiresAt,
     };
-

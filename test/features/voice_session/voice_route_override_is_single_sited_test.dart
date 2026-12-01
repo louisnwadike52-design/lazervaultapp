@@ -8,13 +8,13 @@ import 'package:flutter_test/flutter_test.dart';
 /// test still green — so pin the call-site count at the source level.
 void main() {
   test('the voice session touches the output route in exactly one place', () {
-    final cubit = File(
-        'lib/src/features/voice_session/cubit/voice_session_cubit.dart');
-    expect(cubit.existsSync(), isTrue, reason: 'cubit moved — update this test');
+    final cubit =
+        File('lib/src/features/voice_session/cubit/voice_session_cubit.dart');
+    expect(cubit.existsSync(), isTrue,
+        reason: 'cubit moved — update this test');
     final src = cubit.readAsStringSync();
 
-    final overrides =
-        RegExp(r'setSpeakerphoneOn\s*\(').allMatches(src).length;
+    final overrides = RegExp(r'setSpeakerphoneOn\s*\(').allMatches(src).length;
     expect(overrides, 1,
         reason: 'Expected the single policy-gated call inside '
             '_assertLoudspeaker. Found $overrides. A new call site must go '

@@ -28,7 +28,8 @@ class _SilentSource implements RecipientVerificationRemoteDataSource {
       throw UnimplementedError();
 
   @override
-  Future<List<Map<String, String>>> getSupportedBanks({String country = 'NG'}) async =>
+  Future<List<Map<String, String>>> getSupportedBanks(
+          {String country = 'NG'}) async =>
       const <Map<String, String>>[];
 
   @override
@@ -87,8 +88,7 @@ void main() {
         _payee('Chidi Eze', '3456789012'),
       ]);
       final hits = c.savedRecipientMatches('345');
-      expect(hits.map((h) => h.accountName).toList(),
-          ['Chidi Eze', 'Ada Obi'],
+      expect(hits.map((h) => h.accountName).toList(), ['Chidi Eze', 'Ada Obi'],
           reason: 'a number is typed from the left, so the prefix is what the '
               'payer is doing; the contains match is the "I remember the last '
               'four digits" case and belongs behind it');

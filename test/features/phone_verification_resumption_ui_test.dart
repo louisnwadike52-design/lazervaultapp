@@ -92,8 +92,8 @@ void main() {
     // Strip the comment lines, which narrate the old design by name.
     final code = field
         .split('\n')
-        .where((l) => !l.trimLeft().startsWith('//') &&
-            !l.trimLeft().startsWith('///'))
+        .where((l) =>
+            !l.trimLeft().startsWith('//') && !l.trimLeft().startsWith('///'))
         .join('\n');
 
     expect(code.contains('PinFieldAutoFill'), isFalse,

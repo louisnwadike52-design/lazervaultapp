@@ -102,26 +102,48 @@ void main() {
 
   group('bucketing', () {
     test('daily covers 1-3 days', () {
-      expect(matchesDuration(plan('110MB Daily Plan'), DataPlanDuration.daily), isTrue);
-      expect(matchesDuration(plan('4GB 2-Days Plan'), DataPlanDuration.daily), isTrue);
-      expect(matchesDuration(plan('110MB Daily Plan'), DataPlanDuration.monthly), isFalse);
+      expect(matchesDuration(plan('110MB Daily Plan'), DataPlanDuration.daily),
+          isTrue);
+      expect(matchesDuration(plan('4GB 2-Days Plan'), DataPlanDuration.daily),
+          isTrue);
+      expect(
+          matchesDuration(plan('110MB Daily Plan'), DataPlanDuration.monthly),
+          isFalse);
     });
 
     test('weekly covers 4-13 days', () {
-      expect(matchesDuration(plan('1GB + 5mins Weekly Plan'), DataPlanDuration.weekly), isTrue);
-      expect(matchesDuration(plan('1GB + 5mins Weekly Plan'), DataPlanDuration.daily), isFalse);
+      expect(
+          matchesDuration(
+              plan('1GB + 5mins Weekly Plan'), DataPlanDuration.weekly),
+          isTrue);
+      expect(
+          matchesDuration(
+              plan('1GB + 5mins Weekly Plan'), DataPlanDuration.daily),
+          isFalse);
     });
 
     test('monthly covers 14 days and up, including quarterly plans', () {
-      expect(matchesDuration(plan('7GB Monthly Plan - N3,500'), DataPlanDuration.monthly), isTrue);
-      expect(matchesDuration(plan('480GB 3-Month Plan'), DataPlanDuration.monthly), isTrue);
-      expect(matchesDuration(plan('₦425 - 1GB - 14 days Night plan'), DataPlanDuration.monthly), isTrue);
+      expect(
+          matchesDuration(
+              plan('7GB Monthly Plan - N3,500'), DataPlanDuration.monthly),
+          isTrue);
+      expect(
+          matchesDuration(plan('480GB 3-Month Plan'), DataPlanDuration.monthly),
+          isTrue);
+      expect(
+          matchesDuration(plan('₦425 - 1GB - 14 days Night plan'),
+              DataPlanDuration.monthly),
+          isTrue);
     });
 
     test('an unparseable plan appears under All and nowhere else', () {
       final p = plan('MTN 1.5TB - N225,000 Broadband Router');
       expect(matchesDuration(p, DataPlanDuration.all), isTrue);
-      for (final d in [DataPlanDuration.daily, DataPlanDuration.weekly, DataPlanDuration.monthly]) {
+      for (final d in [
+        DataPlanDuration.daily,
+        DataPlanDuration.weekly,
+        DataPlanDuration.monthly
+      ]) {
         expect(matchesDuration(p, d), isFalse);
       }
     });

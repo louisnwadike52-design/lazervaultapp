@@ -64,23 +64,65 @@ class BankNameResolver {
   /// Trust, Trust Microfinance, Citizen Trust and Consistent Trust are four
   /// different institutions.
   static const _commonWords = <String>{
-    'trust', 'digital', 'finance', 'financial', 'credit', 'savings', 'loans',
-    'capital', 'union', 'national', 'federal', 'cooperative', 'community',
-    'global', 'first', 'new', 'royal', 'prime', 'premier', 'standard',
-    'united', 'general', 'peoples', 'money', 'pay', 'payment', 'payments',
+    'trust',
+    'digital',
+    'finance',
+    'financial',
+    'credit',
+    'savings',
+    'loans',
+    'capital',
+    'union',
+    'national',
+    'federal',
+    'cooperative',
+    'community',
+    'global',
+    'first',
+    'new',
+    'royal',
+    'prime',
+    'premier',
+    'standard',
+    'united',
+    'general',
+    'peoples',
+    'money',
+    'pay',
+    'payment',
+    'payments',
   };
 
   /// Noise that appears or vanishes between a printed name, a rail's list and
   /// someone's handwriting. Multi-word forms first, or "microfinance bank"
   /// loses its "bank" and leaves a stray "microfinance".
   static const _noise = <String>[
-    'microfinance bank', 'micro finance bank', 'digital services',
-    'microfinance', 'micro finance', 'mfbank', 'mfb', 'mf',
-    'plc', 'limited', 'ltd', 'llc', 'inc',
-    'bank', 'banking', 'bancorp',
-    'nigeria', 'nigerian', 'nig',
-    'company', 'and', 'the',
-    'services', 'service', 'holdings', 'group',
+    'microfinance bank',
+    'micro finance bank',
+    'digital services',
+    'microfinance',
+    'micro finance',
+    'mfbank',
+    'mfb',
+    'mf',
+    'plc',
+    'limited',
+    'ltd',
+    'llc',
+    'inc',
+    'bank',
+    'banking',
+    'bancorp',
+    'nigeria',
+    'nigerian',
+    'nig',
+    'company',
+    'and',
+    'the',
+    'services',
+    'service',
+    'holdings',
+    'group',
   ];
 
   /// Spellings of the same bank that do NOT reduce to each other. Grouped, not
@@ -91,18 +133,38 @@ class BankNameResolver {
   /// These are NAMES, never codes — so the table cannot go stale when a rail
   /// renumbers. The codes always come from the live list.
   static const _aliasGroups = <List<String>>[
-    ['gtb', 'gtbank', 'gt bank', 'gtco', 'guaranty trust', 'guaranty trust bank'],
+    [
+      'gtb',
+      'gtbank',
+      'gt bank',
+      'gtco',
+      'guaranty trust',
+      'guaranty trust bank'
+    ],
     ['uba', 'united bank for africa'],
     ['fbn', 'firstbank', 'first bank', 'first bank of nigeria'],
     ['fcmb', 'first city monument', 'first city monument bank'],
     ['stanbic', 'ibtc', 'stanbic ibtc', 'stanbic ibtc bank'],
-    ['opay', 'o-pay', 'o pay', 'paycom', 'paycom opay',
-      'opay digital services', 'opay digital services limited'],
+    [
+      'opay',
+      'o-pay',
+      'o pay',
+      'paycom',
+      'paycom opay',
+      'opay digital services',
+      'opay digital services limited'
+    ],
     ['palmpay', 'palm pay'],
     ['alat', 'alat by wema', 'wema', 'wema bank'],
     ['9psb', '9 psb', '9mobile 9payment service bank'],
-    ['moniepoint', 'moneypoint', 'monie', 'moniepoint mfb', 'moniepoint bank',
-      'moniepoint microfinance bank'],
+    [
+      'moniepoint',
+      'moneypoint',
+      'monie',
+      'moniepoint mfb',
+      'moniepoint bank',
+      'moniepoint microfinance bank'
+    ],
     ['kuda', 'kuda bank', 'kuda microfinance bank'],
   ];
 
@@ -237,7 +299,8 @@ class BankNameResolver {
     }
 
     final withKeys = banks
-        .where((b) => (b['name'] ?? '').isNotEmpty && (b['code'] ?? '').isNotEmpty)
+        .where(
+            (b) => (b['name'] ?? '').isNotEmpty && (b['code'] ?? '').isNotEmpty)
         .map((b) => (bank: b, keys: candidateKeys(b['name'] ?? '')))
         .toList();
 

@@ -20,7 +20,7 @@ void main() {
     test('universal link', () {
       final data = DeepLinkService.parseUriForTest(
           Uri.parse('https://lazervault.app/crowdfund/abc-123'));
-      
+
       expect(data.type, DeepLinkType.crowdfundCampaign);
       expect(data.crowdfundCampaignId, 'abc-123');
     });
@@ -28,7 +28,7 @@ void main() {
     test('custom scheme', () {
       final data = DeepLinkService.parseUriForTest(
           Uri.parse('lazervault://crowdfund/abc-123'));
-      
+
       expect(data.type, DeepLinkType.crowdfundCampaign);
       expect(data.crowdfundCampaignId, 'abc-123');
     });

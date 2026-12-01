@@ -32,7 +32,8 @@ void main() {
   // Comments legitimately discuss the old behaviour; judge the code.
   final code = src
       .split('\n')
-      .where((l) => !l.trimLeft().startsWith('//') && !l.trimLeft().startsWith('///'))
+      .where((l) =>
+          !l.trimLeft().startsWith('//') && !l.trimLeft().startsWith('///'))
       .join('\n');
 
   test('the hybrid-AEC mic is iOS only', () {

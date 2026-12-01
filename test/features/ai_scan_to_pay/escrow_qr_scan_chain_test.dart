@@ -52,11 +52,11 @@ void main() {
     });
 
     test('www is accepted — a shared link often gains it', () {
-      final link =
-          classifier.lazervaultLink('https://www.lazervault.app/escrow/offer/$token');
+      final link = classifier
+          .lazervaultLink('https://www.lazervault.app/escrow/offer/$token');
       expect(link, isNotNull);
-      expect(DeepLinkService.instance.parse(link!).type,
-          DeepLinkType.escrowOffer);
+      expect(
+          DeepLinkService.instance.parse(link!).type, DeepLinkType.escrowOffer);
     });
   });
 

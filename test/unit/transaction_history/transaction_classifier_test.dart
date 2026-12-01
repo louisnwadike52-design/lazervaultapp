@@ -493,7 +493,8 @@ void main() {
       );
     });
 
-    test('every reference prefix the backend issues maps to its own product', () {
+    test('every reference prefix the backend issues maps to its own product',
+        () {
       const cases = <String, TransactionServiceType>{
         'DATA-1-a': TransactionServiceType.data,
         'IDATA-1-a': TransactionServiceType.data,
@@ -551,8 +552,8 @@ void main() {
     // text arms are both left alone.
     test('an unrecognised reference falls through rather than guessing', () {
       expect(
-        refineUtilityServiceType(TransactionServiceType.electricity,
-            'TRF-1-a', 'Electricity payment - meter 123', ''),
+        refineUtilityServiceType(TransactionServiceType.electricity, 'TRF-1-a',
+            'Electricity payment - meter 123', ''),
         TransactionServiceType.electricity,
       );
       // and a non-utility input is never touched

@@ -24,7 +24,8 @@ void main() {
       // IDENTITY_DETAILS_MISMATCH. It mentions a date of birth but is a NAME
       // decision, routed by code before the classifier is consulted — so the
       // classifier must not claim it.
-      const msg = 'The provided name or date of birth does not match BVN records';
+      const msg =
+          'The provided name or date of birth does not match BVN records';
       expect(kycProfileFieldFor(msg), isNot(KycProfileField.dateOfBirth));
     });
 

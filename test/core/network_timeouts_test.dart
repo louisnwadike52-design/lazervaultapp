@@ -33,8 +33,10 @@ void main() {
 
   test('the tiers stay ordered', () {
     expect(NetworkTimeouts.probe, lessThan(NetworkTimeouts.interactive));
-    expect(NetworkTimeouts.interactive, lessThanOrEqualTo(NetworkTimeouts.background));
-    expect(NetworkTimeouts.background, lessThanOrEqualTo(NetworkTimeouts.upload));
+    expect(NetworkTimeouts.interactive,
+        lessThanOrEqualTo(NetworkTimeouts.background));
+    expect(
+        NetworkTimeouts.background, lessThanOrEqualTo(NetworkTimeouts.upload));
   });
 
   test('a user waiting is not cut off sooner than a background refresh', () {
@@ -82,9 +84,9 @@ void main() {
     final dir = Directory('lib/core/services');
     for (final f in dir.listSync(recursive: true).whereType<File>()) {
       if (!f.path.endsWith('.dart')) continue;
-      for (final m in RegExp(
-              r'\.timeout\(const Duration\(seconds: (\d+)\)([^)]*)\)')
-          .allMatches(f.readAsStringSync())) {
+      for (final m
+          in RegExp(r'\.timeout\(const Duration\(seconds: (\d+)\)([^)]*)\)')
+              .allMatches(f.readAsStringSync())) {
         final secs = int.parse(m.group(1)!);
         final tail = m.group(2) ?? '';
         if (secs < 10 && !tail.contains('onTimeout')) {

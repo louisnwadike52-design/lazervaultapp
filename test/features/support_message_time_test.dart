@@ -20,8 +20,7 @@ void main() {
   test('day labels match the P2P chat the user already knows', () {
     final now = DateTime.now();
     expect(SupportMessageTime.dayLabel(now), 'Today');
-    expect(
-        SupportMessageTime.dayLabel(now.subtract(const Duration(days: 1))),
+    expect(SupportMessageTime.dayLabel(now.subtract(const Duration(days: 1))),
         'Yesterday');
     expect(SupportMessageTime.dayLabel(DateTime(2026, 3, 9)), 'March 9, 2026');
   });

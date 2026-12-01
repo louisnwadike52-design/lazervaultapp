@@ -16,7 +16,8 @@ void main() {
   group('refusals are recognised', () {
     const cases = <String, String>{
       'the minimum for a bank transfer is 100.00 NGN (you entered 10.00) '
-          '— payout providers reject smaller amounts': 'Below the minimum amount',
+              '— payout providers reject smaller amounts':
+          'Below the minimum amount',
       'transfer amount too small: the fee meets or exceeds the amount':
           'Below the minimum amount',
       'Insufficient balance': 'Not enough balance',

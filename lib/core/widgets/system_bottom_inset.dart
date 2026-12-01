@@ -172,8 +172,7 @@ class _SystemBottomInsetState extends State<SystemBottomInset>
 
     final epoch = media.size;
     final sameEpoch = _correctionEpoch == epoch;
-    final target =
-        (sameEpoch ? _measuredCorrection : 0) + overlap;
+    final target = (sameEpoch ? _measuredCorrection : 0) + overlap;
     final bounded = target > _maxCorrection ? _maxCorrection : target;
     if (sameEpoch && bounded <= _measuredCorrection + 0.5) return;
 

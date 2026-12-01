@@ -57,9 +57,8 @@ class TransferBankDisplay {
     // core-payments stamps `destination_bank` (the code) on every external
     // transfer and `bank_name` on only some. This line used to resolve to null
     // for those rows, so the receipt named no institution at all.
-    final bankName =
-        pick(TransferMetadataKeys.bankName) ??
-            TransferMetadataKeys.bankNameForCode(bankCode);
+    final bankName = pick(TransferMetadataKeys.bankName) ??
+        TransferMetadataKeys.bankNameForCode(bankCode);
 
     // An explicitly LazerVault "bank" is an internal transfer wearing a bank
     // field — normalise it rather than rendering it as an external institution.

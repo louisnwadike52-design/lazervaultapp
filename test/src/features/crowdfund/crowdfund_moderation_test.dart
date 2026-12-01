@@ -132,7 +132,13 @@ void main() {
     // parser does not know. Both mean "nobody has told me this is fine".
     // Defaulting to approved would make the app present an unreviewed
     // campaign as endorsed AND offer its Donate button.
-    for (final raw in <String?>[null, '', '   ', 'quarantined', 'APPROVED_ISH']) {
+    for (final raw in <String?>[
+      null,
+      '',
+      '   ',
+      'quarantined',
+      'APPROVED_ISH'
+    ]) {
       test('${raw ?? 'null'} is pending', () {
         expect(
           crowdfundModerationStateFrom(raw),

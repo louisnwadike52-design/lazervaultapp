@@ -183,10 +183,10 @@ class _PhoneEmailVerificationScreenState
           context.read<AuthenticationCubit>().hydrateProfile(state.profile);
           setState(() {
             _phase = _Phase.code;
-          // submitSignup CREATED the account. Re-submitting would be
-          // rejected as a duplicate phone, so a later edit must take the
-          // change-email path instead.
-          _accountCreated = true;
+            // submitSignup CREATED the account. Re-submitting would be
+            // rejected as a duplicate phone, so a later edit must take the
+            // change-email path instead.
+            _accountCreated = true;
             // The admin's dial, not a number compiled in here.
             _resendInitial = endpointRegistry.otpResendCooldownSeconds;
             _resendKey++;

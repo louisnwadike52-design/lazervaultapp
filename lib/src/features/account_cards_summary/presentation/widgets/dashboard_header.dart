@@ -90,15 +90,10 @@ class _DashboardHeaderState extends State<DashboardHeader>
     // BlocBuilder takes over on subsequent emissions.
     return BlocBuilder<AuthenticationCubit, AuthenticationState>(
       buildWhen: (prev, next) =>
-          next is AuthenticatedState ||
-          next is AuthenticationAuthenticated ||
-          prev is AuthenticatedState ||
-          prev is AuthenticationAuthenticated,
+          next is AuthenticatedState || prev is AuthenticatedState,
       builder: (context, authState) {
         User? user = widget.currentUser;
         if (authState is AuthenticatedState) {
-          user = authState.profile.user;
-        } else if (authState is AuthenticationAuthenticated) {
           user = authState.profile.user;
         }
 

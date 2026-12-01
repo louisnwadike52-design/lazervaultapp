@@ -38,6 +38,7 @@ class _CreateNewPasswordState extends State<CreateNewPassword> {
   bool _hasSpecialChar = false;
   String _resetToken = '';
   String _deliveryMethod = 'email';
+
   /// The account being recovered. BOTH callers already pass this — password
   /// recovery sends `email`, the OTP path sends `phone` — and this screen read
   /// neither, so the identifier died here and the login screen that follows
@@ -78,7 +79,6 @@ class _CreateNewPasswordState extends State<CreateNewPassword> {
       // identity is this account, which needs the identifier they carry.
       _resolvePostResetRoute();
     });
-
   }
 
   /// Where to send the user once the password is changed.

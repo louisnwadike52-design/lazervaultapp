@@ -2,7 +2,6 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-
 /// Statement CSV download and the account-details letter both "did nothing".
 ///
 /// The server side verifies clean end to end: GenerateStatement returns in
@@ -59,7 +58,9 @@ void main() {
     final panel = File(
             'lib/src/features/statements/presentation/widgets/statement_export_panel.dart')
         .readAsStringSync();
-    expect(panel.contains("LVSnackbar.showErrorFor(e, context: 'download your statement')"),
+    expect(
+        panel.contains(
+            "LVSnackbar.showErrorFor(e, context: 'download your statement')"),
         isTrue,
         reason: 'the timeout is only useful if the failure is shown');
     final at = panel.indexOf("context: 'download your statement'");

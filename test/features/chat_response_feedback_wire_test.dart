@@ -54,16 +54,16 @@ void main() {
     });
 
     test('a retraction maps to none, not to a third stored state', () {
-      expect(ChatFeedbackDataSource.verdictWire(ChatFeedbackVerdict.none),
-          'none');
+      expect(
+          ChatFeedbackDataSource.verdictWire(ChatFeedbackVerdict.none), 'none');
       // And an unknown wire value reads back as "no opinion" rather than
       // defaulting to a vote.
       expect(ChatFeedbackDataSource.verdictFromWire('garbage'),
           ChatFeedbackVerdict.none);
       expect(ChatFeedbackDataSource.verdictFromWire(null),
           ChatFeedbackVerdict.none);
-      expect(ChatFeedbackDataSource.verdictFromWire('up'),
-          ChatFeedbackVerdict.up);
+      expect(
+          ChatFeedbackDataSource.verdictFromWire('up'), ChatFeedbackVerdict.up);
       expect(ChatFeedbackDataSource.verdictFromWire('down'),
           ChatFeedbackVerdict.down);
     });
@@ -114,7 +114,8 @@ void main() {
             'un-tap is lost and history will restore the retracted thumb',
       );
       expect(src.contains('rating: applied'), isTrue,
-          reason: 'the computed value (including the clear) is not what is sent');
+          reason:
+              'the computed value (including the clear) is not what is sent');
     });
 
     test('an answer with no server id is not rateable', () {

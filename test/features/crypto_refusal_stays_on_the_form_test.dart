@@ -19,15 +19,13 @@ void main() {
   final send = File(
           'lib/src/features/funds/presentation/widgets/send_funds/initiate_send_funds.dart')
       .readAsStringSync();
-  final cubit =
-      File('lib/src/features/funds/cubit/transfer_cubit.dart').readAsStringSync();
+  final cubit = File('lib/src/features/funds/cubit/transfer_cubit.dart')
+      .readAsStringSync();
 
   // Comments stripped: a guard the paragraph explaining the fix can satisfy
   // is a guard that passes with the fix deleted.
-  String code(String src) => src
-      .split('\n')
-      .where((l) => !l.trimLeft().startsWith('//'))
-      .join('\n');
+  String code(String src) =>
+      src.split('\n').where((l) => !l.trimLeft().startsWith('//')).join('\n');
 
   test('a refusal is thrown to the sheet, not deferred to the receipt', () {
     // WHITESPACE-INSENSITIVE. dart format re-wraps this expression the
@@ -54,7 +52,9 @@ void main() {
         reason: 'the server already words its own refusals with "Nothing was '
             'converted"; concatenating the client promise produced the same '
             'sentence twice in one message');
-    expect(body.contains("' Nothing was converted and you have not been charged.'"),
+    expect(
+        body.contains(
+            "' Nothing was converted and you have not been charged.'"),
         isFalse,
         reason: 'the raw concatenation is what duplicated it');
   });
@@ -106,8 +106,8 @@ void main() {
 /// fee — money safe, payment failed, conversion wasted, and nothing on screen
 /// explains it.
 void _feeSizingGuards() {
-  final cubit =
-      File('lib/src/features/funds/cubit/transfer_cubit.dart').readAsStringSync();
+  final cubit = File('lib/src/features/funds/cubit/transfer_cubit.dart')
+      .readAsStringSync();
   final code = cubit
       .split('\n')
       .where((l) =>
@@ -147,7 +147,8 @@ void _feeSizingGuards() {
     // Fees are amount-dependent: a ₦10k quote shown on a ₦50k confirm is
     // silently wrong. ensureFeeForAmount is the gate that re-checks.
     expect(branch.contains('lastFeeLoaded'), isFalse,
-        reason: 'reading the cache directly skips the amount/type revalidation');
+        reason:
+            'reading the cache directly skips the amount/type revalidation');
   });
 
   test('a failed re-quote does not block a payment already authorised', () {

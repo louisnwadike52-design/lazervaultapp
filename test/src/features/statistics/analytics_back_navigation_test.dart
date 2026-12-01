@@ -15,8 +15,7 @@ import 'package:flutter_test/flutter_test.dart';
 /// screen really is the bottom of the stack — never the reverse, which
 /// destroys the stack and loses the screens in between.
 void main() {
-  const dir =
-      'lib/src/features/statistics/presentation/screens';
+  const dir = 'lib/src/features/statistics/presentation/screens';
 
   // The seven route-registered screens whose back affordance was unguarded.
   const screens = <String>[

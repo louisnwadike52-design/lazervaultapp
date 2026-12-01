@@ -42,7 +42,8 @@ class KycStatusSkeleton extends StatelessWidget {
   static const Color _card = Color(0xFFE6E4EF);
   static const Color _highlight = Color(0xFFF7F6FB);
 
-  Widget _box({required double width, required double height, double radius = 8}) {
+  Widget _box(
+      {required double width, required double height, double radius = 8}) {
     return Container(
       width: width,
       height: height,

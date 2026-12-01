@@ -162,9 +162,10 @@ class _CooldownDialogState extends State<_CooldownDialog> {
           style: ElevatedButton.styleFrom(
             backgroundColor: const Color(0xFF4834D4),
             foregroundColor: Colors.white,
-            disabledBackgroundColor: const Color(0xFF4834D4).withValues(alpha: 0.3),
-            shape:
-                RoundedRectangleBorder(borderRadius: BorderRadius.circular(10.r)),
+            disabledBackgroundColor:
+                const Color(0xFF4834D4).withValues(alpha: 0.3),
+            shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10.r)),
           ),
           child: Text('Try again',
               style: GoogleFonts.inter(fontWeight: FontWeight.w600)),

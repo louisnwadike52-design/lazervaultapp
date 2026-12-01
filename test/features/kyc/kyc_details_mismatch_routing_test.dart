@@ -55,8 +55,7 @@ void main() {
     test('the code is matched case- and whitespace-insensitively', () {
       expect(
         kycProfileFieldFor(detailsMsg,
-            code: '  identity_details_mismatch ',
-            profileHasDateOfBirth: false),
+            code: '  identity_details_mismatch ', profileHasDateOfBirth: false),
         KycProfileField.dateOfBirth,
       );
     });
@@ -64,16 +63,16 @@ void main() {
     test('the message alone is still NOT read as a DOB refusal', () {
       // Unchanged contract: without the code this is a name decision, and the
       // "date of birth on YOUR PROFILE" matcher must not claim it.
-      expect(kycProfileFieldFor(detailsMsg),
-          isNot(KycProfileField.dateOfBirth));
+      expect(
+          kycProfileFieldFor(detailsMsg), isNot(KycProfileField.dateOfBirth));
     });
   });
 
   group('the screens pass what they know', () {
     test('bvn_signup offers the date when the profile has none', () {
-      final src = File(
-              'lib/src/features/kyc/presentation/views/bvn_signup_screen.dart')
-          .readAsStringSync();
+      final src =
+          File('lib/src/features/kyc/presentation/views/bvn_signup_screen.dart')
+              .readAsStringSync();
       expect(src.contains('_hasNoDateOfBirthOnFile'), isTrue,
           reason: 'the IDENTITY_DETAILS_MISMATCH branch must ask whether a '
               'date of birth exists before offering a name edit');

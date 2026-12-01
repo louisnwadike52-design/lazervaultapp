@@ -87,8 +87,7 @@ void main() {
       expect(label, isNot(contains('Over')));
     });
 
-    testWidgets('warns when the amount exceeds the allocation',
-        (tester) async {
+    testWidgets('warns when the amount exceeds the allocation', (tester) async {
       final label = await _labelFor(tester, amount: 5000, allowance: 2000);
       expect(label, contains('Over your allocation'));
       expect(label, contains('₦2000.00'));
@@ -159,7 +158,8 @@ void main() {
     });
 
     test('null when the mode is unknown, rather than guessing a cap', () {
-      expect(build(isFamily: true, remaining: 500).memberSpendAllowance, isNull);
+      expect(
+          build(isFamily: true, remaining: 500).memberSpendAllowance, isNull);
       expect(
         build(isFamily: true, mode: '', remaining: 500).memberSpendAllowance,
         isNull,

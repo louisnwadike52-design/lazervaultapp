@@ -52,7 +52,8 @@ void main() {
       expect(FeatureFlags.savedPayeeMaxRows, 8);
     });
 
-    test('a malformed value degrades to the default, it does not throw', () async {
+    test('a malformed value degrades to the default, it does not throw',
+        () async {
       await prefs.setString(FeatureFlags.savedPayeeMinDigitsKey, 'three');
       await prefs.setString(FeatureFlags.savedPayeeMaxRowsKey, '');
       expect(FeatureFlags.savedPayeeMinDigits, 3);
@@ -73,7 +74,8 @@ void main() {
 
     setUpAll(() {
       flags = File('lib/core/config/feature_flags.dart').readAsStringSync();
-      registry = File('lib/core/services/endpoint_registry.dart').readAsStringSync();
+      registry =
+          File('lib/core/services/endpoint_registry.dart').readAsStringSync();
     });
 
     test('both survive a cold start', () {
@@ -91,8 +93,8 @@ void main() {
       // Anchored on the DEFINITION, not the first mention: the method is
       // named in a doc comment two hundred lines above it, and slicing from
       // there swallows the key declarations themselves.
-      final apply = flags.substring(
-          flags.indexOf('static Future<void> applyRemoteSnapshot('));
+      final apply = flags
+          .substring(flags.indexOf('static Future<void> applyRemoteSnapshot('));
       final boolLoop = apply.substring(0, apply.indexOf('setBool(key,'));
       for (final key in const [
         'savedPayeeMinDigitsKey',

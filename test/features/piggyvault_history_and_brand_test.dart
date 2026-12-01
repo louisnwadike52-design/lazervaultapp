@@ -60,10 +60,12 @@ void main() {
       // different places — AutoSave to the savings account, Piggyvault into a
       // locked plan. Filing both under one filter is how somebody concludes
       // their AutoSave is taking money they cannot see.
-      final i = src.indexOf("case 'lock_funds_autosave':\n      return TransactionServiceType");
+      final i = src.indexOf(
+          "case 'lock_funds_autosave':\n      return TransactionServiceType");
       final window = i >= 0
           ? src.substring(i, (i + 200).clamp(0, src.length))
-          : src.substring(src.indexOf("case 'unlock_funds':\n    case 'lock_funds':"));
+          : src.substring(
+              src.indexOf("case 'unlock_funds':\n    case 'lock_funds':"));
       expect(window, contains('TransactionServiceType.lockFunds'));
       expect(window, isNot(contains('TransactionServiceType.autosave')),
           reason: 'Piggyvault is not AutoSave');
@@ -96,7 +98,8 @@ void main() {
         }
       }
       expect(offenders, isEmpty,
-          reason: 'the brand is "Piggyvault". Offenders: ${offenders.join(', ')}');
+          reason:
+              'the brand is "Piggyvault". Offenders: ${offenders.join(', ')}');
     });
   });
 }

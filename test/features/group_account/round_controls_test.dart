@@ -47,8 +47,10 @@ void main() {
       // learns a new state. The cost of the other direction is a member's
       // money.
       expect(ContributionRoundCode.unknown.allowsEnding, isFalse);
-      expect(ContributionRoundCode.fromWire('round_some_future_state')
-          .allowsEnding, isFalse);
+      expect(
+          ContributionRoundCode.fromWire('round_some_future_state')
+              .allowsEnding,
+          isFalse);
     });
   });
 

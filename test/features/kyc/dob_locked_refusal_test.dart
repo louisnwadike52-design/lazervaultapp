@@ -50,7 +50,8 @@ void main() {
     // Scoped to the FOLD's failure branch. There is a second "Could not save"
     // earlier in the function for a thrown error, which is a different path —
     // comparing against that one tests nothing about this ordering.
-    final generic = src.indexOf("Get.snackbar('Could not save', failure.message)");
+    final generic =
+        src.indexOf("Get.snackbar('Could not save', failure.message)");
     expect(generic, greaterThan(-1),
         reason: 'the non-locked refusals must still reach the customer');
     expect(locked, lessThan(generic),
@@ -59,7 +60,8 @@ void main() {
     expect(src.contains('_openDobSupportTicket'), isTrue);
   });
 
-  test('a refused write teaches the session copy, so attempt two takes the gate',
+  test(
+      'a refused write teaches the session copy, so attempt two takes the gate',
       () {
     expect(src.contains('applyIdentityVerified'), isTrue,
         reason: 'without recording what the server just told us, every later '
@@ -83,15 +85,17 @@ void main() {
     // The real sentence, verbatim from auth-service.
     const real = 'date of birth is locked because your identity has been '
         'verified — contact support to correct it';
-    final m = RegExp(r"bool _isDobLockedFailure\(String message\) \{([\s\S]*?)\n\}")
-        .firstMatch(src);
+    final m =
+        RegExp(r"bool _isDobLockedFailure\(String message\) \{([\s\S]*?)\n\}")
+            .firstMatch(src);
     expect(m, isNotNull, reason: 'the matcher has moved');
     final body = m!.group(1)!;
     expect(body.contains("contains('lock')"), isTrue);
     expect(real.toLowerCase().contains('lock'), isTrue,
         reason: "the server's actual wording must satisfy the matcher");
     expect(
-      body.contains("contains('identity')") && body.contains("contains('verified')"),
+      body.contains("contains('identity')") &&
+          body.contains("contains('verified')"),
       isTrue,
       reason: 'matching "lock" alone would capture an account lockout, which '
           'is a different problem with a different destination',

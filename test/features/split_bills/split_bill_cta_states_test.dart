@@ -12,10 +12,8 @@ import 'package:flutter_test/flutter_test.dart';
 ///     because the RPC was never forwarded by the gateway;
 ///   - a duplicate title was only caught at submit, after the whole flow.
 void main() {
-  String strip(String src) => src
-      .split('\n')
-      .where((l) => !l.trimLeft().startsWith('//'))
-      .join('\n');
+  String strip(String src) =>
+      src.split('\n').where((l) => !l.trimLeft().startsWith('//')).join('\n');
 
   final detail = strip(File(
           'lib/src/features/split_bills/presentation/view/split_bill_detail_screen.dart')
@@ -72,7 +70,9 @@ void main() {
   group('duplicate title', () {
     test('is checked on blur, not on every keystroke', () {
       expect(create.contains('_titleFocus'), isTrue);
-      expect(create.contains('if (!_titleFocus.hasFocus) _checkTitleForDuplicate();'),
+      expect(
+          create.contains(
+              'if (!_titleFocus.hasFocus) _checkTitleForDuplicate();'),
           isTrue,
           reason: 'per-keystroke checking flags "Dinn" on the way to '
               '"Dinner 2" and fights the user as they type');

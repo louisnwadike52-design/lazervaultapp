@@ -71,7 +71,8 @@ void main() {
     });
 
     test('recent receipts belong to Discover, which hosts them', () {
-      final next = base.copyWith(recentReceipts: [receipt('r1'), receipt('r2')]);
+      final next =
+          base.copyWith(recentReceipts: [receipt('r1'), receipt('r2')]);
       expect(upliftDiscoverTabChanged(base, next), isTrue);
       expect(upliftMyFundsTabChanged(base, next), isFalse);
     });

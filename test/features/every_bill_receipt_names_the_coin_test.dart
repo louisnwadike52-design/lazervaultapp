@@ -103,7 +103,8 @@ void main() {
     });
   });
 
-  test('the unified receipt — airtime\'s OTHER surface — reads the breakdown', () {
+  test('the unified receipt — airtime\'s OTHER surface — reads the breakdown',
+      () {
     // CORRECTED 2026-11-24. This test used to be titled "airtime needs none of
     // this, and that is deliberate", on the premise that local airtime "has no
     // receipt screen of its own". That was wrong, and the wrong premise is why

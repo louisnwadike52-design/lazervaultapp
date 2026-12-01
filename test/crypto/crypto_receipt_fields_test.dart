@@ -23,8 +23,8 @@ Map<String, String> _asMap(List<MapEntry<String, String>> rows) =>
 void main() {
   group('CryptoReceiptFields', () {
     test('a buy renders the canonical field set, in order', () {
-      final rows = CryptoReceiptFields.rows(_buy,
-          fiatSymbol: '₦', reference: 'ref-123');
+      final rows =
+          CryptoReceiptFields.rows(_buy, fiatSymbol: '₦', reference: 'ref-123');
       expect(rows.map((r) => r.key).toList(), [
         'Description',
         'Reference',

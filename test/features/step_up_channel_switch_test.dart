@@ -103,7 +103,9 @@ void main() {
     });
 
     test('the switch is only offered when the server advertises one', () {
-      expect(src.contains("if (_altMethod.isEmpty) return const SizedBox.shrink();"),
+      expect(
+          src.contains(
+              "if (_altMethod.isEmpty) return const SizedBox.shrink();"),
           isTrue);
     });
 
@@ -116,8 +118,8 @@ void main() {
 
   group('social login is deliberately excluded', () {
     test('its response has no alt fields, so no switch is offered', () {
-      final src =
-          read('lib/src/features/authentication/data/repositories/auth_repository.dart');
+      final src = read(
+          'lib/src/features/authentication/data/repositories/auth_repository.dart');
       expect(src.contains('SocialLoginResponse is a DIFFERENT message'), isTrue,
           reason: 'guessing an alternative there would produce an affordance '
               'that fails');

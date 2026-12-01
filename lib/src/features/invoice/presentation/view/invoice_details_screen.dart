@@ -561,7 +561,6 @@ class _InvoiceDetailsScreenState extends State<InvoiceDetailsScreen> {
   ProfileEntity? get _authProfile {
     final s = context.read<AuthenticationCubit>().state;
     if (s is AuthenticatedState) return s.profile;
-    if (s is AuthenticationAuthenticated) return s.profile;
     return null;
   }
 

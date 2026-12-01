@@ -72,9 +72,8 @@ class StaggeredEntrance extends StatefulWidget {
     int maxStaggerIndex = 8,
     Duration elapsed = Duration.zero,
   }) {
-    final capped = index < 0
-        ? 0
-        : (index > maxStaggerIndex ? maxStaggerIndex : index);
+    final capped =
+        index < 0 ? 0 : (index > maxStaggerIndex ? maxStaggerIndex : index);
     var start = startDelay - elapsed;
     if (start < Duration.zero) start = Duration.zero;
     return start + stagger * capped;
@@ -98,8 +97,7 @@ class _StaggeredEntranceState extends State<StaggeredEntrance>
     _animate = widget.enabled ?? FeatureFlags.serviceEntranceAnimation;
     if (!_animate) return;
 
-    _controller =
-        AnimationController(duration: widget.duration, vsync: this);
+    _controller = AnimationController(duration: widget.duration, vsync: this);
     _fade = CurvedAnimation(parent: _controller!, curve: Curves.easeOut);
     _slide = Tween<Offset>(begin: widget.beginOffset, end: Offset.zero)
         .animate(CurvedAnimation(parent: _controller!, curve: Curves.easeOut));
@@ -111,7 +109,8 @@ class _StaggeredEntranceState extends State<StaggeredEntrance>
         startDelay: widget.startDelay,
         stagger: widget.stagger,
         maxStaggerIndex: widget.maxStaggerIndex,
-        elapsed: since == null ? Duration.zero : DateTime.now().difference(since),
+        elapsed:
+            since == null ? Duration.zero : DateTime.now().difference(since),
       ),
       () {
         // The screen can be popped while the item is still waiting its turn.

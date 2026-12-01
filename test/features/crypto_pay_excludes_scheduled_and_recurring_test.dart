@@ -87,12 +87,15 @@ void main() {
     // help here because it was already used, so the clash has to be said.
     expect(flat.contains('if (value && _paySource.isCrypto)'), isTrue,
         reason: 'enabling Repeat with crypto selected must raise the clash');
-    expect(flat.contains('CryptoPayConflict .recurring') ||
-        flat.contains('CryptoPayConflict.recurring'), isTrue);
+    expect(
+        flat.contains('CryptoPayConflict .recurring') ||
+            flat.contains('CryptoPayConflict.recurring'),
+        isTrue);
     expect(
       flat.contains('_paySource = PaySource.wallet'),
       isTrue,
-      reason: 'choosing to keep the repeat must move funding back to the wallet',
+      reason:
+          'choosing to keep the repeat must move funding back to the wallet',
     );
   });
 
@@ -135,13 +138,15 @@ void main() {
 
     test('choosing a schedule AFTER crypto is caught, not ignored', () {
       // The order the control cannot prevent: the coin was already picked.
-      expect(sheetFlat.contains('if (choseLater && _paySource.isCrypto)'),
-          isTrue);
+      expect(
+          sheetFlat.contains('if (choseLater && _paySource.isCrypto)'), isTrue);
       expect(sheetFlat.contains('CryptoPayUnavailableDialog.show'), isTrue);
       // Declining the wallet keeps crypto and DROPS the schedule, so the two
       // can never both be set.
-      expect(sheetFlat.contains('if (!useWallet) { // They would rather keep') ||
-          sheetFlat.contains('if (!useWallet)'), isTrue);
+      expect(
+          sheetFlat.contains('if (!useWallet) { // They would rather keep') ||
+              sheetFlat.contains('if (!useWallet)'),
+          isTrue);
     });
 
     test('the chosen asset actually reaches the send', () {

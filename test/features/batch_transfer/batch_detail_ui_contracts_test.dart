@@ -8,10 +8,8 @@ import 'package:flutter_test/flutter_test.dart';
 /// locator to pump, which is why they are checked this way rather than by
 /// widget test.
 void main() {
-  String stripComments(String src) => src
-      .split('\n')
-      .where((l) => !l.trimLeft().startsWith('//'))
-      .join('\n');
+  String stripComments(String src) =>
+      src.split('\n').where((l) => !l.trimLeft().startsWith('//')).join('\n');
 
   final history = stripComments(File(
           'lib/src/features/funds/presentation/view/batch_transfer/batch_transfer_history_screen.dart')
@@ -28,8 +26,8 @@ void main() {
     // reason to attempt would correct it.
     final at = history.indexOf('AppRoutes.batchTransferDetail');
     expect(at, greaterThan(-1), reason: 'the detail navigation moved');
-    final around = history.substring(
-        (at - 400).clamp(0, history.length), (at + 400).clamp(0, history.length));
+    final around = history.substring((at - 400).clamp(0, history.length),
+        (at + 400).clamp(0, history.length));
     expect(around.contains('await Get.toNamed(AppRoutes.batchTransferDetail'),
         isTrue,
         reason: 'the navigation must be awaited or there is nothing to run '

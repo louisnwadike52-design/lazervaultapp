@@ -53,7 +53,8 @@ class BankUnlinkImpact {
   /// A cancelled or completed rule is history and not worth a warning.
   List<AutoSaveRuleEntity> get liveAutoSaveRules => autoSaveRules
       .where((r) =>
-          r.status == AutoSaveStatus.active || r.status == AutoSaveStatus.paused)
+          r.status == AutoSaveStatus.active ||
+          r.status == AutoSaveStatus.paused)
       .toList();
 
   /// Whether the mandate would actually be revoked by this unlink — i.e. the
@@ -113,7 +114,8 @@ Future<BankUnlinkImpact> resolveBankUnlinkImpact({
 }) async {
   MandateEntity? mandate;
   try {
-    mandate = serviceLocator<MandateCubit>().getMandateForAccount(linkedAccountId);
+    mandate =
+        serviceLocator<MandateCubit>().getMandateForAccount(linkedAccountId);
   } catch (_) {
     // MandateCubit unregistered in some test/bootstrap paths. A missing cubit
     // is not evidence of a missing mandate, but it is not worth failing the
@@ -127,9 +129,8 @@ Future<BankUnlinkImpact> resolveBankUnlinkImpact({
     final result = await serviceLocator<GetAutoSaveRulesUseCase>()();
     result.fold(
       (_) => unavailable = true,
-      (all) => rules = all
-          .where((r) => r.sourceLinkedAccountId == linkedAccountId)
-          .toList(),
+      (all) => rules =
+          all.where((r) => r.sourceLinkedAccountId == linkedAccountId).toList(),
     );
   } catch (_) {
     unavailable = true;

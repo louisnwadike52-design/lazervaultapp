@@ -18,7 +18,8 @@ void main() {
   //
   // Four such rows are live on prod right now (cleared whitelists and
   // messages), so this is not hypothetical.
-  test('an empty value falls back to the default, it does not disable', () async {
+  test('an empty value falls back to the default, it does not disable',
+      () async {
     await FeatureFlags.applyRemoteSnapshot({
       '${gate}_available': '',
       '${gate}_message': '',
@@ -42,6 +43,7 @@ void main() {
       '${gate}_available': 'false',
       '${gate}_whitelist': '',
     });
-    expect(FeatureFlags.gateAllowed(gate, email: 'anyone@example.com'), isFalse);
+    expect(
+        FeatureFlags.gateAllowed(gate, email: 'anyone@example.com'), isFalse);
   });
 }

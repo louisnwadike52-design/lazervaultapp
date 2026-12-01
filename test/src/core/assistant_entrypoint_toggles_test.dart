@@ -40,7 +40,8 @@ void main() {
     test('case, spaces and punctuation are stripped', () {
       expect(FeatureFlags.assistantSlug('Auto-Save'), 'autosave');
       expect(FeatureFlags.assistantSlug('autosave'), 'autosave');
-      expect(FeatureFlags.assistantSlug('Currency Exchange'), 'currencyexchange');
+      expect(
+          FeatureFlags.assistantSlug('Currency Exchange'), 'currencyexchange');
       expect(FeatureFlags.assistantSlug('QR Pay'), 'qrpay');
       expect(FeatureFlags.assistantSlug('split_bills'), 'splitbills');
       expect(FeatureFlags.assistantSlug('p2p_chat'), 'p2pchat');
@@ -159,8 +160,7 @@ void main() {
       expect(FeatureFlags.chatIconVisible('Crypto'), isFalse);
     });
 
-    test('turning the master back on restores the per-service state',
-        () async {
+    test('turning the master back on restores the per-service state', () async {
       await FeatureFlags.applyRemoteSnapshot({
         'chat_icon_all_enabled': 'false',
         'chat_icon_crypto_enabled': 'false',

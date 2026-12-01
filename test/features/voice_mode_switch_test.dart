@@ -165,7 +165,8 @@ void main() {
       // Any path touching setMicrophoneEnabled outside the lock is the bug.
       expect(_cubit, contains('Future<void> _withMicLock('));
       expect(_cubit, contains('_applyCaptureOwnership() => _withMicLock('));
-      expect(_cubit, contains('_setAecMicPublished(bool enabled) => _withMicLock('));
+      expect(_cubit,
+          contains('_setAecMicPublished(bool enabled) => _withMicLock('));
     });
 
     test('mute does not reach the track directly', () {

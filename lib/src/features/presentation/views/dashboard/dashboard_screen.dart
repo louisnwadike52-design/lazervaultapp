@@ -822,47 +822,47 @@ class _DashboardScreenState extends State<DashboardScreen>
       // This was wrapped in SystemBottomInset; the operator reported the
       // result as lifted too high and asked for it back at the bottom.
       return Theme(
-          data: Theme.of(context).copyWith(
-            iconTheme: IconThemeData(color: Colors.white),
-          ),
-          child: Container(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  Colors.transparent,
-                  Color(0xFF1E1E1E),
-                ],
-              ),
-            ),
-            child: CurvedNavigationBar(
-              index: _currentIndex,
-              height: 58.0,
-              items: [
-                _buildCurvedNavItem(0),
-                _buildCurvedNavItem(1),
-                _buildCurvedNavItem(2),
-                _buildCurvedNavItem(3),
-                _buildCurvedNavItem(4),
+        data: Theme.of(context).copyWith(
+          iconTheme: IconThemeData(color: Colors.white),
+        ),
+        child: Container(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                Colors.transparent,
+                Color(0xFF1E1E1E),
               ],
-              color: Color(0xFF1E1E1E),
-              buttonBackgroundColor: Colors.blue.withValues(alpha: 0.2),
-              backgroundColor: Colors.transparent,
-              animationCurve: Curves.easeInOut,
-              animationDuration: Duration(milliseconds: 300),
-              onTap: _handleOnTabChange,
-              // Refuse the visual move for a destination this region cannot use.
-              //
-              // _handleOnTabChange already blocks the navigation, but without
-              // this the curved bar still slides its highlight onto the tab it
-              // did not open — the indicator ends up on Beam while Lifestyle is
-              // still on screen, which looks like a broken nav rather than a
-              // withheld feature.
-              letIndexChange: (index) =>
-                  LocaleGating.navAllowed(dashboardTabLabel(index)),
             ),
           ),
+          child: CurvedNavigationBar(
+            index: _currentIndex,
+            height: 58.0,
+            items: [
+              _buildCurvedNavItem(0),
+              _buildCurvedNavItem(1),
+              _buildCurvedNavItem(2),
+              _buildCurvedNavItem(3),
+              _buildCurvedNavItem(4),
+            ],
+            color: Color(0xFF1E1E1E),
+            buttonBackgroundColor: Colors.blue.withValues(alpha: 0.2),
+            backgroundColor: Colors.transparent,
+            animationCurve: Curves.easeInOut,
+            animationDuration: Duration(milliseconds: 300),
+            onTap: _handleOnTabChange,
+            // Refuse the visual move for a destination this region cannot use.
+            //
+            // _handleOnTabChange already blocks the navigation, but without
+            // this the curved bar still slides its highlight onto the tab it
+            // did not open — the indicator ends up on Beam while Lifestyle is
+            // still on screen, which looks like a broken nav rather than a
+            // withheld feature.
+            letIndexChange: (index) =>
+                LocaleGating.navAllowed(dashboardTabLabel(index)),
+          ),
+        ),
       );
     }
 

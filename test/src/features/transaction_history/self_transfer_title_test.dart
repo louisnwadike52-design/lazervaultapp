@@ -55,11 +55,9 @@ void main() {
     });
 
     test('a custom narration is the user\'s own words and is kept', () {
-      expect(
-          selfTransferTitle(description: 'Rent money', isIncoming: true),
+      expect(selfTransferTitle(description: 'Rent money', isIncoming: true),
           isNull);
-      expect(
-          selfTransferTitle(description: '', isIncoming: true), isNull);
+      expect(selfTransferTitle(description: '', isIncoming: true), isNull);
     });
 
     test('a bill or other description is not mistaken for one', () {
@@ -75,8 +73,8 @@ void main() {
     test('splits on the LAST " to ", not the first', () {
       // "Trip to Ghana" is a legitimate account name. Splitting on the first
       // separator would report the money as coming from "Trip".
-      final ends =
-          parseSelfTransferDescription('Transfer from Trip to Ghana to Business');
+      final ends = parseSelfTransferDescription(
+          'Transfer from Trip to Ghana to Business');
       expect(ends, isNotNull);
       expect(ends!.from, 'Trip to Ghana');
       expect(ends.to, 'Business');
@@ -88,8 +86,8 @@ void main() {
     });
 
     test('a destination containing the separator still resolves', () {
-      final ends =
-          parseSelfTransferDescription('Transfer from Personal to Trip to Ghana');
+      final ends = parseSelfTransferDescription(
+          'Transfer from Personal to Trip to Ghana');
       expect(ends!.from, 'Personal to Trip');
       expect(ends.to, 'Ghana',
           reason: 'ambiguous by construction — the LAST separator wins, and '
@@ -99,8 +97,10 @@ void main() {
 
   group('malformed input is refused rather than half-parsed', () {
     test('no destination', () {
-      expect(parseSelfTransferDescription('Transfer from Personal to '), isNull);
-      expect(parseSelfTransferDescription('Transfer from  to Business'), isNull);
+      expect(
+          parseSelfTransferDescription('Transfer from Personal to '), isNull);
+      expect(
+          parseSelfTransferDescription('Transfer from  to Business'), isNull);
     });
 
     test('prefix only', () {

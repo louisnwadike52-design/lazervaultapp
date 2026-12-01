@@ -152,4 +152,3 @@ class TransactionInitialLoading extends StatelessWidget {
     );
   }
 }
-

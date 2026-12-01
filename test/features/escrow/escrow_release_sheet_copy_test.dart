@@ -66,7 +66,8 @@ void main() {
     test('a buyer-paid fee says when the buyer paid it', () {
       final msg = EscrowRoles.releaseSheetMessage(
           deal(feePayer: 'buyer', buyerTotal: 220, sellerNet: 200), money);
-      expect(msg, contains('₦20.00 is the escrow fee you paid when you funded'));
+      expect(
+          msg, contains('₦20.00 is the escrow fee you paid when you funded'));
     });
 
     test('a split spells out both halves from the recorded totals', () {

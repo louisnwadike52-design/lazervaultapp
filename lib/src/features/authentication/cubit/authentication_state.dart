@@ -45,6 +45,7 @@ class SignUpInProgress extends AuthenticationState {
   final String password;
   final String confirmPassword;
   final String firstName;
+
   /// OPTIONAL. Empty for most people; never gates the submit.
   final String middleName;
   final String lastName;

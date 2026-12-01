@@ -43,15 +43,26 @@ void main() {
     });
 
     test('auto-logout is reachable by idle, inactivity and session', () {
-      for (final q in ['auto logout', 'idle', 'inactivity', 'session', 'timeout']) {
+      for (final q in [
+        'auto logout',
+        'idle',
+        'inactivity',
+        'session',
+        'timeout'
+      ]) {
         expect(security(q), isTrue, reason: '"$q" must find Auto-logout');
       }
     });
 
     test('social and biometric sign-in are reachable', () {
       for (final q in [
-        'google', 'apple', 'sign in with google', 'biometric',
-        'fingerprint', 'face id', 'voice login',
+        'google',
+        'apple',
+        'sign in with google',
+        'biometric',
+        'fingerprint',
+        'face id',
+        'voice login',
       ]) {
         expect(security(q), isTrue, reason: '"$q" must find the login tile');
       }
@@ -72,8 +83,12 @@ void main() {
       // This whole tile was unreachable: NONE of its keywords were in the
       // section list, so the section was filtered out before it was reached.
       for (final q in [
-        'escrow', 'escrow notice', 'liability', 'middleman',
-        'payment channel', 'show again',
+        'escrow',
+        'escrow notice',
+        'liability',
+        'middleman',
+        'payment channel',
+        'show again',
       ]) {
         expect(notif(q), isTrue, reason: '"$q" must find the escrow notice');
       }
@@ -87,8 +102,8 @@ void main() {
   });
 
   group('Voice & Chat Assistant', () {
-    bool voice(String q) =>
-        finds('Voice & Chat Assistant', SettingsSearchVocabulary.voiceAssistant, q);
+    bool voice(String q) => finds(
+        'Voice & Chat Assistant', SettingsSearchVocabulary.voiceAssistant, q);
 
     test('prompt hints are reachable', () {
       for (final q in ['prompt', 'hint', 'prompt hint']) {
@@ -102,8 +117,15 @@ void main() {
       // perServiceServiceNames instead. Without that, searching "insurance"
       // or "payroll" was filtered out at stage one.
       for (final q in [
-        'insurance', 'payroll', 'lazerspray', 'crypto', 'investments',
-        'withdrawals', 'gift cards', 'spending insights', 'lifestyle',
+        'insurance',
+        'payroll',
+        'lazerspray',
+        'crypto',
+        'investments',
+        'withdrawals',
+        'gift cards',
+        'spending insights',
+        'lifestyle',
       ]) {
         expect(voice(q), isTrue,
             reason: '"$q" must reach its per-service voice tile');
@@ -112,7 +134,8 @@ void main() {
 
     test('the PIN controls stay reachable', () {
       for (final q in ['skip pin', 'voice pin', 'ask for my pin']) {
-        expect(voice(q), isTrue, reason: '"$q" must find the voice PIN controls');
+        expect(voice(q), isTrue,
+            reason: '"$q" must find the voice PIN controls');
       }
     });
   });
@@ -123,8 +146,11 @@ void main() {
 
     test('the first-visit terms reset is reachable', () {
       for (final q in [
-        'first visit', 'show terms again', 'reset terms',
-        "don't show again", 'dont show again',
+        'first visit',
+        'show terms again',
+        'reset terms',
+        "don't show again",
+        'dont show again',
       ]) {
         expect(group(q), isTrue, reason: '"$q" must find the terms reset');
       }
@@ -135,12 +161,14 @@ void main() {
     test('a query no section claims still finds nothing', () {
       // The guard must not pass by making everything match everything.
       expect(
-        finds('Security', SettingsSearchVocabulary.security, 'escrow liability'),
+        finds(
+            'Security', SettingsSearchVocabulary.security, 'escrow liability'),
         isFalse,
         reason: 'Security must not answer to another section\'s tile',
       );
       expect(
-        finds('Group Funds', SettingsSearchVocabulary.groupFunds, 'fingerprint'),
+        finds(
+            'Group Funds', SettingsSearchVocabulary.groupFunds, 'fingerprint'),
         isFalse,
       );
     });
@@ -154,6 +182,7 @@ void main() {
               reason: '$label: "$term" is not in its section list');
         }
       }
+
       subset(SettingsSearchVocabulary.fraudDetection,
           SettingsSearchVocabulary.security, 'fraudDetection');
       subset(SettingsSearchVocabulary.autoLogout,

@@ -64,7 +64,11 @@ class _EducationPurchaseScreenState extends State<EducationPurchaseScreen> {
     try {
       final authState = context.read<AuthenticationCubit>().state;
       String? userPhone;
-      if (authState is AuthenticationAuthenticated) {
+      // THE BASE, not AuthenticationAuthenticated. The mirror image of the
+      // bug that hid the crypto deposit-routing control: this matched ONLY a
+      // restored session, so a customer who had just signed in interactively
+      // got no prefill and had to retype a number we already hold.
+      if (authState is AuthenticatedState) {
         userPhone = authState.profile.user.phoneNumber;
       }
       if (userPhone == null || userPhone.isEmpty) return;

@@ -46,7 +46,8 @@ void main() {
     final impl = code(read(
         'lib/src/features/authentication/data/repositories/auth_repository.dart'));
 
-    expect(iface, contains('Future<Either<Failure, int>> sendTwoFactorLoginCode'),
+    expect(
+        iface, contains('Future<Either<Failure, int>> sendTwoFactorLoginCode'),
         reason: 'returning void here is what left every 2FA screen with no '
             'window to show; expires_in was on the wire the whole time');
     expect(impl, contains('Right(response.expiresIn.toInt())'),

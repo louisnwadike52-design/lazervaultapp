@@ -116,9 +116,8 @@ void main() {
     final cardSrc = File('lib/src/features/transaction_history/presentation/'
             'widgets/transaction_card.dart')
         .readAsStringSync();
-    final recentSrc =
-        File('lib/src/features/widgets/recent_history_list.dart')
-            .readAsStringSync();
+    final recentSrc = File('lib/src/features/widgets/recent_history_list.dart')
+        .readAsStringSync();
     expect(cardSrc.contains('ringColor: const Color(0xFF0A0A0A)'), isTrue,
         reason: 'the full history is on the dark ground');
     expect(recentSrc.contains('ringColor: Colors.white'), isTrue,

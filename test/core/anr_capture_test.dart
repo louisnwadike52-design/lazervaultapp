@@ -43,8 +43,7 @@ void main() {
               'stack at the moment the system gave up');
       // Reading the stream for every exit reason would be wasted I/O on
       // every cold start.
-      expect(
-          src.contains('if (info.reason == ApplicationExitInfo.REASON_ANR)'),
+      expect(src.contains('if (info.reason == ApplicationExitInfo.REASON_ANR)'),
           isTrue);
     });
 
@@ -120,8 +119,8 @@ void main() {
 
     // And the native cap must MATCH, or we spend the user's data shipping
     // bytes that are discarded on arrival.
-    final native = read(
-        'android/app/src/main/kotlin/com/lazervault/app/MainActivity.kt');
+    final native =
+        read('android/app/src/main/kotlin/com/lazervault/app/MainActivity.kt');
     final sinkCap = RegExp(r'_maxDiagnosticChars = (\d+)').firstMatch(sink);
     final nativeCap = RegExp(r'MAX_TRACE_CHARS = (\d+)').firstMatch(native);
     expect(sinkCap, isNotNull);

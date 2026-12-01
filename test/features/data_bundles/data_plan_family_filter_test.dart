@@ -42,7 +42,8 @@ void main() {
       expect(families[1].count, 2);
     });
 
-    test('is stable across identical loads so the chip row does not reshuffle', () {
+    test('is stable across identical loads so the chip row does not reshuffle',
+        () {
       final a = dataPlanFamilies(mtnOneGigAcrossFamilies()).map((f) => f.label);
       final b = dataPlanFamilies(mtnOneGigAcrossFamilies()).map((f) => f.label);
       expect(a, b);

@@ -54,9 +54,8 @@ void main() {
     });
 
     test('the refresher latches only on a real answer', () {
-      final src =
-          code(File('lib/core/services/vendor_access_refresher.dart')
-              .readAsStringSync());
+      final src = code(File('lib/core/services/vendor_access_refresher.dart')
+          .readAsStringSync());
       final at = src.indexOf('if (!status.answered) return;');
       final latch = src.indexOf('_answered = true;');
       expect(at, greaterThan(0),
@@ -67,8 +66,8 @@ void main() {
   });
 
   group('an enrolment becomes visible without reinstalling', () {
-    final src = code(
-        File('lib/core/services/vendor_access_refresher.dart').readAsStringSync());
+    final src = code(File('lib/core/services/vendor_access_refresher.dart')
+        .readAsStringSync());
 
     test('a "no" expires, so a mid-session enrolment is picked up', () {
       // Enrolment happens while the vendor is holding the phone — somebody at
@@ -82,7 +81,8 @@ void main() {
     test('a "yes" never expires', () {
       // Re-asking after a yes could only ever take a working tile away from
       // somebody mid-service. That is the one direction this must not move.
-      expect(src.contains('if (VendorAccess.isActiveVendor) _answeredAt = null;'),
+      expect(
+          src.contains('if (VendorAccess.isActiveVendor) _answeredAt = null;'),
           isTrue,
           reason: 'a yes must clear the timestamp so it is never re-litigated');
     });

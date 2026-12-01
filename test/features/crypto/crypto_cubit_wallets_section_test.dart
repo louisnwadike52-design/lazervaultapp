@@ -44,7 +44,8 @@ void main() {
   test('wallets come from the repository, with their deposit addresses',
       () async {
     final repo = _Repo();
-    when(() => repo.getSupportedAssets()).thenAnswer((_) async => [_asset('BTC')]);
+    when(() => repo.getSupportedAssets())
+        .thenAnswer((_) async => [_asset('BTC')]);
     when(() => repo.getWallets()).thenAnswer((_) async => [
           CryptoWalletModel(
             id: 'w1',
@@ -73,7 +74,8 @@ void main() {
 
   test('a failed wallet fetch leaves the holdings fallback intact', () async {
     final repo = _Repo();
-    when(() => repo.getSupportedAssets()).thenAnswer((_) async => [_asset('ETH')]);
+    when(() => repo.getSupportedAssets())
+        .thenAnswer((_) async => [_asset('ETH')]);
     when(() => repo.getWallets()).thenThrow(Exception('gateway down'));
     when(() => repo.getHoldings(unitsOnly: any(named: 'unitsOnly')))
         .thenAnswer((_) async => [

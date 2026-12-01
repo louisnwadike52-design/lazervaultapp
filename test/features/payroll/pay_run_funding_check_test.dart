@@ -51,13 +51,11 @@ void main() {
       final cost = PayRunFundingCheck.totalCost(
           totalGross: 1000.0, totalEmployerContributions: 120.0);
       expect(
-        PayRunFundingCheck.shortfall(
-            totalNet: cost, availableBalance: 1120.0),
+        PayRunFundingCheck.shortfall(totalNet: cost, availableBalance: 1120.0),
         isNull,
       );
       expect(
-        PayRunFundingCheck.shortfall(
-            totalNet: cost, availableBalance: 5000.0),
+        PayRunFundingCheck.shortfall(totalNet: cost, availableBalance: 5000.0),
         isNull,
       );
     });
@@ -67,8 +65,8 @@ void main() {
     test('catches a balance that covers net but not the statutory cost', () {
       final cost = PayRunFundingCheck.totalCost(
           totalGross: 1000.0, totalEmployerContributions: 120.0);
-      final short =
-          PayRunFundingCheck.shortfall(totalNet: cost, availableBalance: 1000.0);
+      final short = PayRunFundingCheck.shortfall(
+          totalNet: cost, availableBalance: 1000.0);
       expect(short, isNotNull);
       expect(short, closeTo(120.0, 0.001));
     });

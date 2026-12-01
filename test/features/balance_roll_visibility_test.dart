@@ -23,9 +23,9 @@ void main() {
     // The default must not change: this is the whole feature when somebody IS
     // looking at the dashboard.
     await tester.pumpWidget(host(const CompactAnimatedBalance(
-      balance: 1000, currencySymbol: '₦', identity: 'acct-1')));
+        balance: 1000, currencySymbol: '₦', identity: 'acct-1')));
     await tester.pumpWidget(host(const CompactAnimatedBalance(
-      balance: 2000, currencySymbol: '₦', identity: 'acct-1')));
+        balance: 2000, currencySymbol: '₦', identity: 'acct-1')));
     await tester.pump(const Duration(milliseconds: 50));
     // It rendered and did not throw; the roll is a visual the golden cannot
     // assert here, so the source rules below pin the decision itself.
@@ -53,8 +53,8 @@ void main() {
     });
 
     test('BOTH counters consult it', () {
-      expect('_balanceIsOnScreen('.allMatches(src).length,
-          greaterThanOrEqualTo(3),
+      expect(
+          '_balanceIsOnScreen('.allMatches(src).length, greaterThanOrEqualTo(3),
           reason: 'declared once and called by AnimatedBalanceCounter AND '
               'CompactAnimatedBalance — one of the two still rolling in the '
               'background is the same bug half-fixed');

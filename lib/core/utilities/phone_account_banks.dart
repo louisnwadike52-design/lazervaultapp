@@ -26,7 +26,13 @@ class PhoneAccountBanks {
 
   /// Nigerian mobile prefixes, without the leading zero.
   static const List<String> _mobilePrefixes = [
-    '70', '71', '78', '80', '81', '90', '91',
+    '70',
+    '71',
+    '78',
+    '80',
+    '81',
+    '90',
+    '91',
   ];
 
   static const Map<String, String> _aliases = {

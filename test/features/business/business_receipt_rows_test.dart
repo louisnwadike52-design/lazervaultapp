@@ -45,8 +45,7 @@ void main() {
       expect(rows.map((e) => e.key).toList(),
           ['Description', 'Type', 'Payment method', 'Quantity', 'Customer']);
       expect(rows.first.value, '1 × House cables');
-      expect(
-          rows.firstWhere((e) => e.key == 'Payment method').value, 'cash');
+      expect(rows.firstWhere((e) => e.key == 'Payment method').value, 'cash');
     });
 
     test('a field the flow adds later still reaches the document', () {

@@ -166,7 +166,8 @@ void main() {
       for (final f in surfaces) {
         final body = code(f.readAsStringSync());
         expect(
-          body.contains('if (saved.isEmpty) ensureSavedRecipientsWarm(context);'),
+          body.contains(
+              'if (saved.isEmpty) ensureSavedRecipientsWarm(context);'),
           isTrue,
           reason: '${f.path} warms the saved-payee snapshot on mount but not '
               'on the keystroke. The mount warm-up can run before the session '

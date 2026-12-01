@@ -77,7 +77,8 @@ void main() {
       }
       // device-transfer is a separate transport from cloud-backup and is easy
       // to forget; phone-to-phone migration is exactly the case that matters.
-      final rules = read('android/app/src/main/res/xml/data_extraction_rules.xml');
+      final rules =
+          read('android/app/src/main/res/xml/data_extraction_rules.xml');
       expect(rules.contains('<device-transfer>'), isTrue,
           reason: 'excluding cloud-backup alone still lets a direct '
               'phone-to-phone transfer carry the device identity across');
@@ -85,10 +86,12 @@ void main() {
 
     test('the manifest actually points at both rule files', () {
       final m = read('android/app/src/main/AndroidManifest.xml');
-      expect(m.contains('android:fullBackupContent="@xml/backup_rules"'), isTrue,
+      expect(
+          m.contains('android:fullBackupContent="@xml/backup_rules"'), isTrue,
           reason: 'Android 11 and below use fullBackupContent');
       expect(
-          m.contains('android:dataExtractionRules="@xml/data_extraction_rules"'),
+          m.contains(
+              'android:dataExtractionRules="@xml/data_extraction_rules"'),
           isTrue,
           reason: 'Android 12+ use dataExtractionRules');
     });

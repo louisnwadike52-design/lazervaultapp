@@ -47,7 +47,8 @@ void main() {
   ];
 
   testWidgets('exactly one row is badged, and it is the viewer', (t) async {
-    await _pump(t, LeaderboardList(entries: board, currentUserName: 'Daniel Emeh'));
+    await _pump(
+        t, LeaderboardList(entries: board, currentUserName: 'Daniel Emeh'));
     expect(find.text('You'), findsOneWidget);
     // The badge must sit on Daniel's row, not merely exist somewhere.
     final you = find.text('You');
@@ -57,7 +58,8 @@ void main() {
   });
 
   testWidgets('no badge when the viewer is not on the board', (t) async {
-    await _pump(t, LeaderboardList(entries: board, currentUserName: 'Someone Else'));
+    await _pump(
+        t, LeaderboardList(entries: board, currentUserName: 'Someone Else'));
     expect(find.text('You'), findsNothing);
   });
 
@@ -66,17 +68,20 @@ void main() {
     expect(find.text('You'), findsNothing);
   });
 
-  testWidgets('an ambiguous name badges nobody rather than a stranger', (t) async {
+  testWidgets('an ambiguous name badges nobody rather than a stranger',
+      (t) async {
     final twins = [
       _entry(rank: 1, first: 'Daniel', last: 'Emeh'),
       _entry(rank: 2, first: 'Daniel', last: 'Emeh'),
     ];
-    await _pump(t, LeaderboardList(entries: twins, currentUserName: 'Daniel Emeh'));
+    await _pump(
+        t, LeaderboardList(entries: twins, currentUserName: 'Daniel Emeh'));
     expect(find.text('You'), findsNothing);
   });
 
   testWidgets('referral counts are not shown on the public board', (t) async {
-    await _pump(t, LeaderboardList(entries: board, currentUserName: 'Daniel Emeh'));
+    await _pump(
+        t, LeaderboardList(entries: board, currentUserName: 'Daniel Emeh'));
     expect(find.textContaining('referrals'), findsNothing,
         reason: 'how many people someone referred is private');
     expect(find.textContaining('5'), findsNothing,
@@ -84,7 +89,8 @@ void main() {
   });
 
   testWidgets('whitespace and case in the cached name still match', (t) async {
-    await _pump(t, LeaderboardList(entries: board, currentUserName: '  daniel emeh '));
+    await _pump(
+        t, LeaderboardList(entries: board, currentUserName: '  daniel emeh '));
     expect(find.text('You'), findsOneWidget);
   });
 }

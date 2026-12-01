@@ -103,22 +103,27 @@ void main() {
 
     testWidgets('explains money earned but not yet deposited', (t) async {
       await _pump(t, _bal(accrued: 20000, pending: 20000));
-      expect(find.textContaining('on its way to your personal wallet'), findsOneWidget);
+      expect(find.textContaining('on its way to your personal wallet'),
+          findsOneWidget);
     });
 
-    testWidgets('a discontinued programme says earned money is still paid', (t) async {
+    testWidgets('a discontinued programme says earned money is still paid',
+        (t) async {
       // The programme ending must not read as the money being taken.
       await _pump(t, _bal(active: false));
       expect(find.textContaining('still yours'), findsOneWidget);
     });
 
-    testWidgets('a discontinued programme uses the operator notice when set', (t) async {
-      await _pump(t, _bal(active: false, notice: 'Referrals closed on 31 December.'));
+    testWidgets('a discontinued programme uses the operator notice when set',
+        (t) async {
+      await _pump(
+          t, _bal(active: false, notice: 'Referrals closed on 31 December.'));
       expect(find.text('Referrals closed on 31 December.'), findsOneWidget);
       expect(find.textContaining('still yours to withdraw'), findsNothing);
     });
 
-    testWidgets('a discontinued programme with everything paid still explains itself',
+    testWidgets(
+        'a discontinued programme with everything paid still explains itself',
         (t) async {
       await _pump(t, _bal(accrued: 20000, withdrawn: 20000, active: false));
       expect(find.text('Referral bonus'), findsOneWidget);

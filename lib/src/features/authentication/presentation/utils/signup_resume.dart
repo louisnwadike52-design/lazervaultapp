@@ -166,41 +166,42 @@ import 'package:lazervault/core/utils/kyc_completion.dart';
   ({String name, Map<String, dynamic>? args}) after({
     bool? emailDone,
     bool? phoneDone,
-  }) => resolvePostLoginRoute(
-    step: null,
-    status: null,
-    email: email,
-    phone: phone,
-    hasPasscode: hasPasscode,
-    hasTransactionPin: hasTransactionPin,
-    // EVERY INPUT TRAVELS. This list used to be a SUBSET, and the two it
-    // left out both have defaults that are wrong for a chained resolve:
-    //
-    //   phoneOtpDeliverable defaults TRUE. Dropping it meant that after an
-    //   email verification the phone gate was re-decided as if SMS could be
-    //   delivered — reintroducing, on this path only, the exact loop its
-    //   own doc comment describes: a verify-phone screen for a code that
-    //   cannot be sent, skipped (the skip deliberately does not set the
-    //   flag), and asked again on every login, forever.
-    //
-    //   mustChangeCredentials defaults FALSE. That gate is deliberately
-    //   above every other one and is admitted exactly ONCE — so dropping it
-    //   here let a holder whose passcode was set by an admin walk past the
-    //   replacement step by verifying their email first.
-    //
-    // The failure mode is silent in both cases, because a dropped named
-    // argument is not an error; it is a different answer. Anything added to
-    // resolvePostLoginRoute must be added here too — see the test that
-    // asserts a chained resolve equals a direct one.
-    fromForgotPasscode: fromForgotPasscode,
-    kyc: kyc,
-    phoneVerificationRequired: phoneVerificationRequired,
-    phoneVerified: phoneDone ?? phoneVerified,
-    phoneOtpDeliverable: phoneOtpDeliverable,
-    emailVerificationRequired: emailVerificationRequired,
-    isEmailVerified: emailDone ?? isEmailVerified,
-    mustChangeCredentials: mustChangeCredentials,
-  );
+  }) =>
+      resolvePostLoginRoute(
+        step: null,
+        status: null,
+        email: email,
+        phone: phone,
+        hasPasscode: hasPasscode,
+        hasTransactionPin: hasTransactionPin,
+        // EVERY INPUT TRAVELS. This list used to be a SUBSET, and the two it
+        // left out both have defaults that are wrong for a chained resolve:
+        //
+        //   phoneOtpDeliverable defaults TRUE. Dropping it meant that after an
+        //   email verification the phone gate was re-decided as if SMS could be
+        //   delivered — reintroducing, on this path only, the exact loop its
+        //   own doc comment describes: a verify-phone screen for a code that
+        //   cannot be sent, skipped (the skip deliberately does not set the
+        //   flag), and asked again on every login, forever.
+        //
+        //   mustChangeCredentials defaults FALSE. That gate is deliberately
+        //   above every other one and is admitted exactly ONCE — so dropping it
+        //   here let a holder whose passcode was set by an admin walk past the
+        //   replacement step by verifying their email first.
+        //
+        // The failure mode is silent in both cases, because a dropped named
+        // argument is not an error; it is a different answer. Anything added to
+        // resolvePostLoginRoute must be added here too — see the test that
+        // asserts a chained resolve equals a direct one.
+        fromForgotPasscode: fromForgotPasscode,
+        kyc: kyc,
+        phoneVerificationRequired: phoneVerificationRequired,
+        phoneVerified: phoneDone ?? phoneVerified,
+        phoneOtpDeliverable: phoneOtpDeliverable,
+        emailVerificationRequired: emailVerificationRequired,
+        isEmailVerified: emailDone ?? isEmailVerified,
+        mustChangeCredentials: mustChangeCredentials,
+      );
 
   // 2. Email.
   if (email.isNotEmpty &&

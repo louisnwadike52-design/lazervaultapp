@@ -16,10 +16,9 @@ import 'package:lazervault/src/features/lock_funds/domain/entities/lock_fund_ent
 void main() {
   group('LockStatus copy for a plan awaiting approval', () {
     test('it is not described as earning', () {
-      final copy =
-          '${LockStatus.pendingApproval.displayName} '
-          '${LockStatus.pendingApproval.description}'
-              .toLowerCase();
+      final copy = '${LockStatus.pendingApproval.displayName} '
+              '${LockStatus.pendingApproval.description}'
+          .toLowerCase();
 
       // "starts earning once approved" is allowed and present; what must
       // never appear is the present tense.

@@ -88,8 +88,9 @@ void main() {
     });
 
     test('only the difference is bought', () {
-      expect(has(screen, 'final shortfall = wanted - holding.quantity;'),
-          isTrue, reason: 'what the customer already holds is left alone');
+      expect(
+          has(screen, 'final shortfall = wanted - holding.quantity;'), isTrue,
+          reason: 'what the customer already holds is left alone');
       expect(has(screen, 'if (shortfall <= 0) return true;'), isTrue);
     });
 
@@ -116,8 +117,7 @@ void main() {
       // balance and auto-select something else, so the top-up path could
       // never be reached.
       expect(
-          has(screen,
-              'sendable.any((h) => h.cryptoId == _selected!.cryptoId)'),
+          has(screen, 'sendable.any((h) => h.cryptoId == _selected!.cryptoId)'),
           isTrue);
       expect(
           has(screen,

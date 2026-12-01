@@ -34,7 +34,8 @@ void main() {
   test('an announcement whose expiry has passed is refused', () {
     final past = DateTime.now().toUtc().subtract(const Duration(days: 1));
     expect(
-      svc.parseAnnouncement(_json({...base, 'expires_at': past.toIso8601String()})),
+      svc.parseAnnouncement(
+          _json({...base, 'expires_at': past.toIso8601String()})),
       isNull,
     );
   });
@@ -42,8 +43,8 @@ void main() {
   test('an announcement with a future expiry still shows', () {
     // The feature must keep working for a real migration.
     final future = DateTime.now().toUtc().add(const Duration(days: 7));
-    final ann =
-        svc.parseAnnouncement(_json({...base, 'expires_at': future.toIso8601String()}));
+    final ann = svc.parseAnnouncement(
+        _json({...base, 'expires_at': future.toIso8601String()}));
     expect(ann, isNotNull);
     expect(ann!.version, 1);
     expect(ann.title, 'Your account details have changed');
@@ -60,8 +61,8 @@ void main() {
   test('version 0 is still refused regardless of expiry', () {
     final future = DateTime.now().toUtc().add(const Duration(days: 7));
     expect(
-      svc.parseAnnouncement(
-          _json({...base, 'version': 0, 'expires_at': future.toIso8601String()})),
+      svc.parseAnnouncement(_json(
+          {...base, 'version': 0, 'expires_at': future.toIso8601String()})),
       isNull,
     );
   });

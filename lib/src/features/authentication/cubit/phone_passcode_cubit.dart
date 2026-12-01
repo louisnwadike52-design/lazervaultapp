@@ -92,6 +92,7 @@ class PhonePasscodeCubit extends Cubit<PhonePasscodeState> {
   // is then verified (so the verify code is sent at the right moment).
   String _firstName = '';
   String _lastName = '';
+
   /// Optional; empty for most people. Never gates the submit.
   String _middleName = '';
   String? _dateOfBirth;

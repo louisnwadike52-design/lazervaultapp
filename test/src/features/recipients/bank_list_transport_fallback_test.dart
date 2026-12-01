@@ -153,7 +153,8 @@ void main() {
         reason: 'a list without its rail cannot be invalidated after a switch');
   });
 
-  test('both transports failing falls back to the bundled list, not an empty '
+  test(
+      'both transports failing falls back to the bundled list, not an empty '
       'picker', () async {
     final grpc = _FakeGrpc(result: _nomba, throws: Exception('down'));
     final rest = _FakeRest(result: _nomba, throws: Exception('404'));

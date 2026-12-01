@@ -33,10 +33,8 @@ void main() {
 
   /// Strips `//` comments, so the explanations above each fix — which quote
   /// the old calls by name — cannot fail the test that enforces them.
-  String code(String src) => src
-      .split('\n')
-      .where((l) => !l.trimLeft().startsWith('//'))
-      .join('\n');
+  String code(String src) =>
+      src.split('\n').where((l) => !l.trimLeft().startsWith('//')).join('\n');
 
   test('no websocket sink is written to directly', () {
     final offenders = <String>[];
@@ -65,7 +63,8 @@ void main() {
     for (final f in dartFiles) {
       if (f.path.endsWith('core/network/ws_safe.dart')) continue;
       final src = code(f.readAsStringSync());
-      final dials = RegExp(r'\bIOWebSocketChannel\.connect\(|\bWebSocketChannel\.connect\(')
+      final dials = RegExp(
+              r'\bIOWebSocketChannel\.connect\(|\bWebSocketChannel\.connect\(')
           .allMatches(src)
           .length;
       if (dials == 0) continue;
@@ -111,9 +110,12 @@ void main() {
     final src = File('lib/core/network/ws_safe.dart').readAsStringSync();
     // Every public entry point must have a catch. A wrapper that throws is
     // worse than no wrapper, because every call site has stopped guarding.
-    for (final fn in ['bool wsSend(', 'Future<void> wsClose(',
-                      'Future<WsConnectResult> wsAwaitReady(',
-                      'Future<WsConnectResult> wsConnect(']) {
+    for (final fn in [
+      'bool wsSend(',
+      'Future<void> wsClose(',
+      'Future<WsConnectResult> wsAwaitReady(',
+      'Future<WsConnectResult> wsConnect('
+    ]) {
       expect(src.contains(fn), isTrue, reason: '$fn is gone from ws_safe.dart');
     }
     expect('} catch ('.allMatches(src).length, greaterThanOrEqualTo(4),

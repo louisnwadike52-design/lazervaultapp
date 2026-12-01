@@ -75,7 +75,9 @@ void main() {
     addTearDown(tester.view.reset);
 
     await _pump(tester, [
-      _r(name: 'Oluwaseunfunmi Adebayo-Oyelaran Chukwuemeka', bank: 'Guaranty Trust Bank Plc')
+      _r(
+          name: 'Oluwaseunfunmi Adebayo-Oyelaran Chukwuemeka',
+          bank: 'Guaranty Trust Bank Plc')
     ]);
     expect(tester.takeException(), isNull);
   });

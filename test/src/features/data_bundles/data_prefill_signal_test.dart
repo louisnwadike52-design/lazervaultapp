@@ -4,7 +4,8 @@ import 'package:lazervault/src/features/data_bundles/presentation/widgets/data_p
 void main() {
   setUp(DataPrefillSignal.consume);
 
-  test('an empty request is not emitted — nothing should listen for nothing', () {
+  test('an empty request is not emitted — nothing should listen for nothing',
+      () {
     final before = DataPrefillSignal.revision.value;
     DataPrefillSignal.emit(const DataPrefillRequest());
     expect(DataPrefillSignal.revision.value, before);
@@ -14,7 +15,8 @@ void main() {
   test('a request with only a plan id still counts — the bundle IS the repeat',
       () {
     final before = DataPrefillSignal.revision.value;
-    DataPrefillSignal.emit(const DataPrefillRequest(planId: 'mtn-social-150mb'));
+    DataPrefillSignal.emit(
+        const DataPrefillRequest(planId: 'mtn-social-150mb'));
     expect(DataPrefillSignal.revision.value, before + 1);
     expect(DataPrefillSignal.pending?.planId, 'mtn-social-150mb');
   });
@@ -43,7 +45,8 @@ void main() {
     expect(DataPrefillSignal.pending, isNull);
   });
 
-  test('a pending request SURVIVES until consumed, which is what lets a '
+  test(
+      'a pending request SURVIVES until consumed, which is what lets a '
       'late-mounted quick-buy collect it', () {
     // The International-tab case: the signal is bumped with no quick-buy
     // listening, the home screen switches the tab, and the widget that mounts

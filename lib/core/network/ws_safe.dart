@@ -193,7 +193,8 @@ Future<WsConnectResult> wsConnect(
     // do not leak. This itself must not throw — the channel we are discarding
     // is the one that just failed.
     await wsClose(channel, context: context);
-    debugPrint('[ws] connect failed${context == null ? '' : ' ($context)'}: $e');
+    debugPrint(
+        '[ws] connect failed${context == null ? '' : ' ($context)'}: $e');
     return WsConnectResult._(null, e);
   }
 }

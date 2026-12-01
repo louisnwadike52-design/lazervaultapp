@@ -39,7 +39,8 @@ void main() {
     });
   });
 
-  group('upIsAcceptablePitchLink — this gets opened on the FUNDER\'s device', () {
+  group('upIsAcceptablePitchLink — this gets opened on the FUNDER\'s device',
+      () {
     test('ordinary web addresses pass', () {
       for (final u in [
         'https://youtu.be/dQw4w9WgXcQ',

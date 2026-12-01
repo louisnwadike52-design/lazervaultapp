@@ -59,15 +59,27 @@ void main() {
     // what the app refuses we are back to paying for rejected payouts.
     test('the same junk tokens are rejected on both sides', () {
       for (final junk in [
-        'n/a', 'na', 'none', 'null', 'nil', '-', '--', 'unknown',
-        'not applicable', 'string', 'test', 'xxx', 'xxxx',
+        'n/a',
+        'na',
+        'none',
+        'null',
+        'nil',
+        '-',
+        '--',
+        'unknown',
+        'not applicable',
+        'string',
+        'test',
+        'xxx',
+        'xxxx',
       ]) {
         expect(isPlaceholderValue(junk, 'City'), isTrue, reason: junk);
       }
     });
 
     test('punctuation and spacing are ignored when comparing to the label', () {
-      expect(isPlaceholderValue('  STREET_ADDRESS  ', 'Street address'), isTrue);
+      expect(
+          isPlaceholderValue('  STREET_ADDRESS  ', 'Street address'), isTrue);
       expect(isPlaceholderValue('street.address', 'Street address'), isTrue);
     });
   });
@@ -101,8 +113,8 @@ void main() {
 
     test('wrong shapes explain the format', () {
       expect(senderIdError('1234567', 'ID_CARD', 'NG'), contains('11 digits'));
-      expect(senderIdError('012345678', 'PASSPORT', 'NG'),
-          contains('one letter'));
+      expect(
+          senderIdError('012345678', 'PASSPORT', 'NG'), contains('one letter'));
     });
 
     test('foreign nationals are not held to Nigerian formats', () {

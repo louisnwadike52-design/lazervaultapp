@@ -33,8 +33,7 @@ void main() {
       expect(
         ng.validateNationalNumber('7911123456'),
         isNotNull,
-        reason:
-            'a UK number must not be accepted as Nigerian merely '
+        reason: 'a UK number must not be accepted as Nigerian merely '
             'because it is the right length',
       );
     });
@@ -94,8 +93,7 @@ void main() {
     expect(
       src.contains('isTrunkAndNsn ? raw.substring(1) : raw'),
       isTrue,
-      reason:
-          'sign_up.dart must strip the trunk 0 it just accepted before '
+      reason: 'sign_up.dart must strip the trunk 0 it just accepted before '
           'handing the number to the shared validator',
     );
   });
@@ -113,8 +111,7 @@ void main() {
       expect(
         src.contains('validateNationalNumber'),
         isTrue,
-        reason:
-            '$p takes a phone number and must validate it against the '
+        reason: '$p takes a phone number and must validate it against the '
             'selected country, prefix included — a length check alone lets '
             'a UK number through as Nigerian',
       );

@@ -132,8 +132,8 @@ class BvnLookupHttpService {
       if (resp.statusCode < 200 || resp.statusCode >= 300) {
         return BvnLookupResult(
           ok: false,
-          code: _orElse(jsonString(decoded, 'errorcode'),
-              'PROVIDER_UNAVAILABLE'),
+          code:
+              _orElse(jsonString(decoded, 'errorcode'), 'PROVIDER_UNAVAILABLE'),
           message: _orElse(jsonString(decoded, 'errormessage'),
               'Identity verification is temporarily unavailable.'),
         );
@@ -187,12 +187,15 @@ class BvnLookupHttpService {
     required String lastName,
     required String dateOfBirth,
   }) =>
-      _post('complete', {
-        'otp': otp,
-        'first_name': firstName,
-        'last_name': lastName,
-        'date_of_birth': dateOfBirth,
-      }, op: 'complete');
+      _post(
+          'complete',
+          {
+            'otp': otp,
+            'first_name': firstName,
+            'last_name': lastName,
+            'date_of_birth': dateOfBirth,
+          },
+          op: 'complete');
 }
 
 /// _orElse keeps a fallback for the genuinely-absent case without letting an

@@ -37,7 +37,8 @@ void main() {
         'insurance_buy',
         'exchange_convert',
       ]) {
-        expect(isTrackableReceiptType(t), isFalse, reason: '$t should NOT track');
+        expect(isTrackableReceiptType(t), isFalse,
+            reason: '$t should NOT track');
       }
     });
   });
@@ -126,7 +127,14 @@ void main() {
       // `scheduled` has not run yet, so it is emphatically not terminal.
       // An unrecognised status stays non-terminal too: keep watching rather
       // than freeze a card on a state nobody has taught us about.
-      for (final s in ['pending', 'processing', 'scheduled', 'queued', '', 'weird_new_state']) {
+      for (final s in [
+        'pending',
+        'processing',
+        'scheduled',
+        'queued',
+        '',
+        'weird_new_state'
+      ]) {
         final e = TransferStatusEvent.fromJson({'status': s});
         expect(e.isTerminal, isFalse, reason: '$s should NOT be terminal');
       }

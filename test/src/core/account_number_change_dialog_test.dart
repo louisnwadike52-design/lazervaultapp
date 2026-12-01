@@ -102,8 +102,10 @@ void main() {
       // The coordination only works if each modal is awaited. A forgotten
       // `await` lets the next one open on top of the one still on screen,
       // which is the exact failure the ordering above exists to prevent.
-      expect(source, contains('await AccountUpdateAnnouncementService.instance'),
-          reason: 'the broadcast must be awaited, or the KYC prompt stacks on it');
+      expect(
+          source, contains('await AccountUpdateAnnouncementService.instance'),
+          reason:
+              'the broadcast must be awaited, or the KYC prompt stacks on it');
       // The KYC prompt is NO LONGER IN THIS CHAIN (removed 2026-11-10), so
       // there is nothing here to await. It fired on arrival at the dashboard
       // — the one moment it cannot be acted on, because the customer has just

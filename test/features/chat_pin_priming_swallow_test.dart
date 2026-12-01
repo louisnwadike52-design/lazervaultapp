@@ -27,8 +27,10 @@ Map<String, dynamic> _legacyPrompt({String txId = 'tx-live'}) => {
       'transaction_type': 'transfer',
       'amount': '2000',
       'currency': 'NGN',
-      'expires_at':
-          DateTime.now().toUtc().add(const Duration(minutes: 5)).toIso8601String(),
+      'expires_at': DateTime.now()
+          .toUtc()
+          .add(const Duration(minutes: 5))
+          .toIso8601String(),
     };
 
 Map<String, dynamic> _authoritativePrompt({
@@ -225,7 +227,8 @@ void main() {
   });
 
   test('both fields are required before the authoritative path is taken', () {
-    expect(ChatPinAutoOpener.hasAuthoritativeOrdering(_legacyPrompt()), isFalse);
+    expect(
+        ChatPinAutoOpener.hasAuthoritativeOrdering(_legacyPrompt()), isFalse);
     expect(
       ChatPinAutoOpener.hasAuthoritativeOrdering({
         ..._legacyPrompt(),
@@ -255,8 +258,7 @@ void main() {
     expect(ChatPinAutoOpener.seqOf(const {}), 0);
   });
 
-  testWidgets(
-      'REGRESSION: two services minting the SAME seq both open the pad',
+  testWidgets('REGRESSION: two services minting the SAME seq both open the pad',
       (tester) async {
     // Each chat service (transfers, commerce, accounts…) mints prompt_seq from
     // its own counter, so one conversation routed across two of them can see
@@ -300,7 +302,8 @@ void main() {
     );
     await tester.pump();
     expect(opener.debugOpenCounts['tx-after-restart'], 1,
-        reason: 'a restarted service rewinds its counter; the pad must still open');
+        reason:
+            'a restarted service rewinds its counter; the pad must still open');
 
     // And a rebuild of one of them still must NOT reopen it.
     opener.sync(

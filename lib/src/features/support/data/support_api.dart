@@ -254,9 +254,8 @@ class SupportApi {
   /// this screen exists for.
   Future<SupportSettings> supportSettings() async {
     try {
-      final res = await _send(() async => http.get(
-          _uri('/api/v1/support/settings'),
-          headers: await _headers()));
+      final res = await _send(() async => http
+          .get(_uri('/api/v1/support/settings'), headers: await _headers()));
       if (res.statusCode != 200) return const SupportSettings();
       final body = jsonDecode(res.body);
       if (body is! Map) return const SupportSettings();

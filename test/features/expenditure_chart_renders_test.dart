@@ -63,8 +63,8 @@ void main() {
 
     for (final type in ExpenditureChartType.values) {
       testWidgets('${type.name} paints', (tester) async {
-        await tester.pumpWidget(
-            chart(type, points: points, cats: cats, total: 74800));
+        await tester
+            .pumpWidget(chart(type, points: points, cats: cats, total: 74800));
         await tester.pumpAndSettle(const Duration(milliseconds: 400));
         expect(tester.takeException(), isNull);
       });
@@ -108,8 +108,8 @@ void main() {
       ExpenditureChartType.bar,
     ]) {
       testWidgets('${type.name} paints on an all-zero series', (tester) async {
-        await tester.pumpWidget(
-            chart(type, points: points, cats: const [], total: 0));
+        await tester
+            .pumpWidget(chart(type, points: points, cats: const [], total: 0));
         await tester.pumpAndSettle(const Duration(milliseconds: 400));
         expect(tester.takeException(), isNull);
       });

@@ -47,8 +47,7 @@ void main() {
 
     test('rubbish is rejected rather than coerced', () {
       for (final raw in ['', 'abc', '0', '080', '080336094891234', null]) {
-        expect(PhoneAccountBanks.normaliseMobile(raw), isNull,
-            reason: '$raw');
+        expect(PhoneAccountBanks.normaliseMobile(raw), isNull, reason: '$raw');
       }
     });
   });
@@ -69,8 +68,8 @@ void main() {
     test('an unnamed phone number offers BOTH banks', () {
       // A phone number cannot tell an OPay account from a PalmPay one, and
       // choosing on the customer's behalf is unrecoverable.
-      expect(PhoneAccountBanks.candidatesFor('07033609489'),
-          ['OPay', 'PalmPay']);
+      expect(
+          PhoneAccountBanks.candidatesFor('07033609489'), ['OPay', 'PalmPay']);
     });
 
     test('a named bank is not second-guessed', () {
@@ -89,10 +88,23 @@ void main() {
   group('the Dart and Python rules agree', () {
     // Skipped where python3 is unavailable rather than silently passing.
     const cases = [
-      '08033609489', '8033609489', '+2348033609489', '2348033609489',
-      '0803 360 9489', '7033609489', '1234567890', '0123456789',
-      '2234567890', '', 'abc', '080', '09011111111', '07111111111',
-      '06011111111', '05011111111', '080336094891234',
+      '08033609489',
+      '8033609489',
+      '+2348033609489',
+      '2348033609489',
+      '0803 360 9489',
+      '7033609489',
+      '1234567890',
+      '0123456789',
+      '2234567890',
+      '',
+      'abc',
+      '080',
+      '09011111111',
+      '07111111111',
+      '06011111111',
+      '05011111111',
+      '080336094891234',
     ];
 
     test('normalisation matches case for case', () {

@@ -41,8 +41,7 @@ String humanDobFromIso(String? iso) {
 ///
 /// Kept here beside the display form so the two can never drift — every call
 /// site that shows a date also has to submit one.
-String isoDob(DateTime d) =>
-    '${d.year.toString().padLeft(4, '0')}-'
+String isoDob(DateTime d) => '${d.year.toString().padLeft(4, '0')}-'
     '${d.month.toString().padLeft(2, '0')}-'
     '${d.day.toString().padLeft(2, '0')}';
 

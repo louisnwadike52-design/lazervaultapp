@@ -84,8 +84,7 @@ void main() {
       expect((t.arguments as Map)['crowdfundId'], 'cf-77');
     });
 
-    test('with no campaign id it falls back to the list, never to nothing',
-        () {
+    test('with no campaign id it falls back to the list, never to nothing', () {
       final t = NotificationRouteResolver.resolve('crowdfund', const {});
       expect(t, isNotNull);
       expect(t!.route, AppRoutes.crowdfundList);
@@ -229,12 +228,27 @@ void main() {
     // The contribution lifecycle. Each carries a contribution id, which is
     // what makes it land on the circle rather than on the group.
     ('group_funds_esusu_started', {'contribution_id': 'c1', 'group_id': 'g1'}),
-    ('group_funds_esusu_invite_lapsed', {'contribution_id': 'c1', 'group_id': 'g1'}),
+    (
+      'group_funds_esusu_invite_lapsed',
+      {'contribution_id': 'c1', 'group_id': 'g1'}
+    ),
     ('group_contribution_created', {'contribution_id': 'c1', 'group_id': 'g1'}),
-    ('group_contribution_member_added', {'contribution_id': 'c1', 'group_id': 'g1'}),
-    ('group_contribution_members_added', {'contribution_id': 'c1', 'group_id': 'g1'}),
-    ('group_funds_rotation_your_turn', {'contribution_id': 'c1', 'group_id': 'g1'}),
-    ('group_funds_rotation_advanced', {'contribution_id': 'c1', 'group_id': 'g1'}),
+    (
+      'group_contribution_member_added',
+      {'contribution_id': 'c1', 'group_id': 'g1'}
+    ),
+    (
+      'group_contribution_members_added',
+      {'contribution_id': 'c1', 'group_id': 'g1'}
+    ),
+    (
+      'group_funds_rotation_your_turn',
+      {'contribution_id': 'c1', 'group_id': 'g1'}
+    ),
+    (
+      'group_funds_rotation_advanced',
+      {'contribution_id': 'c1', 'group_id': 'g1'}
+    ),
     ('escrow_funded', {}),
     ('escrow_released', {}),
   ];

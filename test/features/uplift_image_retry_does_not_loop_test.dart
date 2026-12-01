@@ -66,7 +66,8 @@ void main() {
             'row the user has already scrolled away');
     final dispose = bodyOf('void dispose() {', src);
     expect(dispose, contains('_retryTimer?.cancel();'));
-    final didUpdate = bodyOf('void didUpdateWidget(covariant UpRemoteImage', src);
+    final didUpdate =
+        bodyOf('void didUpdateWidget(covariant UpRemoteImage', src);
     expect(didUpdate, contains('_retryTimer?.cancel();'),
         reason: 'a new url must not inherit the previous one\'s pending retry');
     expect(didUpdate, contains('_retryPending = false;'));

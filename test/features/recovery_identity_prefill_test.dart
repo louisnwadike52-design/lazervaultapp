@@ -81,7 +81,9 @@ void main() {
 
       test('${f.key} hides the escape once unlocked', () {
         final src = read(f.value);
-        expect(src.contains('if (!_identityLocked) return const SizedBox.shrink();'),
+        expect(
+            src.contains(
+                'if (!_identityLocked) return const SizedBox.shrink();'),
             isTrue,
             reason: 'it has done its job — leaving it invites a change nobody '
                 'needed');

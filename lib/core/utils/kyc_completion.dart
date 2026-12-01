@@ -307,8 +307,8 @@ class KycLoginGate {
       isRequired: FeatureFlags.isKycRequired,
       // A mirrored reading must not be able to refuse someone the dashboard.
       // It is good enough to ASK with and not good enough to BLOCK on.
-      fromMirror: resolveKycState(status: kycStatus, tier: kycTier) ==
-          KycState.unknown,
+      fromMirror:
+          resolveKycState(status: kycStatus, tier: kycTier) == KycState.unknown,
     );
   }
 
@@ -322,13 +322,11 @@ class KycLoginGate {
   /// Requires BOTH an admin who asked for it and a holder who has not done it.
   /// With the setting off this is always false and verification is asked for by
   /// the dismissible prompt instead.
-  bool get blocksDashboard =>
-      isRequired && state.shouldPrompt && !fromMirror;
+  bool get blocksDashboard => isRequired && state.shouldPrompt && !fromMirror;
 
   /// True when the dismissible once-per-login prompt should be shown.
   ///
   /// The complement of [blocksDashboard] among holders who need to verify: if
   /// the hard gate is on, the user never reaches a dashboard to be prompted on.
-  bool get shouldPromptOnDashboard =>
-      !blocksDashboard && state.shouldPrompt;
+  bool get shouldPromptOnDashboard => !blocksDashboard && state.shouldPrompt;
 }

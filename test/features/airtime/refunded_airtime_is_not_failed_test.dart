@@ -98,8 +98,8 @@ void main() {
     });
 
     test('an empty or "none" source is not a refund', () {
-      expect(tx(metadata: const {'refund_source': ''}).hasRefundActivity,
-          isFalse);
+      expect(
+          tx(metadata: const {'refund_source': ''}).hasRefundActivity, isFalse);
       expect(tx(metadata: const {'refund_source': 'none'}).hasRefundActivity,
           isFalse);
       expect(tx(metadata: const {'refund_source': '   '}).hasRefundActivity,

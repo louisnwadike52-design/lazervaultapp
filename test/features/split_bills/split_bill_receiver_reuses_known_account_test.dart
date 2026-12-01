@@ -33,8 +33,7 @@ void main() {
 
   String bodyOf(String signature) {
     final i = src.indexOf(signature);
-    expect(i, greaterThan(-1),
-        reason: '$signature moved; re-point this guard');
+    expect(i, greaterThan(-1), reason: '$signature moved; re-point this guard');
     // Far enough to cover either method without running into the next region.
     final end = (i + 2600).clamp(0, src.length);
     return src.substring(i, end);

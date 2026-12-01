@@ -19,9 +19,9 @@ void main() {
     screen = File(
             'lib/src/features/authentication/presentation/views/phone_email_verification_screen.dart')
         .readAsStringSync();
-    cubit = File(
-            'lib/src/features/authentication/cubit/phone_passcode_cubit.dart')
-        .readAsStringSync();
+    cubit =
+        File('lib/src/features/authentication/cubit/phone_passcode_cubit.dart')
+            .readAsStringSync();
     repo = File(
             'lib/src/features/authentication/data/repositories/auth_repository.dart')
         .readAsStringSync();
@@ -73,7 +73,8 @@ void main() {
 
     test('a FAILURE does not advance, and clears the marker', () {
       expect(
-        screen.contains('if (_awaitingEmailChange && state is PhonePasscodeFailure)'),
+        screen.contains(
+            'if (_awaitingEmailChange && state is PhonePasscodeFailure)'),
         isTrue,
         reason: 'a refused change must leave the user on the field they are '
             'editing, and must not leave the marker set for the next state',
@@ -82,7 +83,8 @@ void main() {
   });
 
   test('the repository talks to the fenced server path', () {
-    expect(repo.contains('RequestEmailVerificationRequest(email: email)'), isTrue,
+    expect(
+        repo.contains('RequestEmailVerificationRequest(email: email)'), isTrue,
         reason: 'the email must actually be sent — the server ignored this '
             'field for years and resent to the stored address');
     expect(cubit.contains('_authRepository.changeSignupEmail(email: email)'),

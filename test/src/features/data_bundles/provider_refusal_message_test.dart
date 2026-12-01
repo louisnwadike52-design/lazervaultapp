@@ -53,7 +53,8 @@ void main() {
     });
 
     test('absent key means nothing to show', () {
-      final p = purchase(status: 'failed', metadata: jsonEncode({'plan_label': 'x'}));
+      final p =
+          purchase(status: 'failed', metadata: jsonEncode({'plan_label': 'x'}));
       expect(p.metadataMap['provider_message'], isNull);
     });
 

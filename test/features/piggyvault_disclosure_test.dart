@@ -42,13 +42,14 @@ void main() {
     final footer = File(
             'lib/src/features/lock_funds/presentation/widgets/piggyvault_disclosure_footer.dart')
         .readAsStringSync();
-    final sheet =
-        File('lib/core/widgets/partner_disclosure_sheet.dart').readAsStringSync();
+    final sheet = File('lib/core/widgets/partner_disclosure_sheet.dart')
+        .readAsStringSync();
 
     test('no partner name is compiled into the app any more', () {
       final code = footer
           .split('\n')
-          .where((l) => !l.trimLeft().startsWith('//') && !l.trimLeft().startsWith('///'))
+          .where((l) =>
+              !l.trimLeft().startsWith('//') && !l.trimLeft().startsWith('///'))
           .join('\n');
       expect(code.toLowerCase().contains('swiftlynx'), isFalse,
           reason: 'the attribution comes from piggyvault_provider_text');

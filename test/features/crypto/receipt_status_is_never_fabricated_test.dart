@@ -53,9 +53,8 @@ void main() {
         // A ternary that CHOOSES a terminal value from real state is correct —
         // that is what crypto_confirmation_screen and swap_flow_dispatcher do.
         // The whole expression may wrap, so look at a small window.
-        final window = lines
-            .sublist(i, (i + 4).clamp(0, lines.length))
-            .join(' ');
+        final window =
+            lines.sublist(i, (i + 4).clamp(0, lines.length)).join(' ');
         final derived = window.contains('?') ||
             window.contains('mapBackendCryptoTxStatus') ||
             window.contains('_isTerminal');

@@ -19,10 +19,8 @@ void main() {
     return f.readAsStringSync();
   }
 
-  String code(String src) => src
-      .split('\n')
-      .where((l) => !l.trimLeft().startsWith('//'))
-      .join('\n');
+  String code(String src) =>
+      src.split('\n').where((l) => !l.trimLeft().startsWith('//')).join('\n');
 
   const screen =
       'lib/src/features/authentication/presentation/views/forgot_passcode_phone_screen.dart';
@@ -45,8 +43,10 @@ void main() {
     test('the server decides the channel and the app parses it back', () {
       // Unknown/empty must mean phone: that is what every build before this
       // one did, and an older backend sends nothing.
-      expect(ResetDeliveryChannel.fromWire('email'), ResetDeliveryChannel.email);
-      expect(ResetDeliveryChannel.fromWire('EMAIL'), ResetDeliveryChannel.email);
+      expect(
+          ResetDeliveryChannel.fromWire('email'), ResetDeliveryChannel.email);
+      expect(
+          ResetDeliveryChannel.fromWire('EMAIL'), ResetDeliveryChannel.email);
       expect(ResetDeliveryChannel.fromWire('sms'), ResetDeliveryChannel.phone);
       expect(ResetDeliveryChannel.fromWire(''), ResetDeliveryChannel.phone);
       expect(ResetDeliveryChannel.fromWire(null), ResetDeliveryChannel.phone);
@@ -81,7 +81,9 @@ void main() {
 
     test('typing an email moves the selector to Email', () {
       final src = code(read(screen));
-      expect(src.contains('final detectedChannel = type == LoginIdentifierType.email'),
+      expect(
+          src.contains(
+              'final detectedChannel = type == LoginIdentifierType.email'),
           isTrue,
           reason: 'pasting an address into phone mode is a clear instruction; '
               'requiring a second tap for it to be honoured is the gap that '
@@ -117,9 +119,7 @@ void main() {
 
     test('the copy names the real destination', () {
       final src = code(read(screen));
-      expect(
-          src.contains(
-              "'Enter the 6-digit code we sent to \$destination.'"),
+      expect(src.contains("'Enter the 6-digit code we sent to \$destination.'"),
           isTrue,
           reason: 'the OTP step told every user to check their phone');
       expect(src.contains('the phone on your account to confirm'), isFalse,

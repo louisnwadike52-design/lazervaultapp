@@ -191,8 +191,8 @@ class _PartnerDisclosureSheetState extends State<_PartnerDisclosureSheet> {
               ),
             Expanded(
               child: ClipRRect(
-                borderRadius: BorderRadius.vertical(
-                    bottom: Radius.circular(20.r)),
+                borderRadius:
+                    BorderRadius.vertical(bottom: Radius.circular(20.r)),
                 child: _failed
                     ? _ErrorBody(
                         onRetry: () => _controller.reload(),
@@ -250,7 +250,8 @@ class _ErrorBody extends StatelessWidget {
               'We could not load this just now.',
               textAlign: TextAlign.center,
               style: GoogleFonts.inter(
-                  color: Colors.white, fontSize: 14.sp,
+                  color: Colors.white,
+                  fontSize: 14.sp,
                   fontWeight: FontWeight.w600),
             ),
             SizedBox(height: 6.h),
@@ -264,7 +265,8 @@ class _ErrorBody extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                TextButton(onPressed: onOpen, child: const Text('Open in browser')),
+                TextButton(
+                    onPressed: onOpen, child: const Text('Open in browser')),
                 SizedBox(width: 8.w),
                 ElevatedButton(
                   onPressed: onRetry,

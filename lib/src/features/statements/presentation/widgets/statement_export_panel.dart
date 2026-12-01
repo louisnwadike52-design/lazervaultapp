@@ -231,7 +231,7 @@ class _StatementExportPanelState extends State<StatementExportPanel> {
       // downloaded" with Open / Share / Print on it. The snackbar said the
       // same thing a second time, landing ON TOP of that sheet and covering
       // the actions it was announcing.
-      
+
       _showActions(localPath, statement.format);
     } catch (e) {
       if (!mounted) return;
@@ -249,7 +249,8 @@ class _StatementExportPanelState extends State<StatementExportPanel> {
       // Showing this as an error taught the user the feature was broken when
       // all that happened is their phone has no CSV viewer.
       if (mounted) {
-        LVSnackbar.showInfo(title: 'Opened the share sheet', message: e.message);
+        LVSnackbar.showInfo(
+            title: 'Opened the share sheet', message: e.message);
       }
     } catch (e) {
       if (mounted) LVSnackbar.showErrorFor(e, context: 'open your statement');
@@ -285,15 +286,15 @@ class _StatementExportPanelState extends State<StatementExportPanel> {
   /// currency and last-4 come from the account summary that is already loaded
   /// to draw the picker, and both are omitted rather than faked when absent.
   String _statementFilename(StatementEntity statement) {
-    String d(DateTime t) =>
-        '${t.year.toString().padLeft(4, '0')}-'
+    String d(DateTime t) => '${t.year.toString().padLeft(4, '0')}-'
         '${t.month.toString().padLeft(2, '0')}-'
         '${t.day.toString().padLeft(2, '0')}';
 
     final parts = <String>['Lazervault', 'Statement'];
     final account = _summaryFor(statement.accountId);
     if (account != null) {
-      if (account.currency.isNotEmpty) parts.add(account.currency.toUpperCase());
+      if (account.currency.isNotEmpty)
+        parts.add(account.currency.toUpperCase());
       if (account.accountNumberLast4.isNotEmpty) {
         parts.add(account.accountNumberLast4);
       }

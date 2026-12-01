@@ -73,33 +73,33 @@ void main() {
       // Swept across BOTH placements: the invariant "no service is lost or
       // duplicated" has to hold whether or not the control takes a cell.
       for (var reservesCell in [true, false])
-      for (var itemsPerPage in [2, 3, 4, 12]) {
-        for (var n = 0; n <= 60; n++) {
-          final sizes =
-              quickServicePageSizes(n, itemsPerPage, reservesCell: reservesCell);
-          expect(sizes.fold<int>(0, (a, b) => a + b), n,
-              reason: 'n=$n perPage=$itemsPerPage lost or duplicated a '
-                  'service: $sizes');
-          for (final s in sizes) {
-            expect(s, greaterThan(0),
-                reason: 'n=$n perPage=$itemsPerPage produced an empty page, '
-                    'which renders as a blank carousel slide: $sizes');
-            expect(s, lessThanOrEqualTo(itemsPerPage),
-                reason: 'n=$n perPage=$itemsPerPage overfilled a page: '
-                    '$sizes');
-          }
-          // Page one leaves room for the tile exactly when the tile is DRAWN
-          // in the grid — placement, not merely "is there another page".
-          if (sizes.isNotEmpty) {
-            final expectFirst =
-                (reservesCell && showsMoreTile(n, itemsPerPage))
-                    ? itemsPerPage - 1
-                    : (n < itemsPerPage ? n : itemsPerPage);
-            expect(sizes.first, expectFirst,
-                reason: 'n=$n perPage=$itemsPerPage mis-sized page one');
+        for (var itemsPerPage in [2, 3, 4, 12]) {
+          for (var n = 0; n <= 60; n++) {
+            final sizes = quickServicePageSizes(n, itemsPerPage,
+                reservesCell: reservesCell);
+            expect(sizes.fold<int>(0, (a, b) => a + b), n,
+                reason: 'n=$n perPage=$itemsPerPage lost or duplicated a '
+                    'service: $sizes');
+            for (final s in sizes) {
+              expect(s, greaterThan(0),
+                  reason: 'n=$n perPage=$itemsPerPage produced an empty page, '
+                      'which renders as a blank carousel slide: $sizes');
+              expect(s, lessThanOrEqualTo(itemsPerPage),
+                  reason: 'n=$n perPage=$itemsPerPage overfilled a page: '
+                      '$sizes');
+            }
+            // Page one leaves room for the tile exactly when the tile is DRAWN
+            // in the grid — placement, not merely "is there another page".
+            if (sizes.isNotEmpty) {
+              final expectFirst =
+                  (reservesCell && showsMoreTile(n, itemsPerPage))
+                      ? itemsPerPage - 1
+                      : (n < itemsPerPage ? n : itemsPerPage);
+              expect(sizes.first, expectFirst,
+                  reason: 'n=$n perPage=$itemsPerPage mis-sized page one');
+            }
           }
         }
-      }
     });
   });
 
@@ -149,25 +149,25 @@ void main() {
       // and another to serviceIndexAt is precisely how a reorder drag comes to
       // move the wrong service.
       for (var reservesCell in [true, false])
-      for (var itemsPerPage in [2, 3, 4, 12]) {
-        for (var n = 1; n <= 40; n++) {
-          final sizes =
-              quickServicePageSizes(n, itemsPerPage, reservesCell: reservesCell);
-          final more = reservesCell && showsMoreTile(n, itemsPerPage);
-          final seen = <int>[];
-          for (var p = 0; p < sizes.length; p++) {
-            for (var i = 0; i < sizes[p]; i++) {
-              seen.add(serviceIndexAt(p, i, itemsPerPage,
-                  moreTileShown: more));
+        for (var itemsPerPage in [2, 3, 4, 12]) {
+          for (var n = 1; n <= 40; n++) {
+            final sizes = quickServicePageSizes(n, itemsPerPage,
+                reservesCell: reservesCell);
+            final more = reservesCell && showsMoreTile(n, itemsPerPage);
+            final seen = <int>[];
+            for (var p = 0; p < sizes.length; p++) {
+              for (var i = 0; i < sizes[p]; i++) {
+                seen.add(
+                    serviceIndexAt(p, i, itemsPerPage, moreTileShown: more));
+              }
             }
+            seen.sort();
+            expect(seen, List.generate(n, (i) => i),
+                reason: 'n=$n perPage=$itemsPerPage does not map the grid onto '
+                    'the service list one-to-one — a reorder drag would move '
+                    'the wrong service and persist it');
           }
-          seen.sort();
-          expect(seen, List.generate(n, (i) => i),
-              reason: 'n=$n perPage=$itemsPerPage does not map the grid onto '
-                  'the service list one-to-one — a reorder drag would move '
-                  'the wrong service and persist it');
         }
-      }
     });
   });
 
@@ -291,4 +291,3 @@ void _navTilePlacement() {
     });
   });
 }
-

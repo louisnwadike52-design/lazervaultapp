@@ -9,7 +9,8 @@ void main() {
     final shown = sanitizeUserFacingError(raw);
     // The payer must be told the ACTIONABLE fact: there is a minimum, and what it is.
     expect(shown.toLowerCase(), contains('minimum'),
-        reason: 'the sanitiser swallowed the one fact that tells the payer what to do');
+        reason:
+            'the sanitiser swallowed the one fact that tells the payer what to do');
     expect(shown, contains('100'));
   });
 }

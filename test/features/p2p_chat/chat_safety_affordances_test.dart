@@ -23,7 +23,8 @@ void main() {
 
   setUpAll(() {
     const base = 'lib/src/features/p2p_chat';
-    page = File('$base/presentation/pages/p2p_chat_page.dart').readAsStringSync();
+    page =
+        File('$base/presentation/pages/p2p_chat_page.dart').readAsStringSync();
     menu = File('$base/presentation/widgets/p2p_chat_safety_menu.dart')
         .readAsStringSync();
     cubit =
@@ -42,7 +43,11 @@ void main() {
   test('both actions reach the server, not just local state', () {
     // Hiding a thread locally would leave the blocked user still able to send,
     // which is the opposite of what the person asked for.
-    for (final m in ['blockParticipant', 'unblockParticipant', 'reportConversation']) {
+    for (final m in [
+      'blockParticipant',
+      'unblockParticipant',
+      'reportConversation'
+    ]) {
       expect(repo.contains(m), isTrue,
           reason: '$m is missing from the repository contract');
     }

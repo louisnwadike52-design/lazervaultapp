@@ -21,7 +21,8 @@ import 'package:lazervault/src/features/kyc/presentation/widgets/kyc_saving_over
 /// socket that never answers. A stranded overlay would be a worse version of
 /// the same bug.
 void main() {
-  Future<void> pump(WidgetTester tester, Future<void> Function(BuildContext) run) async {
+  Future<void> pump(
+      WidgetTester tester, Future<void> Function(BuildContext) run) async {
     late BuildContext ctx;
     await tester.pumpWidget(MaterialApp(
       home: Builder(builder: (c) {
@@ -98,12 +99,14 @@ void main() {
   testWidgets('OS back cannot dismiss it mid-write', (tester) async {
     final gate = Completer<void>();
     await pump(tester, (ctx) async {
-      await runKycSave<void>(ctx, message: 'Saving…', action: () => gate.future);
+      await runKycSave<void>(ctx,
+          message: 'Saving…', action: () => gate.future);
     });
 
     final scope = tester.widget<PopScope>(find.byType(PopScope));
     expect(scope.canPop, isFalse,
-        reason: 'leaving mid-flight is how a screen resumes on a stale profile');
+        reason:
+            'leaving mid-flight is how a screen resumes on a stale profile');
 
     gate.complete();
     await tester.pumpAndSettle();
@@ -111,9 +114,9 @@ void main() {
 
   group('the write paths actually use it', () {
     test('the date-of-birth editor does not await the network bare', () {
-      final src = File(
-              'lib/src/features/kyc/presentation/widgets/kyc_profile_fix.dart')
-          .readAsStringSync();
+      final src =
+          File('lib/src/features/kyc/presentation/widgets/kyc_profile_fix.dart')
+              .readAsStringSync();
       expect(src.contains('runKycSave'), isTrue,
           reason: 'the save must run behind a bounded, blocking overlay');
       expect(src.contains('on TimeoutException'), isTrue,
@@ -134,18 +137,18 @@ void main() {
     });
 
     test('the post-verification persist cannot hold up the dashboard', () {
-      final src = File(
-              'lib/src/features/kyc/presentation/views/bvn_signup_screen.dart')
-          .readAsStringSync();
+      final src =
+          File('lib/src/features/kyc/presentation/views/bvn_signup_screen.dart')
+              .readAsStringSync();
       expect(src.contains('NetworkTimeouts.probe'), isTrue,
           reason: 'it is awaited between a SUCCESSFUL verification and the '
               'navigation that follows it');
     });
 
     test('Tier 2 carries the verified profile to the dashboard', () {
-      final src = File(
-              'lib/src/features/kyc/presentation/views/bvn_signup_screen.dart')
-          .readAsStringSync();
+      final src =
+          File('lib/src/features/kyc/presentation/views/bvn_signup_screen.dart')
+              .readAsStringSync();
       // Verification adopts the registry's name and raises the tier
       // server-side and tells this screen nothing, so navigating on the copy
       // loaded at login greeted the holder by the replaced name and gated
@@ -166,8 +169,7 @@ void main() {
           isTrue,
           reason: 'it is the last thing between a passed verification and the '
               'screen the customer is waiting for');
-      expect(
-          RegExp(r'refreshProfile\(\);').hasMatch(src), isFalse,
+      expect(RegExp(r'refreshProfile\(\);').hasMatch(src), isFalse,
           reason: 'an unbounded refresh holds a verified customer on the KYC '
               'screen for as long as the socket stays open');
     });

@@ -89,7 +89,8 @@ void main() {
       );
       expect(c.caption, 'still accruing');
       expect(c.amount, contains('80'),
-          reason: 'what is still riding on a live plan, not the lifetime total');
+          reason:
+              'what is still riding on a live plan, not the lifetime total');
     });
 
     test('with nothing paid out, it is simply interest earned', () {

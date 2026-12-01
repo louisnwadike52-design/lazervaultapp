@@ -134,7 +134,8 @@ class AccountUpdateAnnouncementService {
       final expiresRaw = (decoded['expires_at'] ?? '').toString().trim();
       if (expiresRaw.isEmpty) return null;
       final expiresAt = DateTime.tryParse(expiresRaw);
-      if (expiresAt == null || !DateTime.now().toUtc().isBefore(expiresAt.toUtc())) {
+      if (expiresAt == null ||
+          !DateTime.now().toUtc().isBefore(expiresAt.toUtc())) {
         return null;
       }
       return AccountUpdateAnnouncement(

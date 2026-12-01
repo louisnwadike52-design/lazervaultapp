@@ -52,8 +52,8 @@ void main() {
     test('it is NOT shown when a skip already exists', () {
       // Gated on !_allowSkip. A sign-out alongside a working skip is just an
       // invitation to lose your session for no reason.
-      expect(
-          screenSquashed.contains('!_allowSkip) const KycGateExitCta()'), isTrue);
+      expect(screenSquashed.contains('!_allowSkip) const KycGateExitCta()'),
+          isTrue);
     });
 
     test('verification stays compulsory below Tier 2', () {

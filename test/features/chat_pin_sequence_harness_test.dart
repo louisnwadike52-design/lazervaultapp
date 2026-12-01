@@ -89,8 +89,8 @@ class _ChatSurfaceState extends State<_ChatSurface> {
             for (final m in state.messages)
               if (m.metadata?['pin_prompt'] is Map)
                 ChatPinPromptCard(
-                  payload:
-                      Map<String, dynamic>.from(m.metadata!['pin_prompt'] as Map),
+                  payload: Map<String, dynamic>.from(
+                      m.metadata!['pin_prompt'] as Map),
                   onCancelled: () => _pinAutoOpener.noteCancelled(
                     ChatPinAutoOpener.transactionIdOf(
                       Map<String, dynamic>.from(
@@ -111,8 +111,10 @@ void main() {
   late _Harness harness;
 
   setUpAll(() {
-    final view =
-        TestWidgetsFlutterBinding.ensureInitialized().platformDispatcher.views.first;
+    final view = TestWidgetsFlutterBinding.ensureInitialized()
+        .platformDispatcher
+        .views
+        .first;
     view.physicalSize = const Size(1170, 2532);
     view.devicePixelRatio = 3.0;
     addTearDown(() {

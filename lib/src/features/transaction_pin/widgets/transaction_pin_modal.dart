@@ -255,11 +255,11 @@ class TransactionPinModalState extends State<TransactionPinModal>
   ///
   /// [quote] is null on every wallet payment and the wording is then exactly
   /// what it was before crypto funding existed.
-  static String refusalSubtitleFor2(String? message, CryptoQuotePreview? quote) =>
+  static String refusalSubtitleFor2(
+          String? message, CryptoQuotePreview? quote) =>
       _refusalSubtitle(message, quote);
 
-  static String _refusalSubtitle(String? message,
-      [CryptoQuotePreview? quote]) {
+  static String _refusalSubtitle(String? message, [CryptoQuotePreview? quote]) {
     final m = (message ?? '').toLowerCase();
     if (m.contains('minimum') ||
         m.contains('too small') ||
@@ -422,9 +422,7 @@ class TransactionPinModalState extends State<TransactionPinModal>
       label: 'Paying with',
       // A quantity we could not derive is omitted rather than guessed: "0
       // USDT" is a claim, and "we could not price this" is a different one.
-      value: q.sellQuantity == null
-          ? q.label
-          : '${q.sellQuantity} ${q.label}',
+      value: q.sellQuantity == null ? q.label : '${q.sellQuantity} ${q.label}',
       emphasis: true,
     ));
 

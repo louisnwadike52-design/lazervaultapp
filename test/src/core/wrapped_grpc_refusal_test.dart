@@ -105,10 +105,10 @@ void main() {
     });
 
     test('the word "insufficient" still works', () {
-      expect(
-          TransactionPinModalState.isRefusalMessage('Insufficient balance'),
+      expect(TransactionPinModalState.isRefusalMessage('Insufficient balance'),
           isTrue);
-      expect(TransactionPinModalState.refusalSubtitleFor('Insufficient balance'),
+      expect(
+          TransactionPinModalState.refusalSubtitleFor('Insufficient balance'),
           'Not enough balance');
     });
 

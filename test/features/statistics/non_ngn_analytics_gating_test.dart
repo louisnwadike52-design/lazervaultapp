@@ -22,10 +22,8 @@ import 'package:flutter_test/flutter_test.dart';
 ///  3. the page does not OPEN on a scope it has just disabled —
 ///     _statsSource defaults to `both`.
 void main() {
-  String stripComments(String src) => src
-      .split('\n')
-      .where((l) => !l.trimLeft().startsWith('//'))
-      .join('\n');
+  String stripComments(String src) =>
+      src.split('\n').where((l) => !l.trimLeft().startsWith('//')).join('\n');
 
   final router = stripComments(
       File('lib/src/features/presentation/app_router.dart').readAsStringSync());
@@ -44,7 +42,11 @@ void main() {
     return router.substring(at, next == -1 ? router.length : next);
   }
 
-  for (final route in const ['budgetList', 'budgetAIInsights', 'financialGoals']) {
+  for (final route in const [
+    'budgetList',
+    'budgetAIInsights',
+    'financialGoals'
+  ]) {
     test('$route is wrapped in LocaleGateGuard', () {
       expect(routeBody(route), contains('LocaleGateGuard'),
           reason: 'AppRoutes.$route is reachable from notification taps and '
@@ -64,12 +66,11 @@ void main() {
   });
 
   test('the three tiles are disabled and carry a reason', () {
-    expect(stats.contains('final restricted = LocaleGating.restricted;'), isTrue,
+    expect(
+        stats.contains('final restricted = LocaleGating.restricted;'), isTrue,
         reason: 'the grid no longer consults the locale gate');
     // Three tiles disabled, and the reason named for each.
-    expect(
-        'enabled: !restricted'.allMatches(stats).length,
-        3,
+    expect('enabled: !restricted'.allMatches(stats).length, 3,
         reason: 'Budgets, Budget AI and Goals must each be gated; Spending '
             'must not be');
     for (final what in const [
@@ -94,7 +95,8 @@ void main() {
   });
 
   test('Bank and Both scopes are disabled, Lazervault is not', () {
-    expect(stats.contains("bool get _bankScopesOffered => "
+    expect(
+        stats.contains("bool get _bankScopesOffered => "
             "LocaleGating.aiScopeAllowed('banks')"),
         isTrue,
         reason: 'the scope gate must resolve through the same LocaleGating '

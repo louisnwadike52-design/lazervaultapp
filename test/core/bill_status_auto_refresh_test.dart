@@ -57,14 +57,13 @@ void main() {
       // CODE only. The replacement is documented in a comment that names the
       // thing it replaced, and a scan that cannot tell prose from code reports
       // the fix as the defect.
-      final code = f
-          .readAsLinesSync()
-          .where((l) {
-            final t = l.trimLeft();
-            return !t.startsWith('//') && !t.startsWith('///') &&
-                !t.startsWith('*') && !t.startsWith('/*');
-          })
-          .join('\n');
+      final code = f.readAsLinesSync().where((l) {
+        final t = l.trimLeft();
+        return !t.startsWith('//') &&
+            !t.startsWith('///') &&
+            !t.startsWith('*') &&
+            !t.startsWith('/*');
+      }).join('\n');
       if (code.contains('Timer.periodic')) doubled.add(f.path);
     }
     expect(doubled, isEmpty,
@@ -82,14 +81,13 @@ void good() {}
 // A comment mentioning nothing in particular.
   _timer = Timer.periodic(const Duration(seconds: 4), (_) {});
 ''';
-    String stripped(String src) => src
-        .split('\n')
-        .where((l) {
+    String stripped(String src) => src.split('\n').where((l) {
           final t = l.trimLeft();
-          return !t.startsWith('//') && !t.startsWith('///') &&
-              !t.startsWith('*') && !t.startsWith('/*');
-        })
-        .join('\n');
+          return !t.startsWith('//') &&
+              !t.startsWith('///') &&
+              !t.startsWith('*') &&
+              !t.startsWith('/*');
+        }).join('\n');
     expect(stripped(withComment).contains('Timer.periodic'), isFalse);
     expect(stripped(withCode).contains('Timer.periodic'), isTrue);
   });

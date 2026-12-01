@@ -14,9 +14,9 @@ void main() {
     });
 
     test('the open-mic acoustic barge-in timer is gone, not merely gated', () {
-      final src = File(
-              'lib/src/features/voice_session/cubit/voice_session_cubit.dart')
-          .readAsStringSync();
+      final src =
+          File('lib/src/features/voice_session/cubit/voice_session_cubit.dart')
+              .readAsStringSync();
       // The shape that used to reopen the mic 700 ms into the agent's audio.
       expect(
         src.contains('if (_agentSpeaking && _listeningPermitted())'),
@@ -31,9 +31,9 @@ void main() {
 
   group('hands-free can interrupt', () {
     test('the cubit exposes a public interrupt', () {
-      final src = File(
-              'lib/src/features/voice_session/cubit/voice_session_cubit.dart')
-          .readAsStringSync();
+      final src =
+          File('lib/src/features/voice_session/cubit/voice_session_cubit.dart')
+              .readAsStringSync();
       expect(src.contains('void interruptAgent()'), isTrue);
       // Continuous mode must route the control's tap into it rather than
       // returning silently — otherwise hands-free has no interrupt at all.
@@ -46,9 +46,9 @@ void main() {
     });
 
     test('both ways a turn ends share one mic handoff', () {
-      final src = File(
-              'lib/src/features/voice_session/cubit/voice_session_cubit.dart')
-          .readAsStringSync();
+      final src =
+          File('lib/src/features/voice_session/cubit/voice_session_cubit.dart')
+              .readAsStringSync();
       // iOS holds LiveKit's AEC mic through the agent phase; dropping it before
       // the recogniser opens is the step that must not drift between the
       // agent-finished path and the user-interrupted path.
@@ -80,9 +80,9 @@ void main() {
   group('a lost end-of-speech event cannot strand the mic', () {
     late String src;
     setUpAll(() {
-      src = File(
-              'lib/src/features/voice_session/cubit/voice_session_cubit.dart')
-          .readAsStringSync();
+      src =
+          File('lib/src/features/voice_session/cubit/voice_session_cubit.dart')
+              .readAsStringSync();
     });
 
     test('the speech phase is watched, not just the reply', () {

@@ -44,9 +44,11 @@ void main() {
         '${gate}_available': 'false',
         '${gate}_whitelist': 'Tester@Example.com , other@example.com',
       });
-      expect(FeatureFlags.gateAllowed(gate, email: 'tester@example.com'), isTrue,
+      expect(
+          FeatureFlags.gateAllowed(gate, email: 'tester@example.com'), isTrue,
           reason: 'case and padding must not matter');
-      expect(FeatureFlags.gateAllowed(gate, email: 'nobody@example.com'), isFalse);
+      expect(
+          FeatureFlags.gateAllowed(gate, email: 'nobody@example.com'), isFalse);
     });
 
     test('a parked list lets nobody through', () async {
@@ -55,7 +57,8 @@ void main() {
         '${gate}_whitelist': 'tester@example.com',
         '${gate}_whitelist_enabled': 'false',
       });
-      expect(FeatureFlags.gateAllowed(gate, email: 'tester@example.com'), isFalse,
+      expect(
+          FeatureFlags.gateAllowed(gate, email: 'tester@example.com'), isFalse,
           reason: 'parking the list must park it, without losing who is on it');
       expect(FeatureFlags.whitelistEmails(gate), contains('tester@example.com'),
           reason: 'and the list itself must survive being parked');
@@ -75,8 +78,10 @@ void main() {
         '${gate}_available': 'false',
         '${gate}_whitelist': '',
       });
-      expect(FeatureFlags.gateAllowed(gate, email: 'tester@example.com'), isFalse,
-          reason: 'a whitelist that accidentally matched everyone would publish '
+      expect(
+          FeatureFlags.gateAllowed(gate, email: 'tester@example.com'), isFalse,
+          reason:
+              'a whitelist that accidentally matched everyone would publish '
               'a surface that was deliberately hidden');
     });
   });
@@ -118,7 +123,8 @@ void main() {
       final before = FeatureFlags.revision.value;
       await FeatureFlags.applyRemoteSnapshot({'${gate}_available': 'false'});
       expect(FeatureFlags.revision.value, greaterThan(before),
-          reason: 'without this a kill switch takes effect only at next launch');
+          reason:
+              'without this a kill switch takes effect only at next launch');
     });
   });
 }

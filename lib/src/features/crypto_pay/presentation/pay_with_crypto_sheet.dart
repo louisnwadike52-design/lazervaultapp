@@ -186,57 +186,57 @@ class _PayWithCryptoSheetBodyState extends State<_PayWithCryptoSheetBody> {
         // At least the original 12.h when there is no system inset to honour.
         minimum: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 12.h),
         child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Center(
-            child: Container(
-              width: 40.w,
-              height: 4.h,
-              decoration: BoxDecoration(
-                color: Colors.grey[300],
-                borderRadius: BorderRadius.circular(2),
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Center(
+              child: Container(
+                width: 40.w,
+                height: 4.h,
+                decoration: BoxDecoration(
+                  color: Colors.grey[300],
+                  borderRadius: BorderRadius.circular(2),
+                ),
               ),
             ),
-          ),
-          SizedBox(height: 14.h),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: Text('Pay with crypto',
-                style: GoogleFonts.inter(
-                    fontSize: 16.sp, fontWeight: FontWeight.w700)),
-          ),
-          SizedBox(height: 4.h),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: Text(
-              // Says plainly what choosing this does. Selling is irreversible
-              // and the rate is not fixed until it executes, so the customer
-              // is told both things BEFORE they pick, not after.
-              neededMinor < amountMinor
-                  // Says the thing the customer most needs to know when the
-                  // two sources combine: their naira is used first, so only
-                  // the difference is sold.
-                  ? 'Your wallet covers part of this. We convert only the '
-                      '${_naira(neededMinor)} still needed, at the rate when '
-                      'the conversion runs.'
-                  : 'We convert just enough to cover this payment. The rate '
-                      'is set when the conversion runs.',
-              style: GoogleFonts.inter(
-                  fontSize: 11.5.sp, color: Colors.grey[600], height: 1.35),
+            SizedBox(height: 14.h),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Text('Pay with crypto',
+                  style: GoogleFonts.inter(
+                      fontSize: 16.sp, fontWeight: FontWeight.w700)),
             ),
-          ),
-          SizedBox(height: 14.h),
-          if (_loading)
-            Padding(
-              padding: EdgeInsets.symmetric(vertical: 28.h),
-              child: const Center(child: CircularProgressIndicator()),
-            )
-          else if (_error.isNotEmpty)
-            _failed(context)
-          else if (assets.isEmpty)
-            _empty(context)
-          else
-            Flexible(child: _list()),
+            SizedBox(height: 4.h),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Text(
+                // Says plainly what choosing this does. Selling is irreversible
+                // and the rate is not fixed until it executes, so the customer
+                // is told both things BEFORE they pick, not after.
+                neededMinor < amountMinor
+                    // Says the thing the customer most needs to know when the
+                    // two sources combine: their naira is used first, so only
+                    // the difference is sold.
+                    ? 'Your wallet covers part of this. We convert only the '
+                        '${_naira(neededMinor)} still needed, at the rate when '
+                        'the conversion runs.'
+                    : 'We convert just enough to cover this payment. The rate '
+                        'is set when the conversion runs.',
+                style: GoogleFonts.inter(
+                    fontSize: 11.5.sp, color: Colors.grey[600], height: 1.35),
+              ),
+            ),
+            SizedBox(height: 14.h),
+            if (_loading)
+              Padding(
+                padding: EdgeInsets.symmetric(vertical: 28.h),
+                child: const Center(child: CircularProgressIndicator()),
+              )
+            else if (_error.isNotEmpty)
+              _failed(context)
+            else if (assets.isEmpty)
+              _empty(context)
+            else
+              Flexible(child: _list()),
           ],
         ),
       ),

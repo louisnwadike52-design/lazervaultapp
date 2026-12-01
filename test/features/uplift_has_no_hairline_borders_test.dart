@@ -67,7 +67,10 @@ void main() {
     // application in My Applications. Both had a box; neither may have one.
     final code = codeOf(
         'lib/src/features/uplift/presentation/widgets/uplift_widgets.dart');
-    for (final card in ['class UpliftFundCard', 'class UpliftApplicationCard']) {
+    for (final card in [
+      'class UpliftFundCard',
+      'class UpliftApplicationCard'
+    ]) {
       final i = code.indexOf(card);
       expect(i, greaterThan(-1), reason: '$card moved; re-point this guard');
       // The decoration sits within the first stretch of the build method.
@@ -89,7 +92,8 @@ void main() {
   });
 
   test('the comment strip actually strips (self-check)', () {
-    const sample = '// border: Border.all(color: kUpDivider),\n  final x = 1;\n';
+    const sample =
+        '// border: Border.all(color: kUpDivider),\n  final x = 1;\n';
     final stripped = sample
         .split('\n')
         .where((l) => !l.trimLeft().startsWith('//'))

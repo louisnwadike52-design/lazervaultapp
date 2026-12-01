@@ -44,14 +44,17 @@ void main() {
       // The exact failure: these used to read 1, 3, 4, 5 of 5.
       expect(signupProgressFor(SignupStep.phoneEntry), (step: 1, total: 4));
       expect(signupProgressFor(SignupStep.passcode), (step: 2, total: 4));
-      expect(signupProgressFor(SignupStep.personalDetails), (step: 3, total: 4));
-      expect(signupProgressFor(SignupStep.emailVerification), (step: 4, total: 4));
+      expect(
+          signupProgressFor(SignupStep.personalDetails), (step: 3, total: 4));
+      expect(
+          signupProgressFor(SignupStep.emailVerification), (step: 4, total: 4));
     });
 
     test('the last step fills the bar', () {
       final last = signupProgressFor(SignupStep.emailVerification)!;
       expect(last.step, last.total,
-          reason: 'a bar that never reaches its end reads as an unfinished signup');
+          reason:
+              'a bar that never reaches its end reads as an unfinished signup');
     });
 
     test('the inactive OTP step renders NO bar rather than a wrong one', () {
@@ -79,8 +82,10 @@ void main() {
       expect(signupProgressFor(SignupStep.phoneEntry), (step: 1, total: 5));
       expect(signupProgressFor(SignupStep.phoneOtp), (step: 2, total: 5));
       expect(signupProgressFor(SignupStep.passcode), (step: 3, total: 5));
-      expect(signupProgressFor(SignupStep.personalDetails), (step: 4, total: 5));
-      expect(signupProgressFor(SignupStep.emailVerification), (step: 5, total: 5));
+      expect(
+          signupProgressFor(SignupStep.personalDetails), (step: 4, total: 5));
+      expect(
+          signupProgressFor(SignupStep.emailVerification), (step: 5, total: 5));
     });
   });
 
@@ -93,13 +98,13 @@ void main() {
           await prefs.remove(FeatureFlags.smsProviderActiveKey);
         }
         final steps = activeSignupSteps();
-        final positions =
-            steps.map((s) => signupProgressFor(s)!.step).toList();
+        final positions = steps.map((s) => signupProgressFor(s)!.step).toList();
         expect(positions, List<int>.generate(steps.length, (i) => i + 1),
             reason: 'a gap or repeat here is exactly the bug this file exists '
                 'to prevent');
         // Every active step must agree on the total.
-        expect(steps.map((s) => signupProgressFor(s)!.total).toSet(), {steps.length});
+        expect(steps.map((s) => signupProgressFor(s)!.total).toSet(),
+            {steps.length});
       });
     }
 

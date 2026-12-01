@@ -105,6 +105,7 @@ class ProfileCubit extends Cubit<ProfileState> {
   Future<void> updateUserProfile({
     String? firstName,
     String? lastName,
+
     /// NULL leaves it alone; non-null (including '') sets it. See the
     /// repository for why the distinction exists.
     String? middleName,

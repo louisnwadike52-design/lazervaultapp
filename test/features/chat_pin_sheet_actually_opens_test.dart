@@ -163,8 +163,10 @@ void main() {
   // framework exception and fails the test for a reason that has nothing to do
   // with whether the sheet opened. Give it a real phone viewport instead.
   setUpAll(() {
-    final view = TestWidgetsFlutterBinding.ensureInitialized().platformDispatcher
-        .views.first;
+    final view = TestWidgetsFlutterBinding.ensureInitialized()
+        .platformDispatcher
+        .views
+        .first;
     view.physicalSize = const Size(1170, 2532); // iPhone 13 @3x
     view.devicePixelRatio = 3.0;
     addTearDown(() {

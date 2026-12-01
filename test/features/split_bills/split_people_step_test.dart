@@ -19,12 +19,10 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   final root = Directory.current.path;
-  final view =
-      '$root/lib/src/features/split_bills/presentation/view';
+  final view = '$root/lib/src/features/split_bills/presentation/view';
   final step = File('$view/create_split_bill_screen_people_step.dart')
       .readAsStringSync();
-  final screen =
-      File('$view/create_split_bill_screen.dart').readAsStringSync();
+  final screen = File('$view/create_split_bill_screen.dart').readAsStringSync();
 
   group('the share input is the job of the screen', () {
     test('it is labelled, not a bare box with a % sign', () {

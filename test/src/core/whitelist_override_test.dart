@@ -22,23 +22,28 @@ void main() {
       await FeatureFlags.applyRemoteSnapshot({
         'quick_service_stocks_whitelist': 'a@x.com,b@y.com',
       });
-      expect(FeatureFlags.whitelisted('quick_service_stocks', 'a@x.com'), isTrue);
-      expect(FeatureFlags.whitelisted('quick_service_stocks', 'b@y.com'), isTrue);
+      expect(
+          FeatureFlags.whitelisted('quick_service_stocks', 'a@x.com'), isTrue);
+      expect(
+          FeatureFlags.whitelisted('quick_service_stocks', 'b@y.com'), isTrue);
     });
 
     test('case and surrounding spaces do not matter', () async {
       await FeatureFlags.applyRemoteSnapshot({
         'quick_service_stocks_whitelist': '  A@X.com , b@Y.COM ',
       });
-      expect(FeatureFlags.whitelisted('quick_service_stocks', 'a@x.com'), isTrue);
-      expect(FeatureFlags.whitelisted('quick_service_stocks', 'B@y.com'), isTrue);
+      expect(
+          FeatureFlags.whitelisted('quick_service_stocks', 'a@x.com'), isTrue);
+      expect(
+          FeatureFlags.whitelisted('quick_service_stocks', 'B@y.com'), isTrue);
     });
 
     test('someone not on the list is not whitelisted', () async {
       await FeatureFlags.applyRemoteSnapshot({
         'quick_service_stocks_whitelist': 'a@x.com',
       });
-      expect(FeatureFlags.whitelisted('quick_service_stocks', 'c@z.com'), isFalse);
+      expect(
+          FeatureFlags.whitelisted('quick_service_stocks', 'c@z.com'), isFalse);
     });
   });
 
@@ -47,7 +52,8 @@ void main() {
       await FeatureFlags.applyRemoteSnapshot({
         'quick_service_stocks_whitelist': '',
       });
-      expect(FeatureFlags.whitelisted('quick_service_stocks', 'a@x.com'), isFalse);
+      expect(
+          FeatureFlags.whitelisted('quick_service_stocks', 'a@x.com'), isFalse);
     });
 
     test('an absent list whitelists nobody', () {
@@ -69,8 +75,8 @@ void main() {
         'quick_service_stocks_whitelist': 'a@x.com,b@y.com',
         'quick_service_stocks_whitelist_enabled': 'false',
       });
-      expect(FeatureFlags.whitelisted('quick_service_stocks', 'a@x.com'),
-          isFalse);
+      expect(
+          FeatureFlags.whitelisted('quick_service_stocks', 'a@x.com'), isFalse);
       // The addresses survive: pausing a pilot must not mean retyping them.
       expect(FeatureFlags.whitelistEmails('quick_service_stocks').length, 2);
     });
@@ -83,7 +89,8 @@ void main() {
       await FeatureFlags.applyRemoteSnapshot({
         'quick_service_stocks_whitelist_enabled': 'true',
       });
-      expect(FeatureFlags.whitelisted('quick_service_stocks', 'a@x.com'), isTrue);
+      expect(
+          FeatureFlags.whitelisted('quick_service_stocks', 'a@x.com'), isTrue);
     });
   });
 
@@ -92,8 +99,8 @@ void main() {
       await FeatureFlags.applyRemoteSnapshot({
         'quick_service_stocks_whitelist': 'a@x.com',
       });
-      expect(FeatureFlags.whitelisted('quick_service_crypto', 'a@x.com'),
-          isFalse);
+      expect(
+          FeatureFlags.whitelisted('quick_service_crypto', 'a@x.com'), isFalse);
     });
 
     test('a nav list is independent of a service list', () async {
@@ -101,8 +108,8 @@ void main() {
         'bottom_nav_beam_whitelist': 'a@x.com',
       });
       expect(FeatureFlags.whitelisted('bottom_nav_beam', 'a@x.com'), isTrue);
-      expect(FeatureFlags.whitelisted('quick_service_stocks', 'a@x.com'),
-          isFalse);
+      expect(
+          FeatureFlags.whitelisted('quick_service_stocks', 'a@x.com'), isFalse);
     });
   });
 
@@ -123,10 +130,10 @@ void main() {
         'bottom_nav_beam_enabled': 'false',
         'bottom_nav_beam_whitelist': 'tester@x.com',
       });
-      expect(FeatureFlags.bottomNavEnabled('Beam', email: 'tester@x.com'),
-          isTrue);
-      expect(FeatureFlags.bottomNavEnabled('Beam', email: 'other@x.com'),
-          isFalse);
+      expect(
+          FeatureFlags.bottomNavEnabled('Beam', email: 'tester@x.com'), isTrue);
+      expect(
+          FeatureFlags.bottomNavEnabled('Beam', email: 'other@x.com'), isFalse);
     });
 
     test('the label is slugged, so casing and spaces do not matter', () {

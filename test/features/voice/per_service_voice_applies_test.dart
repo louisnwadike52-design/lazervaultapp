@@ -18,8 +18,9 @@ void main() {
   late String cubit;
 
   setUpAll(() {
-    cubit = File('lib/src/features/voice_session/cubit/voice_session_cubit.dart')
-        .readAsStringSync();
+    cubit =
+        File('lib/src/features/voice_session/cubit/voice_session_cubit.dart')
+            .readAsStringSync();
   });
 
   test('the session start reads the per-service store', () {

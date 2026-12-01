@@ -44,7 +44,12 @@ void main() {
       // Links go through chat apps, email clients and a paste before they get
       // here. Handing a subtly different string to the backend would have it
       // rejected as unknown, losing the attribution silently.
-      for (final raw in <String>['lv4k2m', ' LV4K2M ', 'LV4K-2M', 'lv4k2m%20']) {
+      for (final raw in <String>[
+        'lv4k2m',
+        ' LV4K2M ',
+        'LV4K-2M',
+        'lv4k2m%20'
+      ]) {
         final code = InviteLink.codeFrom(
             Uri.parse('https://lazervault.app/download?ref=$raw'));
         expect(code, 'LV4K2M', reason: 'from "$raw"');
@@ -54,8 +59,8 @@ void main() {
     test('honours the code on any path, not just /download', () {
       // Forwarded, shortened and re-shared links lose their path long before
       // they lose their query string.
-      final code = InviteLink.codeFrom(
-          Uri.parse('https://lazervault.app/?ref=LV4K2M'));
+      final code =
+          InviteLink.codeFrom(Uri.parse('https://lazervault.app/?ref=LV4K2M'));
       expect(code, 'LV4K2M');
     });
 

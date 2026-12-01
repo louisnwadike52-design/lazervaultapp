@@ -35,7 +35,8 @@ void main() {
       // not start catching, say, a savings threshold event that belongs
       // elsewhere.
       expect(
-        NotificationRouteResolver.resolve('threshold_reached_savings', const {}),
+        NotificationRouteResolver.resolve(
+            'threshold_reached_savings', const {}),
         isNot(predicate<NotificationTarget?>(
             (t) => t?.route == AppRoutes.budgetList)),
       );

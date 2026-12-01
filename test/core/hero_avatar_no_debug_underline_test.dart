@@ -34,9 +34,9 @@ void main() {
   test('the avatar is still used as a Hero child somewhere', () {
     // If the Hero goes away the fix is harmless, but the reason for it should
     // stop being mysterious — this keeps the link visible.
-    final settings = File(
-            'lib/src/features/settings/presentation/view/settings_screen.dart')
-        .readAsStringSync();
+    final settings =
+        File('lib/src/features/settings/presentation/view/settings_screen.dart')
+            .readAsStringSync();
     expect(settings.contains('kProfileAvatarHeroTag'), isTrue);
   });
 }

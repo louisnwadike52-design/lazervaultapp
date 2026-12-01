@@ -49,8 +49,8 @@ void main() {
     test('a non-gRPC error is treated as ours, not as bad input', () {
       // A socket error, a timeout, a thrown string. Blaming the user for
       // something we cannot classify is the worse of the two mistakes.
-      expect(classifyBillFailure(Exception('boom')),
-          BillFailureKind.unavailable);
+      expect(
+          classifyBillFailure(Exception('boom')), BillFailureKind.unavailable);
       expect(classifyBillFailure(null), BillFailureKind.unavailable);
     });
   });

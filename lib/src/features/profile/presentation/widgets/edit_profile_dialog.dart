@@ -42,8 +42,7 @@ class _EditProfileDialogState extends State<EditProfileDialog> {
   void initState() {
     super.initState();
     _firstNameController = TextEditingController(text: widget.user.firstName);
-    _middleNameController =
-        TextEditingController(text: widget.user.middleName);
+    _middleNameController = TextEditingController(text: widget.user.middleName);
     _lastNameController = TextEditingController(text: widget.user.lastName);
     _usernameController =
         TextEditingController(text: widget.user.username ?? '');
