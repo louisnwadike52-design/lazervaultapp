@@ -5,17 +5,17 @@
     
     
       
-      <testcase classname="fastlane.lanes" name="0: default_platform" time="0.000306">
+      <testcase classname="fastlane.lanes" name="0: default_platform" time="0.000224">
         
       </testcase>
     
       
-      <testcase classname="fastlane.lanes" name="1: flutter build appbundle --flavor prod --dart-define=FLAVOR=prod --dart-define=FLUTTER_FLAVOR=prod --release --tree-shake-icons --obfuscate --split-debug-info=/Users/lazervaultserver/Applications/stack/lazervault-app-platform/lazervaultapp/build/symbols/android --shrink --target-platform android-arm,android-arm64" time="1034.517205">
+      <testcase classname="fastlane.lanes" name="1: flutter build appbundle --flavor prod --dart-define=FLAVOR=prod --dart-define=FLUTTER_FLAVOR=prod --release --tree-shake-icons --obfuscate --split-debug-info=/Users/lazervaultserver/Applications/stack/lazervault-app-platform/lazervaultapp/build/symbols/android --shrink --target-platform android-arm,android-arm64" time="852.073284">
         
       </testcase>
     
       
-      <testcase classname="fastlane.lanes" name="2: upload_to_play_store" time="130.15163">
+      <testcase classname="fastlane.lanes" name="2: upload_to_play_store" time="120.286949">
         
       </testcase>
     
