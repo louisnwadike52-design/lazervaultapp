@@ -1,11 +1,11 @@
 Improvements and fixes:
 
-• Fixed the crypto deposit settings not appearing. The settings button is now at the top right of the Crypto page
+• Fixed the crypto deposit settings not appearing — the settings button is now at the top right of the Crypto page
 
-• Every screen that shows a crypto deposit address also shows where an arriving deposit will go, so you can see it before you send
+• Every screen showing a crypto deposit address now also shows where an arriving deposit will go
 
-• Choosing a bank for your deposits now finds the banks you have already linked
+• Fixed screens that could come up blank when the app reopened on a saved session
 
-• Your deposit settings show the largest deposit and the daily total that can be sold automatically
+• Tap your name on the home screen to open the side menu
 
 Thank you for using Lazervault.
