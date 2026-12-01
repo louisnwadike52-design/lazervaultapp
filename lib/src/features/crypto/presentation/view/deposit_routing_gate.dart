@@ -30,7 +30,7 @@ bool cryptoDepositRoutingVisible(BuildContext context) {
   // both safer and the same answer the gate gives when it cannot identify the
   // customer.
   try {
-    // authenticatedProfile, NOT `is AuthenticationSuccess`. A restored session
+    // authenticatedProfile, NOT `is AuthenticatedState`. A restored session
     // emits AuthenticationAuthenticated, so testing only for Success meant
     // this gate saw a null id and a null email on every cold start and fell
     // through to defaultOn:false — the control was invisible to a whitelisted

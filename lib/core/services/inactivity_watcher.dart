@@ -59,7 +59,7 @@ class _InactivityWatcherState extends State<InactivityWatcher>
   AuthenticationCubit get _auth => context.read<AuthenticationCubit>();
 
   bool _authed(AuthenticationState s) =>
-      s is AuthenticationSuccess || s is AuthenticationAuthenticated;
+      s is AuthenticatedState || s is AuthenticationAuthenticated;
 
   bool get _isAuthenticated => _authed(_auth.state);
 
@@ -265,7 +265,7 @@ class _InactivityWatcherState extends State<InactivityWatcher>
   void _refreshOnResume() {
     try {
       final s = _auth.state;
-      final userId = s is AuthenticationSuccess
+      final userId = s is AuthenticatedState
           ? s.profile.userId
           : (s is AuthenticationAuthenticated ? s.profile.userId : null);
       if (userId == null || userId.isEmpty) return;

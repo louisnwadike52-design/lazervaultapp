@@ -60,7 +60,7 @@ class _IDPayPaymentScreenState extends State<IDPayPaymentScreen>
   /// The signed-in user's id, or null when auth state isn't resolved.
   String? get _signedInUserId {
     final authState = context.read<AuthenticationCubit>().state;
-    if (authState is AuthenticationSuccess) return authState.profile.userId;
+    if (authState is AuthenticatedState) return authState.profile.userId;
     return null;
   }
 

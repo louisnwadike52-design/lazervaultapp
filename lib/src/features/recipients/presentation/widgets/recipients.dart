@@ -32,7 +32,7 @@ class _RecipientsState extends State<Recipients> {
   String? _getAccessToken() {
     final authState =
         BlocProvider.of<AuthenticationCubit>(context, listen: false).state;
-    if (authState is AuthenticationSuccess) {
+    if (authState is AuthenticatedState) {
       return authState.profile.session.accessToken;
     }
     return null;

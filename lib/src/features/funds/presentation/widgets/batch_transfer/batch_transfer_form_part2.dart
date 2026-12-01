@@ -83,7 +83,7 @@ class _MultiSelectRecipientBottomSheetState
       if (!mounted) return;
       try {
         final authState = context.read<AuthenticationCubit>().state;
-        if (authState is AuthenticationSuccess) {
+        if (authState is AuthenticatedState) {
           _currentUserId = authState.profile.user.id;
         }
       } catch (_) {}
@@ -550,7 +550,7 @@ class _MultiSelectRecipientBottomSheetState
   void _retryLoadRecipients() {
     try {
       final authState = context.read<AuthenticationCubit>().state;
-      if (authState is AuthenticationSuccess) {
+      if (authState is AuthenticatedState) {
         final localeManager = serviceLocator<LocaleManager>();
         context.read<RecipientCubit>().getRecipients(
               accessToken: authState.profile.session.accessToken,

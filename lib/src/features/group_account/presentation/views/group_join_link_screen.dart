@@ -49,7 +49,7 @@ class _GroupJoinLinkScreenState extends State<GroupJoinLinkScreen> {
 
   String? get _accessToken {
     final s = context.read<AuthenticationCubit>().state;
-    return s is AuthenticationSuccess ? s.profile.session.accessToken : null;
+    return s is AuthenticatedState ? s.profile.session.accessToken : null;
   }
 
   Future<void> _load() async {

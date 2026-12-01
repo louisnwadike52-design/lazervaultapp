@@ -64,7 +64,7 @@ class _PayTaggedInvoiceDialogState extends State<PayTaggedInvoiceDialog>
     if (tagged == null || tagged.length <= 1) return widget.invoice.amount;
     String? uid;
     final authState = context.read<AuthenticationCubit>().state;
-    if (authState is AuthenticationSuccess) uid = authState.profile.userId;
+    if (authState is AuthenticatedState) uid = authState.profile.userId;
     if (uid == null) return widget.invoice.amount;
     for (final t in tagged) {
       if (t.userId == uid) {
@@ -85,7 +85,7 @@ class _PayTaggedInvoiceDialogState extends State<PayTaggedInvoiceDialog>
         if (state is TaggedInvoicePaymentSuccess) {
           // Refresh dashboard balance
           final authState = context.read<AuthenticationCubit>().state;
-          if (authState is AuthenticationSuccess) {
+          if (authState is AuthenticatedState) {
             context.read<AccountCardsSummaryCubit>().fetchAccountSummaries(
                   userId: authState.profile.userId,
                 );

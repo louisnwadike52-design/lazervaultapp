@@ -19,7 +19,7 @@ import 'package:lazervault/src/features/account_cards_summary/domain/entities/ac
 import 'package:lazervault/core/services/account_manager.dart';
 import 'package:lazervault/src/features/authentication/cubit/authentication_cubit.dart';
 import 'package:lazervault/src/features/authentication/cubit/authentication_state.dart'
-    show AuthenticationSuccess;
+    show AuthenticatedState;
 import '../notifiers/invoice_refresh_notifier.dart';
 import 'package:lazervault/core/shared_widgets/lazer_vault_loader.dart';
 
@@ -151,7 +151,7 @@ class _InvoicePaymentScreenState extends State<InvoicePaymentScreen>
 
   void _fetchAccounts() {
     final authState = context.read<AuthenticationCubit>().state;
-    if (authState is AuthenticationSuccess) {
+    if (authState is AuthenticatedState) {
       context.read<AccountCardsSummaryCubit>().fetchAccountSummaries(
             userId: authState.profile.userId,
           );

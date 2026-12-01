@@ -173,7 +173,7 @@ class _DashboardCardSummaryViewState extends State<_DashboardCardSummaryView>
 
   void _setupWebSocketConnection() {
     final authState = context.read<AuthenticationCubit>().state;
-    if (authState is AuthenticationSuccess) {
+    if (authState is AuthenticatedState) {
       final userId = authState.profile.user.id;
       final accessToken = authState.profile.session.accessToken;
 
@@ -307,7 +307,7 @@ class _DashboardCardSummaryViewState extends State<_DashboardCardSummaryView>
     // Get user for the header
     final authState = context.watch<AuthenticationCubit>().state;
     User? currentUser;
-    if (authState is AuthenticationSuccess) {
+    if (authState is AuthenticatedState) {
       currentUser = authState.profile.user;
     }
 
@@ -336,13 +336,15 @@ class _DashboardCardSummaryViewState extends State<_DashboardCardSummaryView>
         // whether that happened before this widget existed or long after.
         BlocListener<AuthenticationCubit, AuthenticationState>(
           listenWhen: (prev, curr) =>
-              curr is AuthenticationSuccess && prev is! AuthenticationSuccess,
+              curr is AuthenticatedState && prev is! AuthenticationSuccess,
           listener: (context, state) {
             final userId = (state as AuthenticationSuccess).profile.user.id;
             // Already populated for this user — initState won the race after
             // all, or a previous listener fire did the work. Re-fetching here
             // would put a second request behind every login.
-            if (context.read<AccountCardsSummaryCubit>().hasDataForUser(userId)) {
+            if (context
+                .read<AccountCardsSummaryCubit>()
+                .hasDataForUser(userId)) {
               return;
             }
             _fetchData();
@@ -490,7 +492,7 @@ class _DashboardCardSummaryViewState extends State<_DashboardCardSummaryView>
                   } else {
                     // Fallback to user's profile country from AuthenticationCubit
                     final authState = context.read<AuthenticationCubit>().state;
-                    if (authState is AuthenticationSuccess &&
+                    if (authState is AuthenticatedState &&
                         authState.profile.user.country != null &&
                         authState.profile.user.country!.isNotEmpty) {
                       countryCode = authState.profile.user.country!;

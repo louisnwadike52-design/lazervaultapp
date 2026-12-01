@@ -157,7 +157,7 @@ class _PaymentConfirmationScreenState extends State<PaymentConfirmationScreen>
       _preSelectAccount(accountState);
     } else {
       final authState = context.read<AuthenticationCubit>().state;
-      if (authState is AuthenticationSuccess) {
+      if (authState is AuthenticatedState) {
         context.read<AccountCardsSummaryCubit>().fetchAccountSummaries(
               userId: authState.profile.user.id,
             );
@@ -177,7 +177,7 @@ class _PaymentConfirmationScreenState extends State<PaymentConfirmationScreen>
         args is Map<String, dynamic> ? args['phoneNumber'] as String? : null;
     String rawPhone = '';
     final authState = context.read<AuthenticationCubit>().state;
-    if (authState is AuthenticationSuccess) {
+    if (authState is AuthenticatedState) {
       final profilePhone = authState.profile.user.phoneNumber ?? '';
       _hasProfilePhone = profilePhone.isNotEmpty;
       if (argsPhone == null || argsPhone.isEmpty) {

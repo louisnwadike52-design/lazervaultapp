@@ -308,7 +308,7 @@ class _AiChatContentState extends State<AiChatContent>
 
   Future<void> _loadHistory() async {
     final authState = context.read<AuthenticationCubit>().state;
-    if (authState is AuthenticationSuccess) {
+    if (authState is AuthenticatedState) {
       context
           .read<AIChatCubit>()
           .loadChatHistory(accessToken: authState.profile.session.accessToken);
@@ -935,7 +935,7 @@ class _AiChatContentState extends State<AiChatContent>
     // messages if the fetch yields nothing (offline / error).
     List<ChatMessageEntity> messages = cubit.state.messages;
     final authState = context.read<AuthenticationCubit>().state;
-    if (authState is AuthenticationSuccess) {
+    if (authState is AuthenticatedState) {
       try {
         final full = await cubit.fetchAllForExport(
             accessToken: authState.profile.session.accessToken);

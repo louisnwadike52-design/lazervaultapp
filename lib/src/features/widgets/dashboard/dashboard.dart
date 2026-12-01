@@ -177,7 +177,7 @@ class _DashboardState extends State<Dashboard> {
 
     // Refresh dashboard data by fetching account summaries
     final authState = context.read<AuthenticationCubit>().state;
-    if (authState is AuthenticationSuccess) {
+    if (authState is AuthenticatedState) {
       final userId = authState.profile.user.id;
       final accessToken = authState.profile.session.accessToken;
 
@@ -521,8 +521,8 @@ class _DashboardState extends State<Dashboard> {
                                       'These reorder by how often you use them (toggle in Settings). Tap “View all” to see everything and rearrange.',
                                   child: AppServicesBuilder(compact: showcase),
                                 ),
-                                if (DashboardWidgets
-                                    .customiseGoesAfter('services'))
+                                if (DashboardWidgets.customiseGoesAfter(
+                                    'services'))
                                   const CustomiseDashboardRow(),
                                 SizedBox(height: 16.0.h),
                                 // Adverts carousel + refer-a-friend are hidden when
@@ -530,8 +530,8 @@ class _DashboardState extends State<Dashboard> {
                                 // stays clean — only the (self-gating) create-another
                                 // family CTA shows there.
                                 _familyAwareBottomExtras(showcase),
-                                if (DashboardWidgets
-                                    .customiseGoesAfter('extras'))
+                                if (DashboardWidgets.customiseGoesAfter(
+                                    'extras'))
                                   const CustomiseDashboardRow(),
                               ],
                             );
@@ -613,13 +613,15 @@ class _DashboardState extends State<Dashboard> {
                         if (DashboardWidgets.customiseGoesAfter('portfolio'))
                           const CustomiseDashboardRow(),
                         _exchangeRatesRail(),
-                        if (DashboardWidgets.customiseGoesAfter('exchange_rates'))
+                        if (DashboardWidgets.customiseGoesAfter(
+                            'exchange_rates'))
                           const CustomiseDashboardRow(),
                         if (DashboardWidgets.isVisible('monthly_summary')) ...[
                           SizedBox(height: 16.0.h),
                           MonthlySummary(),
                         ],
-                        if (DashboardWidgets.customiseGoesAfter('monthly_summary'))
+                        if (DashboardWidgets.customiseGoesAfter(
+                            'monthly_summary'))
                           const CustomiseDashboardRow(),
                         // THE WAY BACK IN. A removed section is not missing, it
                         // is not yet added — so the control that adds it has to

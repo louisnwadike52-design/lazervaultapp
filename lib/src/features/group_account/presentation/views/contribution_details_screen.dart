@@ -1435,7 +1435,7 @@ class _ContributionDetailsScreenState extends State<ContributionDetailsScreen>
                           : const [],
                       tokenProvider: () {
                         final s = context.read<AuthenticationCubit>().state;
-                        return s is AuthenticationSuccess
+                        return s is AuthenticatedState
                             ? s.profile.session.accessToken
                             : '';
                       },

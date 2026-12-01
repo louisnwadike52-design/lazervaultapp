@@ -99,7 +99,7 @@ class _CableTVPaymentConfirmationScreenState
       _preSelectAccount(state);
     } else {
       final authState = context.read<AuthenticationCubit>().state;
-      if (authState is AuthenticationSuccess) {
+      if (authState is AuthenticatedState) {
         context.read<AccountCardsSummaryCubit>().fetchAccountSummaries(
               userId: authState.profile.user.id,
             );

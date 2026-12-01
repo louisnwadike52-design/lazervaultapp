@@ -59,7 +59,7 @@ class _PastContributionDetailsSheetState
   void _load() {
     final auth = context.read<AuthenticationCubit>().state;
     final token =
-        auth is AuthenticationSuccess ? auth.profile.session.accessToken : null;
+        auth is AuthenticatedState ? auth.profile.session.accessToken : null;
     context.read<GroupAccountCubit>().loadPastContributionDetails(
           widget.contributionId,
           accessToken: token,

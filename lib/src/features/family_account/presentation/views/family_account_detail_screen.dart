@@ -73,7 +73,7 @@ class _FamilyAccountDetailScreenState extends State<FamilyAccountDetailScreen>
     _loadFamilyAccount();
     if (_currentUserId == null) {
       _authSub = context.read<AuthenticationCubit>().stream.listen((state) {
-        if (state is AuthenticationSuccess && mounted) {
+        if (state is AuthenticatedState && mounted) {
           setState(() {});
           _authSub?.cancel();
           _authSub = null;
@@ -138,7 +138,7 @@ class _FamilyAccountDetailScreenState extends State<FamilyAccountDetailScreen>
   /// as "definitely not authorized" (no admin UI is exposed).
   String? get _currentUserId {
     final auth = context.read<AuthenticationCubit>().state;
-    if (auth is AuthenticationSuccess) {
+    if (auth is AuthenticatedState) {
       return auth.profile.userId;
     }
     return null;
@@ -1657,7 +1657,7 @@ class _FamilyAccountDetailScreenState extends State<FamilyAccountDetailScreen>
     // may contribute, and the money moves from THIS user's personal account.
     String? myMemberId;
     final authState = context.read<AuthenticationCubit>().state;
-    if (authState is AuthenticationSuccess) {
+    if (authState is AuthenticatedState) {
       final uid = authState.profile.userId;
       myMemberId =
           account.members.where((m) => m.userId == uid).firstOrNull?.id;

@@ -115,7 +115,7 @@ class _AccountActionsBottomSheetState extends State<AccountActionsBottomSheet>
     }
 
     final authState = context.read<AuthenticationCubit>().state;
-    if (authState is AuthenticationSuccess) {
+    if (authState is AuthenticatedState) {
       context.read<AccountActionsCubit>().getAccountDetails(
             accountId: accountId,
             accessToken: authState.profile.session.accessToken,
@@ -500,9 +500,10 @@ class _AccountActionsBottomSheetState extends State<AccountActionsBottomSheet>
               ],
               SizedBox(height: 8.h),
               ListTile(
-                leading: const Icon(Icons.open_in_new, color: Color(0xFF4E03D0)),
-                title: Text('Open',
-                    style: GoogleFonts.inter(color: Colors.white)),
+                leading:
+                    const Icon(Icons.open_in_new, color: Color(0xFF4E03D0)),
+                title:
+                    Text('Open', style: GoogleFonts.inter(color: Colors.white)),
                 onTap: () {
                   Navigator.pop(sheetCtx);
                   _runDocumentAction(
@@ -555,8 +556,18 @@ class _AccountActionsBottomSheetState extends State<AccountActionsBottomSheet>
 
   static String _formatDocumentDate(DateTime d) {
     const months = [
-      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
     ];
     return '${d.day} ${months[d.month - 1]} ${d.year}';
   }

@@ -52,7 +52,7 @@ class _InvoiceListScreenState extends State<InvoiceListScreen> {
   Widget build(BuildContext context) {
     return BlocConsumer<AuthenticationCubit, AuthenticationState>(
       listener: (context, authState) {
-        if (authState is AuthenticationSuccess) {
+        if (authState is AuthenticatedState) {
           // Set user ID in invoice cubit when authenticated
           context.read<InvoiceCubit>().setUserId(authState.profile.user.id);
         }

@@ -73,7 +73,7 @@ class _PastGroupDetailsSheetState extends State<PastGroupDetailsSheet> {
     });
     final auth = context.read<AuthenticationCubit>().state;
     final token =
-        auth is AuthenticationSuccess ? auth.profile.session.accessToken : null;
+        auth is AuthenticatedState ? auth.profile.session.accessToken : null;
     if (token == null) {
       setState(() {
         _loading = false;

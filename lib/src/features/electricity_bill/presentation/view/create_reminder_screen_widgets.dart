@@ -33,7 +33,7 @@ class _ReminderAddBeneficiarySheetState
   void initState() {
     super.initState();
     final authState = widget.authCubit.state;
-    if (authState is AuthenticationSuccess) {
+    if (authState is AuthenticatedState) {
       final phone = authState.profile.user.phoneNumber ?? '';
       if (phone.isNotEmpty) _phoneController.text = phone;
     }

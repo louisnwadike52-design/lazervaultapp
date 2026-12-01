@@ -244,9 +244,8 @@ mixin BankScanFlowMixin<T extends StatefulWidget> on State<T> {
         }
 
         final authState = authCubit?.state;
-        final userId = (authState is AuthenticationSuccess)
-            ? authState.profile.user.id
-            : '';
+        final userId =
+            (authState is AuthenticatedState) ? authState.profile.user.id : '';
 
         // BankScanDataSource goes through storage-service first (via
         // BankScanUploadService) and posts only the resulting public URL

@@ -47,7 +47,7 @@ class _MultiSelectRecipientBottomSheetState
       final authState = context.read<AuthenticationCubit>().state;
 
       if (recipientCubit.state is! RecipientLoaded &&
-          authState is AuthenticationSuccess) {
+          authState is AuthenticatedState) {
         final localeManager = serviceLocator<LocaleManager>();
         recipientCubit.getRecipients(
           accessToken: authState.profile.session.accessToken,
@@ -378,7 +378,7 @@ class _MultiSelectRecipientBottomSheetState
                               onPressed: () {
                                 final authState =
                                     context.read<AuthenticationCubit>().state;
-                                if (authState is AuthenticationSuccess) {
+                                if (authState is AuthenticatedState) {
                                   final localeManager =
                                       serviceLocator<LocaleManager>();
                                   context.read<RecipientCubit>().getRecipients(

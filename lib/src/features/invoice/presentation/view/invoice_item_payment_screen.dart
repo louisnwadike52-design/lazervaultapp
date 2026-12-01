@@ -20,7 +20,7 @@ import 'package:lazervault/src/features/transaction_pin/services/transaction_pin
 import 'package:lazervault/src/features/authentication/cubit/authentication_cubit.dart';
 import 'package:lazervault/core/shared_widgets/lazer_vault_loader.dart';
 import 'package:lazervault/src/features/authentication/cubit/authentication_state.dart'
-    show AuthenticationSuccess;
+    show AuthenticatedState;
 import 'package:lazervault/core/services/account_manager.dart';
 import 'package:lazervault/core/services/currency_holdings_service.dart';
 import '../widgets/invoice_cross_currency_notice.dart';
@@ -72,7 +72,7 @@ class _InvoiceItemPaymentScreenState extends State<InvoiceItemPaymentScreen>
     if (tagged == null || tagged.length <= 1) return widget.invoice.totalAmount;
     String? uid;
     final authState = context.read<AuthenticationCubit>().state;
-    if (authState is AuthenticationSuccess) uid = authState.profile.userId;
+    if (authState is AuthenticatedState) uid = authState.profile.userId;
     if (uid == null) return widget.invoice.totalAmount;
     for (final t in tagged) {
       if (t.userId == uid) {
@@ -147,7 +147,7 @@ class _InvoiceItemPaymentScreenState extends State<InvoiceItemPaymentScreen>
 
   void _fetchAccounts() {
     final authState = context.read<AuthenticationCubit>().state;
-    if (authState is AuthenticationSuccess) {
+    if (authState is AuthenticatedState) {
       context.read<AccountCardsSummaryCubit>().fetchAccountSummaries(
             userId: authState.profile.userId,
           );

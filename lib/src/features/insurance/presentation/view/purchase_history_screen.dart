@@ -39,7 +39,7 @@ class _PurchaseHistoryScreenState extends State<PurchaseHistoryScreen> {
     // re-seeds the cubit and re-fetches.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final auth = context.read<AuthenticationCubit>().state;
-      if (auth is AuthenticationSuccess) {
+      if (auth is AuthenticatedState) {
         context.read<PurchaseHistoryCubit>().setUserId(auth.profile.user.id);
         context.read<PurchaseHistoryCubit>().load();
       }
@@ -94,7 +94,7 @@ class _PurchaseHistoryScreenState extends State<PurchaseHistoryScreen> {
         listenWhen: (prev, curr) => prev.runtimeType != curr.runtimeType,
         listener: (context, auth) {
           final cubit = context.read<PurchaseHistoryCubit>();
-          if (auth is AuthenticationSuccess) {
+          if (auth is AuthenticatedState) {
             cubit.setUserId(auth.profile.user.id);
             cubit.load();
           } else {

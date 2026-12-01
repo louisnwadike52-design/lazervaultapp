@@ -58,7 +58,7 @@ class _MyClaimsScreenState extends State<MyClaimsScreen>
     // cubit and re-fetches.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final auth = context.read<AuthenticationCubit>().state;
-      if (auth is AuthenticationSuccess) {
+      if (auth is AuthenticatedState) {
         context.read<MyClaimsCubit>().setUserId(auth.profile.user.id);
         context.read<MyClaimsCubit>().load();
       }
@@ -166,7 +166,7 @@ class _MyClaimsScreenState extends State<MyClaimsScreen>
         listenWhen: (prev, curr) => prev.runtimeType != curr.runtimeType,
         listener: (context, auth) {
           final cubit = context.read<MyClaimsCubit>();
-          if (auth is AuthenticationSuccess) {
+          if (auth is AuthenticatedState) {
             cubit.setUserId(auth.profile.user.id);
             cubit.load();
           } else {

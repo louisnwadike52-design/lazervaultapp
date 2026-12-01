@@ -37,7 +37,7 @@ class _ChannelActivationScreenState extends State<ChannelActivationScreen> {
   String get _profilePhone {
     try {
       final auth = serviceLocator<AuthenticationCubit>().state;
-      if (auth is AuthenticationSuccess)
+      if (auth is AuthenticatedState)
         return auth.profile.user.phoneNumber ?? '';
     } catch (_) {
       // Empty seed just means the user types it themselves.

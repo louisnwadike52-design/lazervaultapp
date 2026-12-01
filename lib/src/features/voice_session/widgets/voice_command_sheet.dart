@@ -597,7 +597,7 @@ class _VoiceCommandSheetState extends State<VoiceCommandSheet>
     // userId for once-per-session on-device voice biometrics (on_device mode).
     String? userId;
     final authState = context.read<AuthenticationCubit>().state;
-    if (authState is AuthenticationSuccess) {
+    if (authState is AuthenticatedState) {
       userId = authState.profile.userId;
     }
     // Also kept for the guidance tip's per-user "seen" mark, so a second account

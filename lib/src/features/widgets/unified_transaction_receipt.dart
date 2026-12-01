@@ -168,7 +168,7 @@ class _UnifiedTransactionReceiptState extends State<UnifiedTransactionReceipt>
   String? get _currentUserName {
     try {
       final auth = serviceLocator<AuthenticationCubit>().state;
-      if (auth is AuthenticationSuccess) {
+      if (auth is AuthenticatedState) {
         final u = auth.profile.user;
         final name = '${u.firstName} ${u.lastName}'.trim();
         return name.isEmpty ? null : name;

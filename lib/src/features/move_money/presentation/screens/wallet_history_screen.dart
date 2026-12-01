@@ -90,7 +90,7 @@ class _WalletHistoryScreenState extends State<WalletHistoryScreen> {
     } else {
       // Accounts not loaded yet — fetch them first
       final authState = context.read<AuthenticationCubit>().state;
-      if (authState is AuthenticationSuccess) {
+      if (authState is AuthenticatedState) {
         context.read<AccountCardsSummaryCubit>().fetchAccountSummaries(
               userId: authState.profile.userId,
               accessToken: authState.profile.session.accessToken,

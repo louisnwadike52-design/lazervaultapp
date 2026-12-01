@@ -276,7 +276,7 @@ class _GroupAccountListScreenState extends State<GroupAccountListScreen>
 
   void _initializeUserIdIfAuthenticated() {
     final authState = context.read<AuthenticationCubit>().state;
-    if (authState is AuthenticationSuccess && !_userIdSet) {
+    if (authState is AuthenticatedState && !_userIdSet) {
       _userIdSet = true;
       final user = authState.profile.user;
       context.read<GroupAccountCubit>().setUserId(
@@ -290,7 +290,7 @@ class _GroupAccountListScreenState extends State<GroupAccountListScreen>
   Widget build(BuildContext context) {
     return BlocConsumer<AuthenticationCubit, AuthenticationState>(
       listener: (context, authState) {
-        if (authState is AuthenticationSuccess && !_userIdSet) {
+        if (authState is AuthenticatedState && !_userIdSet) {
           _userIdSet = true;
           final user = authState.profile.user;
           context.read<GroupAccountCubit>().setUserId(

@@ -200,8 +200,8 @@ class _AccountCarouselState extends State<AccountCarousel> {
   void _followActive(String? id) {
     if (!mounted || id == null || id.isEmpty) return;
     if (id == _followedAccountId) return;
-    final index = widget.accountSummaries.indexWhere(
-        (a) => a.spendingAccountId == id || a.id == id);
+    final index = widget.accountSummaries
+        .indexWhere((a) => a.spendingAccountId == id || a.id == id);
     // An id that is not in the list is NOT followed — and deliberately not
     // corrected to card 0 either. Mid-refresh the summaries and the selection
     // can disagree for a frame; snapping the carousel on that would move the
@@ -407,8 +407,8 @@ class _AccountCarouselState extends State<AccountCarousel> {
     if (!identical(oldWidget.accountSummaries, widget.accountSummaries)) {
       final active = _accountManager.activeAccountId;
       if (active != null && active.isNotEmpty) {
-        final index = widget.accountSummaries.indexWhere(
-            (a) => a.spendingAccountId == active || a.id == active);
+        final index = widget.accountSummaries
+            .indexWhere((a) => a.spendingAccountId == active || a.id == active);
         if (index >= 0 && index != _currentIndex) {
           _followedAccountId = active;
           _currentIndex = index;
@@ -2260,7 +2260,7 @@ class _AccountCarouselState extends State<AccountCarousel> {
       // the backend (GetUserAccounts.period) and persisted in the cubit so it
       // applies to every card and survives reopening the sheet.
       final authState = context.read<AuthenticationCubit>().state;
-      if (authState is AuthenticationSuccess) {
+      if (authState is AuthenticatedState) {
         final userId = authState.profile.user.id;
         final accessToken = authState.profile.session.accessToken;
         _cubit.fetchAccountSummaries(

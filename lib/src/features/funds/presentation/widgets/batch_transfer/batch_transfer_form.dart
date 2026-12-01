@@ -165,7 +165,7 @@ class BatchTransferFormState extends State<BatchTransferForm>
 
   void _loadRecipients() {
     final authState = context.read<AuthenticationCubit>().state;
-    if (authState is AuthenticationSuccess) {
+    if (authState is AuthenticatedState) {
       final localeManager = serviceLocator<LocaleManager>();
       context.read<RecipientCubit>().getRecipients(
             accessToken: authState.profile.session.accessToken,
@@ -187,7 +187,7 @@ class BatchTransferFormState extends State<BatchTransferForm>
         _selectDefaultAccount();
       } else {
         final authState = context.read<AuthenticationCubit>().state;
-        if (authState is AuthenticationSuccess) {
+        if (authState is AuthenticatedState) {
           cubit.fetchAccountSummaries(
             userId: authState.profile.user.id,
             accessToken: authState.profile.session.accessToken,

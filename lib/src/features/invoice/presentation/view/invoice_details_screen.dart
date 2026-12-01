@@ -560,7 +560,7 @@ class _InvoiceDetailsScreenState extends State<InvoiceDetailsScreen> {
   // action (Send Reminder / Cancel / Edit / Convert) on this screen.
   ProfileEntity? get _authProfile {
     final s = context.read<AuthenticationCubit>().state;
-    if (s is AuthenticationSuccess) return s.profile;
+    if (s is AuthenticatedState) return s.profile;
     if (s is AuthenticationAuthenticated) return s.profile;
     return null;
   }

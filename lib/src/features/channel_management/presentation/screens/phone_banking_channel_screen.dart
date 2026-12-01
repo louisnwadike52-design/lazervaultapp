@@ -79,7 +79,7 @@ class _PhoneBankingChannelScreenState extends State<PhoneBankingChannelScreen> {
 
   String get _profilePhone {
     final auth = serviceLocator<AuthenticationCubit>().state;
-    if (auth is AuthenticationSuccess) {
+    if (auth is AuthenticatedState) {
       return auth.profile.user.phoneNumber ?? '';
     }
     return '';

@@ -60,7 +60,7 @@ class _CardCreationFormScreenState extends State<CardCreationFormScreen> {
     if (authState is AuthenticationAuthenticated) {
       final profile = authState.profile;
       cardHolderName = '${profile.user.firstName} ${profile.user.lastName}';
-    } else if (authState is AuthenticationSuccess) {
+    } else if (authState is AuthenticatedState) {
       final profile = authState.profile;
       cardHolderName = '${profile.user.firstName} ${profile.user.lastName}';
     }
@@ -74,7 +74,7 @@ class _CardCreationFormScreenState extends State<CardCreationFormScreen> {
 
       if (authState is AuthenticationAuthenticated) {
         userId = authState.profile.user.id;
-      } else if (authState is AuthenticationSuccess) {
+      } else if (authState is AuthenticatedState) {
         userId = authState.profile.user.id;
       }
 

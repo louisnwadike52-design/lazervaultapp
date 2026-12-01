@@ -318,7 +318,7 @@ class _QRScannerScreenState extends State<QRScannerScreen>
     // silently dead in this scanner.
     try {
       final auth = context.read<AuthenticationCubit>().state;
-      if (auth is AuthenticationSuccess) return auth.profile.user.id;
+      if (auth is AuthenticatedState) return auth.profile.user.id;
     } catch (_) {}
     try {
       final accountManager = GetIt.I<AccountManager>();

@@ -184,7 +184,7 @@ class _VoiceSettingsScreenState extends State<VoiceSettingsScreen> {
   String? _getCurrentUserId() {
     try {
       final authState = context.read<AuthenticationCubit>().state;
-      if (authState is AuthenticationSuccess) {
+      if (authState is AuthenticatedState) {
         return authState.profile.userId;
       }
     } catch (_) {}

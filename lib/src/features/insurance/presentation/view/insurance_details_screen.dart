@@ -65,7 +65,7 @@ class _InsuranceDetailsScreenState extends State<InsuranceDetailsScreen>
   Widget build(BuildContext context) {
     return BlocConsumer<AuthenticationCubit, AuthenticationState>(
       listener: (context, authState) {
-        final userId = authState is AuthenticationSuccess
+        final userId = authState is AuthenticatedState
             ? authState.profile.user.id
             : 'guest_user';
 
@@ -73,7 +73,7 @@ class _InsuranceDetailsScreenState extends State<InsuranceDetailsScreen>
         cubit.setUserId(userId);
       },
       builder: (context, authState) {
-        final userId = authState is AuthenticationSuccess
+        final userId = authState is AuthenticatedState
             ? authState.profile.user.id
             : 'guest_user';
 

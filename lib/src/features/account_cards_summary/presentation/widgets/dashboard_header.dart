@@ -90,13 +90,13 @@ class _DashboardHeaderState extends State<DashboardHeader>
     // BlocBuilder takes over on subsequent emissions.
     return BlocBuilder<AuthenticationCubit, AuthenticationState>(
       buildWhen: (prev, next) =>
-          next is AuthenticationSuccess ||
+          next is AuthenticatedState ||
           next is AuthenticationAuthenticated ||
-          prev is AuthenticationSuccess ||
+          prev is AuthenticatedState ||
           prev is AuthenticationAuthenticated,
       builder: (context, authState) {
         User? user = widget.currentUser;
-        if (authState is AuthenticationSuccess) {
+        if (authState is AuthenticatedState) {
           user = authState.profile.user;
         } else if (authState is AuthenticationAuthenticated) {
           user = authState.profile.user;
@@ -224,7 +224,7 @@ class _DashboardHeaderState extends State<DashboardHeader>
 
               // Refresh account data for the new country
               final authState = context.read<AuthenticationCubit>().state;
-              if (authState is AuthenticationSuccess) {
+              if (authState is AuthenticatedState) {
                 final userId = authState.profile.user.id;
                 final accessToken = authState.profile.session.accessToken;
 

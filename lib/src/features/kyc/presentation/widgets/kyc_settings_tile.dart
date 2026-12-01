@@ -70,7 +70,7 @@ class _KYCSettingsTileState extends State<KYCSettingsTile> {
     // it never shows a stale Tier 1 after an upgrade.
     return BlocListener<AuthenticationCubit, AuthenticationState>(
       listenWhen: (_, current) =>
-          current is AuthenticationSuccess ||
+          current is AuthenticatedState ||
           current is AuthenticationAuthenticated,
       listener: (_, __) => _load(),
       child:

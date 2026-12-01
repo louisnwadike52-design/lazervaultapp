@@ -81,7 +81,7 @@ class _EscrowOfferViewScreenState extends State<EscrowOfferViewScreen> {
     _offerId =
         _offerId.isNotEmpty ? _offerId : (Get.parameters['offerId'] ?? '');
     final auth = context.read<AuthenticationCubit>().state;
-    if (auth is AuthenticationSuccess) _viewerUserId = auth.profile.userId;
+    if (auth is AuthenticatedState) _viewerUserId = auth.profile.userId;
     // Always refresh from the backend (status can have moved since the list
     // loaded) — but when an entity was passed the screen is ALREADY rendered
     // and this is a silent background update.

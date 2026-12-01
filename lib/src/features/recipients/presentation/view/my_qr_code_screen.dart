@@ -67,7 +67,7 @@ class _MyQRCodeScreenState extends State<MyQRCodeScreen> {
     // Both AuthenticationSuccess and AuthenticationAuthenticated carry the live
     // profile/session — accept either so the realtime overlay works regardless
     // of which post-login state the app settled into.
-    final profile = authState is AuthenticationSuccess
+    final profile = authState is AuthenticatedState
         ? authState.profile
         : authState is AuthenticationAuthenticated
             ? authState.profile

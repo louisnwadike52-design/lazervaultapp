@@ -75,7 +75,7 @@ class _InsuranceListScreenState extends State<InsuranceListScreen>
     // Initialize userId once on mount
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final authState = context.read<AuthenticationCubit>().state;
-      final userId = authState is AuthenticationSuccess
+      final userId = authState is AuthenticatedState
           ? authState.profile.user.id
           : 'guest_user';
       context.read<InsuranceCubit>().setUserId(userId);
@@ -113,7 +113,7 @@ class _InsuranceListScreenState extends State<InsuranceListScreen>
     return BlocConsumer<AuthenticationCubit, AuthenticationState>(
       listener: (context, authState) {
         // Handle auth state changes (e.g., re-login)
-        final userId = authState is AuthenticationSuccess
+        final userId = authState is AuthenticatedState
             ? authState.profile.user.id
             : 'guest_user';
         context.read<InsuranceCubit>().setUserId(userId);
@@ -1186,7 +1186,7 @@ class _InsuranceListScreenState extends State<InsuranceListScreen>
   Future<String?> _resolveHostedUrl() async {
     final authState = context.read<AuthenticationCubit>().state;
     final user =
-        authState is AuthenticationSuccess ? authState.profile.user : null;
+        authState is AuthenticatedState ? authState.profile.user : null;
     return MyCoverHostedUrl.compose(
       base: FeatureFlags.insuranceHostedBaseLink,
       email: user?.email ?? '',

@@ -102,7 +102,7 @@ class GeneralChatCubit extends Cubit<GeneralChatState> {
   String _buildLegacySessionId() {
     final locale = serviceLocator<LocaleManager>().currentLocale;
     final authState = authCubit.state;
-    if (authState is AuthenticationSuccess) {
+    if (authState is AuthenticatedState) {
       return 'general_${authState.profile.user.id}_$locale';
     }
     return 'general_unknown_$locale';

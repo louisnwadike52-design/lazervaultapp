@@ -120,7 +120,7 @@ class _MoveMoneyDashboardScreenState extends State<MoveMoneyDashboardScreen>
 
   void _loadData() {
     final authState = context.read<AuthenticationCubit>().state;
-    if (authState is AuthenticationSuccess) {
+    if (authState is AuthenticatedState) {
       context.read<OpenBankingCubit>().fetchLinkedAccounts(
             userId: authState.profile.userId,
             accessToken: authState.profile.session.accessToken,
@@ -395,7 +395,7 @@ class _MoveMoneyDashboardScreenState extends State<MoveMoneyDashboardScreen>
     if (!t.status.isTerminal) {
       final authState = context.read<AuthenticationCubit>().state;
       final userId =
-          authState is AuthenticationSuccess ? authState.profile.userId : '';
+          authState is AuthenticatedState ? authState.profile.userId : '';
       final ds = serviceLocator<MoveMoneyGrpcDataSource>();
       fetch = () => ds.getMoveTransferStatus(transferId: t.id, userId: userId);
     }
@@ -572,7 +572,7 @@ class _MoveMoneyDashboardScreenState extends State<MoveMoneyDashboardScreen>
                     // Auto-mandate flow: mandate created automatically
                     final mandateCubit = context.read<MandateCubit>();
                     final authState = context.read<AuthenticationCubit>().state;
-                    if (authState is AuthenticationSuccess) {
+                    if (authState is AuthenticatedState) {
                       mandateCubit.fetchUserMandates(
                         userId: authState.profile.userId,
                       );

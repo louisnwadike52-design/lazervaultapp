@@ -359,279 +359,284 @@ class _BVNVerificationScreenState extends State<BVNVerificationScreen> {
         KycGateExitCta.confirmExit(context);
       },
       child: AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.light,
-      child: Scaffold(
-      backgroundColor: _bg,
-      extendBodyBehindAppBar: true,
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        // The curved artwork IS the header, so the status-bar icons must be
-        // light over its purple band. Without this the system clock and
-        // battery render dark-on-dark on Android.
-        systemOverlayStyle: SystemUiOverlayStyle.light,
-        // NO ARROW WHERE BACK CANNOT WORK.
-        //
-        // transaction_pin_setup_screen ends onboarding with
-        // `Get.offAllNamed(AppRoutes.kycBVNVerification)`, which makes this
-        // screen the navigation ROOT — and `_onBack` ends in `Get.back()`. So
-        // the arrow was drawn, tapped, and did nothing, at the exact moment the
-        // customer is deciding whether to trust the app with money.
-        //
-        // The screen already reasons about this case everywhere else
-        // (`_isOnboardingRoot`, the skip CTA, `KycGateExitCta`); the app bar
-        // was the one place that did not. Guarded on canPop rather than on
-        // `_onBack != null`: `_onBack` IS a pop, it just clears a pending
-        // deposit first.
-        automaticallyImplyLeading: false,
-        // THE ARROW AND THE ACTION MUST AGREE ABOUT WHICH NAVIGATOR.
-        //
-        // The guard above was `Navigator.of(context).canPop()` while `_onBack`
-        // ends in `Get.back()` — two different navigators. GetX pops its own
-        // route stack, so a screen reached in a way GetX did not record, or
-        // reached via `Get.offAllNamed` (signup's PIN setup -> KYC) with some
-        // other Navigator still able to pop, drew an arrow that did nothing.
-        // Reported 2026-11-08 with the arrow visible and inert.
-        //
-        // Now it asks `_canLeaveBack`, which is the same predicate the rest of
-        // the screen already reasons with (`_isOnboardingRoot` — `_fromSignup`
-        // OR an unpoppable navigator). And `_onBack` is guaranteed to DO
-        // something, so the pair cannot drift apart again.
-        // WHITE, because this row sits in the PURPLE band of the curved
-        // background. It was _textPrimary, which is now near-black ink — the
-        // same contrast failure the capture screen's back arrow had, where a
-        // dark arrow on the brand header was invisible until it happened to
-        // overlap the white curve.
-        leading: _canLeaveBack
-            ? IconButton(
-                icon: const Icon(Icons.arrow_back, color: Colors.white),
-                onPressed: _onBack,
-              )
-            : null,
-      ),
-      body: Stack(
-        children: [
-          // THE SHARED CURVED GROUND. Same asset as bvn_signup_screen,
-          // sign_up_screen, email_sign_in_screen, phone_flow_scaffold and
-          // password_recovery — so the identity journey does not change
-          // surface halfway through.
-          const Positioned.fill(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                image: DecorationImage(
-                  image: AssetImage('assets/images/bg/up-down-curve-bg.png'),
-                  fit: BoxFit.cover,
-                ),
-              ),
-            ),
+        value: SystemUiOverlayStyle.light,
+        child: Scaffold(
+          backgroundColor: _bg,
+          extendBodyBehindAppBar: true,
+          appBar: AppBar(
+            backgroundColor: Colors.transparent,
+            elevation: 0,
+            // The curved artwork IS the header, so the status-bar icons must be
+            // light over its purple band. Without this the system clock and
+            // battery render dark-on-dark on Android.
+            systemOverlayStyle: SystemUiOverlayStyle.light,
+            // NO ARROW WHERE BACK CANNOT WORK.
+            //
+            // transaction_pin_setup_screen ends onboarding with
+            // `Get.offAllNamed(AppRoutes.kycBVNVerification)`, which makes this
+            // screen the navigation ROOT — and `_onBack` ends in `Get.back()`. So
+            // the arrow was drawn, tapped, and did nothing, at the exact moment the
+            // customer is deciding whether to trust the app with money.
+            //
+            // The screen already reasons about this case everywhere else
+            // (`_isOnboardingRoot`, the skip CTA, `KycGateExitCta`); the app bar
+            // was the one place that did not. Guarded on canPop rather than on
+            // `_onBack != null`: `_onBack` IS a pop, it just clears a pending
+            // deposit first.
+            automaticallyImplyLeading: false,
+            // THE ARROW AND THE ACTION MUST AGREE ABOUT WHICH NAVIGATOR.
+            //
+            // The guard above was `Navigator.of(context).canPop()` while `_onBack`
+            // ends in `Get.back()` — two different navigators. GetX pops its own
+            // route stack, so a screen reached in a way GetX did not record, or
+            // reached via `Get.offAllNamed` (signup's PIN setup -> KYC) with some
+            // other Navigator still able to pop, drew an arrow that did nothing.
+            // Reported 2026-11-08 with the arrow visible and inert.
+            //
+            // Now it asks `_canLeaveBack`, which is the same predicate the rest of
+            // the screen already reasons with (`_isOnboardingRoot` — `_fromSignup`
+            // OR an unpoppable navigator). And `_onBack` is guaranteed to DO
+            // something, so the pair cannot drift apart again.
+            // WHITE, because this row sits in the PURPLE band of the curved
+            // background. It was _textPrimary, which is now near-black ink — the
+            // same contrast failure the capture screen's back arrow had, where a
+            // dark arrow on the brand header was invisible until it happened to
+            // overlap the white curve.
+            leading: _canLeaveBack
+                ? IconButton(
+                    icon: const Icon(Icons.arrow_back, color: Colors.white),
+                    onPressed: _onBack,
+                  )
+                : null,
           ),
-          SafeArea(
-            // THE VIEWPORT HEIGHT, so the verified state can push its CTA to the
-            // foot of the screen. `Expanded` needs a bounded parent and a scroll
-            // view gives none, so without this the verified branch would throw
-            // instead of laying out. minHeight subtracts this view's own vertical
-            // padding, or the content would be forced a padding taller than the
-            // screen and scroll a few pixels for no reason.
-            child: LayoutBuilder(
-              builder: (context, constraints) => SingleChildScrollView(
-              physics: const BouncingScrollPhysics(),
-              // 20w side gutters to match the capture screen; the old 16w made
-              // the cards sit visibly wider than the ones before them.
-              padding: EdgeInsets.fromLTRB(20.w, 8.h, 20.w, 24.h),
-              child: ConstrainedBox(
-                constraints: BoxConstraints(
-                  minHeight: constraints.maxHeight - 8.h - 24.h,
-                ),
-                child: IntrinsicHeight(
-                  child: _loadingStatus
-                  // A SKELETON, NOT THE REAL SCREEN WITH A PROGRESS BAR.
-                  //
-                  // This branch used to render the header unconditionally, which
-                  // meant an already-verified customer opened a page headed
-                  // "Verify Your Identity" — status was still null, so isMaxTier
-                  // was false — waited behind a two-pixel progress line, and
-                  // watched it rewrite itself into "You're Verified" with a tier
-                  // card. The first paint was not a loading state; it was a
-                  // confident wrong answer, and the reflow made it look broken.
-                  //
-                  // Nothing is claimed until the status is known.
-                  ? const KycStatusSkeleton()
-                  : Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        _buildHeader(
-                          title: isMaxTier
-                              ? 'You\'re Verified'
-                              : 'Verify Your Identity',
-                          subtitle: isMaxTier
-                              ? 'Your identity is fully verified. You have full access.'
-                              : 'Complete a quick, secure check to unlock higher limits and full access',
-                        ),
-                        if (status != null && status.tier > 0)
-                          _buildTierCard(status),
-                        if (!isMaxTier) ...[
-                          _buildWhatYouNeedCard(),
-                          // Surface profile-readiness (valid email required; NG-phone note)
-                          // so the user fixes blockers before opening the secure check.
-                          _buildReadinessNotices(),
-                          SizedBox(height: 18.h),
-                          _buildBenefitsSection(status),
-                        ],
-                        // VERIFIED CONTENT IS SHORT, AND THE GROUND IS NOT.
-                        //
-                        // up-down-curve-bg.png carries a purple curve at the TOP **and**
-                        // one at the BOTTOM. On the capture screen the content is tall
-                        // enough to meet the lower curve, so it reads as a frame. In the
-                        // verified state there are only two cards, so the column ended
-                        // around two-thirds down and the lower curve was left sweeping
-                        // through empty white beside the CTA — a stray purple wedge,
-                        // which is exactly how it looked on 2026-11-10.
-                        //
-                        // Expanding here pushes the CTA to the foot of the viewport so the
-                        // lower curve frames it as intended. ONLY when verified: the
-                        // unverified column is long enough to scroll and keeps its rhythm.
-                        if (isMaxTier)
-                          const Expanded(child: SizedBox.shrink())
-                        else
-                          SizedBox(height: 22.h),
-                        SizedBox(
-                          width: double.infinity,
-                          height: 54.h,
-                          child: AppLoadingButton(
-                            onPressed: _isSubmitting
-                                ? null
-                                : (isMaxTier
-                                    ? _finishVerified
-                                    : _startVerification),
-                            isLoading: _isSubmitting,
-                            // Tier 3 is the final tier — show a terminal "Done", not a
-                            // "Continue" that implies there's a further step. A Tier-2 user
-                            // is one liveness/NIN step away from the top, so frame their CTA
-                            // explicitly as the upgrade to Tier 3.
-                            text: isMaxTier
-                                ? 'Done'
-                                : (status != null && status.tier >= 2
-                                    ? 'Upgrade to Tier 3'
-                                    : (status != null && status.tier > 0
-                                        ? 'Continue Verification'
-                                        : 'Verify Identity')),
-                            backgroundColor: _accent,
-                            textColor: Colors.white,
-                            // Matches the card radius so the CTA belongs to the
-                            // same family as everything above it; the default 8
-                            // read as a different design next to 18r cards.
-                            borderRadius: BorderRadius.circular(16.r),
-                            fontSize: 16.sp,
-                          ),
-                        ),
-                        if (!isMaxTier && _allowSkip) ...[
-                          SizedBox(height: 16.h),
-                          Center(
-                            child: TextButton(
-                              // A HELD HOLDER IS NOT SKIPPING, AND MUST NOT BE SENT
-                              // THROUGH THE SKIP PATH.
-                              //
-                              // `_allowSkip` admits `_heldForReview` so the button shows
-                              // while an operator compares two names. `_skipForNow`'s
-                              // authority guard is `!_reachedTier2`, which REFUSES such a
-                              // holder — so the button appeared, was tapped, and answered
-                              // "Verification required". A control that is present and
-                              // inert is worse than an absent one, and this one appeared
-                              // at the exact moment the customer is waiting on us.
-                              //
-                              // It must not simply be admitted into _skipForNow either:
-                              // that writes has_skipped_kyc and calls skipKYCUpgrade,
-                              // which persists a tier server-side. The hold GRANTS
-                              // NOTHING by design — see _heldForReview — so the deferral
-                              // is its own path, writing nothing.
-                              onPressed: (_heldForReview || _nameRefused) &&
-                                      !_reachedTier2
-                                  ? _deferWhileUnderReview
-                                  : _skipForNow,
-                              style: TextButton.styleFrom(
-                                foregroundColor: _accent,
-                                padding: EdgeInsets.symmetric(
-                                    horizontal: 16.w, vertical: 10.h),
-                                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                              ),
-                              // Prominent TEXT CTA (no border) — consistent with the
-                              // email/phone verification skips: clearly secondary to the
-                              // primary CTA but easy to find (accent colour, bold, arrow).
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Text(
-                                    // "Skip" is the wrong word for a holder whose check
-                                    // is RUNNING: nothing is being skipped, they are
-                                    // being let go of the screen while they wait.
-                                    (_heldForReview || _nameRefused) &&
-                                            !_reachedTier2
-                                        ? 'Continue to dashboard'
-                                        : 'Skip for now',
-                                    style: GoogleFonts.inter(
-                                      fontSize: 15.sp,
-                                      color: _accent,
-                                      fontWeight: FontWeight.w700,
-                                    ),
-                                  ),
-                                  SizedBox(width: 6.w),
-                                  Icon(Icons.arrow_forward_rounded,
-                                      size: 18.sp, color: _accent),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ],
-                        // THE ONLY WAY OUT WHEN THERE IS NO OTHER ONE.
-                        //
-                        // Verification is compulsory below Tier 2 and there is no skip —
-                        // correct. But when this screen is ALSO the navigation root
-                        // (offAllNamed from signup, or from the post-login router when
-                        // kyc_required_on_signup is on), the back arrow pops an empty
-                        // stack and nothing else here signs out. Someone who cannot
-                        // verify on this device had the app rendered unusable with no
-                        // route even back to login.
-                        //
-                        // Shown only in exactly that corner: root AND no skip. With a
-                        // skip, or a stack to pop, there is already a way out.
-                        if (_isOnboardingRoot && !_allowSkip)
-                          const KycGateExitCta(),
-
-                        // ALWAYS AVAILABLE, not only after a failure.
-                        //
-                        // The refusal that needs this is the one we can least
-                        // classify: Mono returns `data_verification_failed` with
-                        // no field and no reason, so a name mismatch looks like
-                        // any other failure and the error dialog cannot know to
-                        // offer it. And often no dialog appears at all — the
-                        // customer closes the widget themselves, or the app is
-                        // killed mid-session and resumes here. In every one of
-                        // those they are looking at a screen whose only button
-                        // repeats what just failed.
-                        //
-                        // Hidden once verified: there is nothing left to correct,
-                        // and the name becomes immutable at that point anyway.
-                        if (!isMaxTier && !_reachedTier2)
-                          KycUpdateDetailsCta(
-                            onReturned: (changed) async {
-                              if (!mounted) return;
-                              // Re-read the status either way: the profile moved,
-                              // and the notices above it are derived from it.
-                              setState(() {});
-                              if (changed) await _startVerification();
-                            },
-                          ),
-                      ],
+          body: Stack(
+            children: [
+              // THE SHARED CURVED GROUND. Same asset as bvn_signup_screen,
+              // sign_up_screen, email_sign_in_screen, phone_flow_scaffold and
+              // password_recovery — so the identity journey does not change
+              // surface halfway through.
+              const Positioned.fill(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    image: DecorationImage(
+                      image:
+                          AssetImage('assets/images/bg/up-down-curve-bg.png'),
+                      fit: BoxFit.cover,
                     ),
                   ),
                 ),
-            ),
-            ),
+              ),
+              SafeArea(
+                // THE VIEWPORT HEIGHT, so the verified state can push its CTA to the
+                // foot of the screen. `Expanded` needs a bounded parent and a scroll
+                // view gives none, so without this the verified branch would throw
+                // instead of laying out. minHeight subtracts this view's own vertical
+                // padding, or the content would be forced a padding taller than the
+                // screen and scroll a few pixels for no reason.
+                child: LayoutBuilder(
+                  builder: (context, constraints) => SingleChildScrollView(
+                    physics: const BouncingScrollPhysics(),
+                    // 20w side gutters to match the capture screen; the old 16w made
+                    // the cards sit visibly wider than the ones before them.
+                    padding: EdgeInsets.fromLTRB(20.w, 8.h, 20.w, 24.h),
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        minHeight: constraints.maxHeight - 8.h - 24.h,
+                      ),
+                      child: IntrinsicHeight(
+                        child: _loadingStatus
+                            // A SKELETON, NOT THE REAL SCREEN WITH A PROGRESS BAR.
+                            //
+                            // This branch used to render the header unconditionally, which
+                            // meant an already-verified customer opened a page headed
+                            // "Verify Your Identity" — status was still null, so isMaxTier
+                            // was false — waited behind a two-pixel progress line, and
+                            // watched it rewrite itself into "You're Verified" with a tier
+                            // card. The first paint was not a loading state; it was a
+                            // confident wrong answer, and the reflow made it look broken.
+                            //
+                            // Nothing is claimed until the status is known.
+                            ? const KycStatusSkeleton()
+                            : Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  _buildHeader(
+                                    title: isMaxTier
+                                        ? 'You\'re Verified'
+                                        : 'Verify Your Identity',
+                                    subtitle: isMaxTier
+                                        ? 'Your identity is fully verified. You have full access.'
+                                        : 'Complete a quick, secure check to unlock higher limits and full access',
+                                  ),
+                                  if (status != null && status.tier > 0)
+                                    _buildTierCard(status),
+                                  if (!isMaxTier) ...[
+                                    _buildWhatYouNeedCard(),
+                                    // Surface profile-readiness (valid email required; NG-phone note)
+                                    // so the user fixes blockers before opening the secure check.
+                                    _buildReadinessNotices(),
+                                    SizedBox(height: 18.h),
+                                    _buildBenefitsSection(status),
+                                  ],
+                                  // VERIFIED CONTENT IS SHORT, AND THE GROUND IS NOT.
+                                  //
+                                  // up-down-curve-bg.png carries a purple curve at the TOP **and**
+                                  // one at the BOTTOM. On the capture screen the content is tall
+                                  // enough to meet the lower curve, so it reads as a frame. In the
+                                  // verified state there are only two cards, so the column ended
+                                  // around two-thirds down and the lower curve was left sweeping
+                                  // through empty white beside the CTA — a stray purple wedge,
+                                  // which is exactly how it looked on 2026-11-10.
+                                  //
+                                  // Expanding here pushes the CTA to the foot of the viewport so the
+                                  // lower curve frames it as intended. ONLY when verified: the
+                                  // unverified column is long enough to scroll and keeps its rhythm.
+                                  if (isMaxTier)
+                                    const Expanded(child: SizedBox.shrink())
+                                  else
+                                    SizedBox(height: 22.h),
+                                  SizedBox(
+                                    width: double.infinity,
+                                    height: 54.h,
+                                    child: AppLoadingButton(
+                                      onPressed: _isSubmitting
+                                          ? null
+                                          : (isMaxTier
+                                              ? _finishVerified
+                                              : _startVerification),
+                                      isLoading: _isSubmitting,
+                                      // Tier 3 is the final tier — show a terminal "Done", not a
+                                      // "Continue" that implies there's a further step. A Tier-2 user
+                                      // is one liveness/NIN step away from the top, so frame their CTA
+                                      // explicitly as the upgrade to Tier 3.
+                                      text: isMaxTier
+                                          ? 'Done'
+                                          : (status != null && status.tier >= 2
+                                              ? 'Upgrade to Tier 3'
+                                              : (status != null &&
+                                                      status.tier > 0
+                                                  ? 'Continue Verification'
+                                                  : 'Verify Identity')),
+                                      backgroundColor: _accent,
+                                      textColor: Colors.white,
+                                      // Matches the card radius so the CTA belongs to the
+                                      // same family as everything above it; the default 8
+                                      // read as a different design next to 18r cards.
+                                      borderRadius: BorderRadius.circular(16.r),
+                                      fontSize: 16.sp,
+                                    ),
+                                  ),
+                                  if (!isMaxTier && _allowSkip) ...[
+                                    SizedBox(height: 16.h),
+                                    Center(
+                                      child: TextButton(
+                                        // A HELD HOLDER IS NOT SKIPPING, AND MUST NOT BE SENT
+                                        // THROUGH THE SKIP PATH.
+                                        //
+                                        // `_allowSkip` admits `_heldForReview` so the button shows
+                                        // while an operator compares two names. `_skipForNow`'s
+                                        // authority guard is `!_reachedTier2`, which REFUSES such a
+                                        // holder — so the button appeared, was tapped, and answered
+                                        // "Verification required". A control that is present and
+                                        // inert is worse than an absent one, and this one appeared
+                                        // at the exact moment the customer is waiting on us.
+                                        //
+                                        // It must not simply be admitted into _skipForNow either:
+                                        // that writes has_skipped_kyc and calls skipKYCUpgrade,
+                                        // which persists a tier server-side. The hold GRANTS
+                                        // NOTHING by design — see _heldForReview — so the deferral
+                                        // is its own path, writing nothing.
+                                        onPressed:
+                                            (_heldForReview || _nameRefused) &&
+                                                    !_reachedTier2
+                                                ? _deferWhileUnderReview
+                                                : _skipForNow,
+                                        style: TextButton.styleFrom(
+                                          foregroundColor: _accent,
+                                          padding: EdgeInsets.symmetric(
+                                              horizontal: 16.w, vertical: 10.h),
+                                          tapTargetSize:
+                                              MaterialTapTargetSize.shrinkWrap,
+                                        ),
+                                        // Prominent TEXT CTA (no border) — consistent with the
+                                        // email/phone verification skips: clearly secondary to the
+                                        // primary CTA but easy to find (accent colour, bold, arrow).
+                                        child: Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            Text(
+                                              // "Skip" is the wrong word for a holder whose check
+                                              // is RUNNING: nothing is being skipped, they are
+                                              // being let go of the screen while they wait.
+                                              (_heldForReview ||
+                                                          _nameRefused) &&
+                                                      !_reachedTier2
+                                                  ? 'Continue to dashboard'
+                                                  : 'Skip for now',
+                                              style: GoogleFonts.inter(
+                                                fontSize: 15.sp,
+                                                color: _accent,
+                                                fontWeight: FontWeight.w700,
+                                              ),
+                                            ),
+                                            SizedBox(width: 6.w),
+                                            Icon(Icons.arrow_forward_rounded,
+                                                size: 18.sp, color: _accent),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                  // THE ONLY WAY OUT WHEN THERE IS NO OTHER ONE.
+                                  //
+                                  // Verification is compulsory below Tier 2 and there is no skip —
+                                  // correct. But when this screen is ALSO the navigation root
+                                  // (offAllNamed from signup, or from the post-login router when
+                                  // kyc_required_on_signup is on), the back arrow pops an empty
+                                  // stack and nothing else here signs out. Someone who cannot
+                                  // verify on this device had the app rendered unusable with no
+                                  // route even back to login.
+                                  //
+                                  // Shown only in exactly that corner: root AND no skip. With a
+                                  // skip, or a stack to pop, there is already a way out.
+                                  if (_isOnboardingRoot && !_allowSkip)
+                                    const KycGateExitCta(),
+
+                                  // ALWAYS AVAILABLE, not only after a failure.
+                                  //
+                                  // The refusal that needs this is the one we can least
+                                  // classify: Mono returns `data_verification_failed` with
+                                  // no field and no reason, so a name mismatch looks like
+                                  // any other failure and the error dialog cannot know to
+                                  // offer it. And often no dialog appears at all — the
+                                  // customer closes the widget themselves, or the app is
+                                  // killed mid-session and resumes here. In every one of
+                                  // those they are looking at a screen whose only button
+                                  // repeats what just failed.
+                                  //
+                                  // Hidden once verified: there is nothing left to correct,
+                                  // and the name becomes immutable at that point anyway.
+                                  if (!isMaxTier && !_reachedTier2)
+                                    KycUpdateDetailsCta(
+                                      onReturned: (changed) async {
+                                        if (!mounted) return;
+                                        // Re-read the status either way: the profile moved,
+                                        // and the notices above it are derived from it.
+                                        setState(() {});
+                                        if (changed) await _startVerification();
+                                      },
+                                    ),
+                                ],
+                              ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
-      ),
-    ),
     );
   }
 
@@ -1581,9 +1586,7 @@ class _BVNVerificationScreenState extends State<BVNVerificationScreen> {
                 'If any of these don’t match, verification will fail, that’s the '
                 'verification partner, not the app.',
                 style: GoogleFonts.inter(
-                    color: _textSecondary,
-                    fontSize: 12.5,
-                    height: 1.4),
+                    color: _textSecondary, fontSize: 12.5, height: 1.4),
               ),
               const SizedBox(height: 20),
               Row(children: [
@@ -2341,9 +2344,7 @@ class _BVNVerificationScreenState extends State<BVNVerificationScreen> {
           Text(body,
               textAlign: TextAlign.center,
               style: GoogleFonts.inter(
-                  fontSize: 13.5.sp,
-                  height: 1.45,
-                  color: _textSecondary)),
+                  fontSize: 13.5.sp, height: 1.45, color: _textSecondary)),
           SizedBox(height: 20.h),
           if (showRetry)
             ElevatedButton(
@@ -2627,7 +2628,7 @@ class _BVNVerificationScreenState extends State<BVNVerificationScreen> {
     try {
       cubit = context.read<AccountCardsSummaryCubit>();
       final auth = context.read<AuthenticationCubit>().state;
-      if (auth is AuthenticationSuccess) {
+      if (auth is AuthenticatedState) {
         userId = auth.profile.user.id;
         token = auth.profile.session.accessToken;
       }

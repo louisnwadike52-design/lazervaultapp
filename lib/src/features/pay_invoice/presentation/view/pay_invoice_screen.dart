@@ -47,7 +47,7 @@ class _PayInvoiceScreenState extends State<PayInvoiceScreen>
   Widget build(BuildContext context) {
     return BlocConsumer<AuthenticationCubit, AuthenticationState>(
       listener: (context, authState) {
-        if (authState is AuthenticationSuccess) {
+        if (authState is AuthenticatedState) {
           // Set user ID in pay invoice cubit when authenticated
           context.read<PayInvoiceCubit>().setUserId(authState.profile.user.id);
         }

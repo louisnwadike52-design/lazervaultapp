@@ -184,7 +184,7 @@ class _PastContributionsListState extends State<_PastContributionsList>
   void _load() {
     final auth = context.read<AuthenticationCubit>().state;
     final token =
-        auth is AuthenticationSuccess ? auth.profile.session.accessToken : null;
+        auth is AuthenticatedState ? auth.profile.session.accessToken : null;
     context.read<GroupAccountCubit>().loadPastContributions(
           filter: widget.filter,
           visibility: widget.visibility,

@@ -88,7 +88,7 @@ class MicroserviceChatCubit extends Cubit<MicroserviceChatState> {
     final scope = (sessionScopeId != null && sessionScopeId!.isNotEmpty)
         ? '_${sessionScopeId!}'
         : '';
-    if (authState is AuthenticationSuccess) {
+    if (authState is AuthenticatedState) {
       return '${prefix}_${authState.profile.user.id}_${sourceContext}$scope\_$locale';
     }
     return '${prefix}_unknown_${sourceContext}$scope\_$locale';
@@ -161,7 +161,7 @@ class MicroserviceChatCubit extends Cubit<MicroserviceChatState> {
       final scope = (sessionScopeId != null && sessionScopeId!.isNotEmpty)
           ? '_${sessionScopeId!}'
           : '';
-      if (authState is AuthenticationSuccess) {
+      if (authState is AuthenticatedState) {
         _sessionId =
             '${prefix}_${authState.profile.user.id}_${sourceContext}$scope\_$locale';
       } else {

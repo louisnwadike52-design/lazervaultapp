@@ -292,7 +292,7 @@ Future<void> _chooseAndSave(
   // mid-flow cannot invalidate the context we need.
   final verification = context.read<AccountVerificationCubit>();
 
-  // authenticatedProfile, NOT `is AuthenticationSuccess`: a RESTORED session
+  // authenticatedProfile, NOT `is AuthenticatedState`: a RESTORED session
   // emits AuthenticationAuthenticated, so this fetch never fired on a normal
   // cold start — and the destination sheet then told a customer who has a
   // linked bank that they have none, right after they tapped "Send to bank".

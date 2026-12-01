@@ -130,7 +130,7 @@ class _LockFundsListScreenState extends State<LockFundsListScreen>
   void _onLifecycleToast(LockFundLifecycleEvent event) {
     if (!mounted) return;
     final authState = context.read<AuthenticationCubit>().state;
-    if (authState is AuthenticationSuccess &&
+    if (authState is AuthenticatedState &&
         event.userId.isNotEmpty &&
         event.userId != authState.profile.user.id) {
       return;
@@ -197,7 +197,7 @@ class _LockFundsListScreenState extends State<LockFundsListScreen>
   void _loadData() {
     final cubit = context.read<LockFundsCubit>();
     final authState = context.read<AuthenticationCubit>().state;
-    if (authState is AuthenticationSuccess) {
+    if (authState is AuthenticatedState) {
       cubit.setUserId(authState.profile.user.id);
     } else if (cubit.currentUserId != null) {
       cubit.loadLockFunds();
@@ -216,7 +216,7 @@ class _LockFundsListScreenState extends State<LockFundsListScreen>
   Widget build(BuildContext context) {
     return BlocConsumer<AuthenticationCubit, AuthenticationState>(
       listener: (context, authState) {
-        if (authState is AuthenticationSuccess) {
+        if (authState is AuthenticatedState) {
           context.read<LockFundsCubit>().setUserId(authState.profile.user.id);
         }
       },

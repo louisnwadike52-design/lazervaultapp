@@ -165,7 +165,7 @@ class _CreateAutoSaveRuleScreenState extends State<CreateAutoSaveRuleScreen> {
     // Bank-inflow trigger needs the user's Mono-linked accounts + mandate
     // states (same data the Beam flow uses).
     final authState = context.read<AuthenticationCubit>().state;
-    if (authState is AuthenticationSuccess) {
+    if (authState is AuthenticatedState) {
       context.read<OpenBankingCubit>().fetchLinkedAccounts(
             userId: authState.profile.userId,
             accessToken: authState.profile.session.accessToken,

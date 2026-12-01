@@ -89,7 +89,7 @@ class _ChatbotTransferScreenState extends State<ChatbotTransferScreen> {
 
   Future<void> _loadChatHistory() async {
     final authState = context.read<AuthenticationCubit>().state;
-    if (authState is AuthenticationSuccess) {
+    if (authState is AuthenticatedState) {
       final accessToken = authState.profile.session.accessToken;
       context.read<AIChatCubit>().loadChatHistory(accessToken: accessToken);
     }

@@ -53,7 +53,7 @@ class PendingChatNavigation {
   bool _isAuthenticated() {
     try {
       final s = serviceLocator<AuthenticationCubit>().state;
-      return s is AuthenticationSuccess || s is AuthenticationAuthenticated;
+      return s is AuthenticatedState || s is AuthenticationAuthenticated;
     } catch (_) {
       return false;
     }

@@ -125,7 +125,7 @@ class _InvoiceHomeScreenState extends State<InvoiceHomeScreen>
     final invoiceCubit = context.read<InvoiceCubit>();
     if (invoiceCubit.currentUserId == null) {
       final authState = context.read<AuthenticationCubit>().state;
-      if (authState is AuthenticationSuccess) {
+      if (authState is AuthenticatedState) {
         invoiceCubit.setUserId(authState.profile.userId);
       }
     }
@@ -136,7 +136,7 @@ class _InvoiceHomeScreenState extends State<InvoiceHomeScreen>
   void _initializeData() {
     // Set user ID on InvoiceCubit from auth state
     final authState = context.read<AuthenticationCubit>().state;
-    if (authState is AuthenticationSuccess) {
+    if (authState is AuthenticatedState) {
       context.read<InvoiceCubit>().setUserId(authState.profile.userId);
     }
     // Load default tab (received) data; created tab loads on first switch

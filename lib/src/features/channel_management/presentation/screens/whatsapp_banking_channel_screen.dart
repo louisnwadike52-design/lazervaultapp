@@ -60,7 +60,7 @@ class _WhatsAppBankingChannelScreenState
   /// number the app already knows.
   String get _profilePhone {
     final auth = serviceLocator<AuthenticationCubit>().state;
-    if (auth is AuthenticationSuccess) {
+    if (auth is AuthenticatedState) {
       return auth.profile.user.phoneNumber ?? '';
     }
     return '';

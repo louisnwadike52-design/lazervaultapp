@@ -278,7 +278,7 @@ class _MoveHistoryScreenState extends State<MoveHistoryScreen> {
     if (!transfer.status.isTerminal) {
       final authState = context.read<AuthenticationCubit>().state;
       final userId =
-          authState is AuthenticationSuccess ? authState.profile.userId : '';
+          authState is AuthenticatedState ? authState.profile.userId : '';
       final ds = serviceLocator<MoveMoneyGrpcDataSource>();
       fetch = () =>
           ds.getMoveTransferStatus(transferId: transfer.id, userId: userId);

@@ -83,7 +83,7 @@ class _EscrowHomeScreenState extends State<EscrowHomeScreen> {
   /// entities still carry viewerIsCreator as the fallback).
   String _viewerUserId(BuildContext context) {
     final auth = context.read<AuthenticationCubit>().state;
-    return auth is AuthenticationSuccess ? auth.profile.userId : '';
+    return auth is AuthenticatedState ? auth.profile.userId : '';
   }
 
   Future<void> _loadActiveOffers() async {

@@ -216,7 +216,7 @@ class _CreateContributionBottomSheetState
     }
     _localGroupMembers = List.from(widget.groupMembers);
     final authState = context.read<AuthenticationCubit>().state;
-    if (authState is AuthenticationSuccess) {
+    if (authState is AuthenticatedState) {
       _creatorUserId = authState.profile.user.id;
     }
 

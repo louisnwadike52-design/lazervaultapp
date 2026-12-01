@@ -148,7 +148,7 @@ class PendingDeepLink {
   String? _currentUserId() {
     try {
       final s = serviceLocator<AuthenticationCubit>().state;
-      if (s is AuthenticationSuccess) return s.profile.user.id;
+      if (s is AuthenticatedState) return s.profile.user.id;
       if (s is AuthenticationAuthenticated) return s.profile.user.id;
       return null;
     } catch (_) {
@@ -477,7 +477,7 @@ class PendingDeepLink {
     if (override != null) return override();
     try {
       final s = serviceLocator<AuthenticationCubit>().state;
-      return s is AuthenticationSuccess || s is AuthenticationAuthenticated;
+      return s is AuthenticatedState || s is AuthenticationAuthenticated;
     } catch (_) {
       return false;
     }

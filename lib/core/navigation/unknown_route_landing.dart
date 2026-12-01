@@ -45,8 +45,7 @@ class _UnknownRouteLandingState extends State<UnknownRouteLanding> {
 
   void _land() {
     if (!mounted) return;
-    final target =
-        _authenticated() ? AppRoutes.dashboard : AppRoutes.signIn;
+    final target = _authenticated() ? AppRoutes.dashboard : AppRoutes.signIn;
     // offNamed, not toNamed: the dead route must not stay on the stack, or
     // the OS back button returns the customer to the blank frame.
     Get.offNamed(target);
@@ -57,7 +56,7 @@ class _UnknownRouteLandingState extends State<UnknownRouteLanding> {
     if (override != null) return override();
     try {
       final s = serviceLocator<AuthenticationCubit>().state;
-      return s is AuthenticationSuccess || s is AuthenticationAuthenticated;
+      return s is AuthenticatedState || s is AuthenticationAuthenticated;
     } catch (_) {
       // No cubit yet (a cold boot straight into an unknown route). Treat as
       // logged out: the login route resolves onward for a live session, and

@@ -238,7 +238,7 @@ class ServiceVoiceButton extends StatelessWidget {
   /// (same source the dashboard mic reads), else the secure-storage copy.
   Future<String?> _resolveUserId(BuildContext context) async {
     final authState = context.read<AuthenticationCubit>().state;
-    if (authState is AuthenticationSuccess) {
+    if (authState is AuthenticatedState) {
       return authState.profile.userId;
     }
     return serviceLocator<FlutterSecureStorage>().read(key: 'user_id');

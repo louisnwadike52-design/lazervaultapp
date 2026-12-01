@@ -114,7 +114,7 @@ class _BatchTransferScreenState extends State<BatchTransferScreen>
 
   void _loadBeneficiaries({bool forceRefresh = false}) {
     final authState = context.read<AuthenticationCubit>().state;
-    if (authState is AuthenticationSuccess) {
+    if (authState is AuthenticatedState) {
       _recipientCubit.getRecipients(
         accessToken: authState.profile.session.accessToken,
         forceRefresh: forceRefresh,
@@ -570,14 +570,15 @@ class _BatchTransferScreenState extends State<BatchTransferScreen>
 
   void _navShortReceipt() {
     if (_shortPendingReceipt != null) {
-      offAllKeepingHome(AppRoutes.transferProof, arguments: _shortPendingReceipt);
+      offAllKeepingHome(AppRoutes.transferProof,
+          arguments: _shortPendingReceipt);
     }
   }
 
   // ── Beneficiaries section ────────────────────────────────────────────────
   String? get _accessToken {
     final s = context.read<AuthenticationCubit>().state;
-    return s is AuthenticationSuccess ? s.profile.session.accessToken : null;
+    return s is AuthenticatedState ? s.profile.session.accessToken : null;
   }
 
   // ignore: unused_element

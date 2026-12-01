@@ -2059,7 +2059,7 @@ class _GroupDetailsScreenState extends State<GroupDetailsScreen>
         userCurrency = activeAccount.currency.toUpperCase();
       } else {
         final authState = context.read<AuthenticationCubit>().state;
-        if (authState is AuthenticationSuccess) {
+        if (authState is AuthenticatedState) {
           final currency = authState.profile.user.currency;
           if (currency != null && currency.isNotEmpty) {
             userCurrency = currency.toUpperCase();

@@ -947,7 +947,7 @@ class _EnhancedRecipientSelectionBottomSheetState
           TextButton(
             onPressed: () {
               final authState = context.read<AuthenticationCubit>().state;
-              if (authState is AuthenticationSuccess) {
+              if (authState is AuthenticatedState) {
                 final localeManager = serviceLocator<LocaleManager>();
                 context.read<RecipientCubit>().getRecipients(
                       accessToken: authState.profile.session.accessToken,

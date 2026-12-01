@@ -54,7 +54,7 @@ class _ExchangeReceiptScreenState extends State<ExchangeReceiptScreen> {
   String get _senderName {
     try {
       final state = context.read<AuthenticationCubit>().state;
-      if (state is AuthenticationSuccess) {
+      if (state is AuthenticatedState) {
         final u = state.profile.user;
         return '${u.firstName} ${u.lastName}'.trim();
       }
@@ -135,7 +135,6 @@ class _ExchangeReceiptScreenState extends State<ExchangeReceiptScreen> {
       if (mounted) setState(() => _isSharing = false);
     }
   }
-
 
   /// REPORT THE REAL REASON, because the toast cannot.
   ///

@@ -61,7 +61,7 @@ class _InsuranceAllPoliciesScreenState extends State<InsuranceAllPoliciesScreen>
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       final authState = context.read<AuthenticationCubit>().state;
-      final userId = authState is AuthenticationSuccess
+      final userId = authState is AuthenticatedState
           ? authState.profile.user.id
           : 'guest_user';
       context.read<InsuranceCubit>().setUserId(userId);

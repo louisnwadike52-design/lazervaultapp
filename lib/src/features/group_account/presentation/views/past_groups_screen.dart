@@ -163,7 +163,7 @@ class _PastGroupsListState extends State<_PastGroupsList>
   void _load() {
     final auth = context.read<AuthenticationCubit>().state;
     final token =
-        auth is AuthenticationSuccess ? auth.profile.session.accessToken : null;
+        auth is AuthenticatedState ? auth.profile.session.accessToken : null;
     context.read<GroupAccountCubit>().loadPastGroups(
           filter: widget.filter,
           visibility: widget.visibility,

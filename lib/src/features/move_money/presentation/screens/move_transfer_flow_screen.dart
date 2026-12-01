@@ -177,7 +177,7 @@ class _MoveTransferFlowScreenState extends State<MoveTransferFlowScreen>
 
   void _loadAccounts() {
     final authState = context.read<AuthenticationCubit>().state;
-    if (authState is AuthenticationSuccess) {
+    if (authState is AuthenticatedState) {
       context.read<OpenBankingCubit>().fetchLinkedAccounts(
             userId: authState.profile.userId,
             accessToken: authState.profile.session.accessToken,
@@ -643,7 +643,7 @@ class _MoveTransferFlowScreenState extends State<MoveTransferFlowScreen>
                   // this row (and the submit rail) reflect the new state.
                   if (!mounted) return;
                   final authState = context.read<AuthenticationCubit>().state;
-                  if (authState is AuthenticationSuccess) {
+                  if (authState is AuthenticatedState) {
                     context.read<MandateCubit>().fetchUserMandates(
                           userId: authState.profile.userId,
                         );
@@ -851,7 +851,7 @@ class _MoveTransferFlowScreenState extends State<MoveTransferFlowScreen>
   Future<MoveTransfer> Function() _liveStatusFetcher(MoveTransfer t) {
     final authState = context.read<AuthenticationCubit>().state;
     final userId =
-        authState is AuthenticationSuccess ? authState.profile.userId : '';
+        authState is AuthenticatedState ? authState.profile.userId : '';
     final ds = serviceLocator<MoveMoneyGrpcDataSource>();
     return () => ds.getMoveTransferStatus(transferId: t.id, userId: userId);
   }
@@ -1413,7 +1413,7 @@ class _MoveTransferFlowScreenState extends State<MoveTransferFlowScreen>
                   // Refresh accounts list and mandates
                   _loadAccounts();
                   final authState = context.read<AuthenticationCubit>().state;
-                  if (authState is AuthenticationSuccess) {
+                  if (authState is AuthenticatedState) {
                     context.read<MandateCubit>().fetchUserMandates(
                           userId: authState.profile.userId,
                         );

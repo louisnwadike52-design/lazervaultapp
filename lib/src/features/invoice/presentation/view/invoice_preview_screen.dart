@@ -153,7 +153,7 @@ class _InvoicePreviewScreenState extends State<InvoicePreviewScreen>
   void _fetchAccounts() {
     try {
       final authState = Get.find<AuthenticationCubit>().state;
-      if (authState is AuthenticationSuccess) {
+      if (authState is AuthenticatedState) {
         Get.find<AccountCardsSummaryCubit>().fetchAccountSummaries(
           userId: authState.profile.userId,
         );
@@ -1018,31 +1018,33 @@ class _InvoicePreviewScreenState extends State<InvoicePreviewScreen>
                 if (state is InvoiceUnlockSuccess) {
                   setState(() => _isProcessingPayment = false);
                   // Show receipt and remove "newly created" flag
-                  offAllKeepingHome(AppRoutes.invoicePaymentReceipt, arguments: {
-                    'invoice_id': invoice.id,
-                    'payment_reference': state.invoice != null
-                        ? 'UNLOCK-${state.invoice!.id.substring(0, 8)}'
-                        : 'UNLOCK-${DateTime.now().millisecondsSinceEpoch}',
-                    'amount': _feeAmount,
-                    'currency': _feeCurrencyCode,
-                    'status': 'completed',
-                    // WHICH invoice this fee unlocked. Deliberately no
-                    // total/parties: the document is the FEE, and printing the
-                    // invoice total beside a 99-naira charge invites the reader
-                    // to think they were billed it.
-                    ..._invoiceIdentityArgs(invoice),
-                  });
+                  offAllKeepingHome(AppRoutes.invoicePaymentReceipt,
+                      arguments: {
+                        'invoice_id': invoice.id,
+                        'payment_reference': state.invoice != null
+                            ? 'UNLOCK-${state.invoice!.id.substring(0, 8)}'
+                            : 'UNLOCK-${DateTime.now().millisecondsSinceEpoch}',
+                        'amount': _feeAmount,
+                        'currency': _feeCurrencyCode,
+                        'status': 'completed',
+                        // WHICH invoice this fee unlocked. Deliberately no
+                        // total/parties: the document is the FEE, and printing the
+                        // invoice total beside a 99-naira charge invites the reader
+                        // to think they were billed it.
+                        ..._invoiceIdentityArgs(invoice),
+                      });
                 } else if (state is InvoiceServiceFeePaid) {
                   setState(() => _isProcessingPayment = false);
                   // Show receipt and remove "newly created" flag
-                  offAllKeepingHome(AppRoutes.invoicePaymentReceipt, arguments: {
-                    'invoice_id': invoice.id,
-                    'payment_reference': state.serviceFeeRef,
-                    'amount': _feeAmount,
-                    'currency': _feeCurrencyCode,
-                    'status': 'completed',
-                    ..._invoiceIdentityArgs(invoice),
-                  });
+                  offAllKeepingHome(AppRoutes.invoicePaymentReceipt,
+                      arguments: {
+                        'invoice_id': invoice.id,
+                        'payment_reference': state.serviceFeeRef,
+                        'amount': _feeAmount,
+                        'currency': _feeCurrencyCode,
+                        'status': 'completed',
+                        ..._invoiceIdentityArgs(invoice),
+                      });
                 } else if (state is InvoiceError) {
                   setState(() => _isProcessingPayment = false);
                   ScaffoldMessenger.of(context).showSnackBar(

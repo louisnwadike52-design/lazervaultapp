@@ -62,7 +62,7 @@ class _CreateInsurancePolicyCarouselState
     // Initialize form with user data - derives locale and loads categories
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final authState = context.read<AuthenticationCubit>().state;
-      if (authState is AuthenticationSuccess) {
+      if (authState is AuthenticatedState) {
         context
             .read<CreatePolicyCubit>()
             .initializeWithUserData(authState.profile.user);

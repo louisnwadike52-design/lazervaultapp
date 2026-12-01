@@ -21,8 +21,34 @@ class AuthenticationLoading extends AuthenticationState {
   const AuthenticationLoading();
 }
 
+/// Signed in, with a profile — however the session was obtained.
+///
+/// THERE ARE TWO WAYS TO BE SIGNED IN AND THE DIFFERENCE MEANT NOTHING.
+/// AuthenticationSuccess comes from an interactive sign-in;
+/// AuthenticationAuthenticated comes from a session RESTORED at app start. So
+/// `state is AuthenticationSuccess` is true only in the launch where somebody
+/// typed their credentials and false on every cold start afterwards — which is
+/// how the app is actually used.
+///
+/// 73 files type-tested one of the two. Every file that handled BOTH treated
+/// them as equivalent — not one place in the app distinguished "just signed in"
+/// from "restored" to do anything different — so the distinction was an
+/// accident of the cubit's history that quietly broke any surface reachable
+/// after a restart. The crypto deposit-routing control was invisible for
+/// exactly this reason: correct server-side and whitelisted, but its gate read
+/// a null user id on every normal launch.
+///
+/// Test for THIS when you mean "is somebody signed in". Test for a concrete
+/// subclass only when you specifically mean how they got here.
+abstract class AuthenticatedState extends AuthenticationState {
+  const AuthenticatedState();
+
+  ProfileEntity get profile;
+}
+
 // State indicating successful authentication (login, signup, social)
-class AuthenticationSuccess extends AuthenticationState {
+class AuthenticationSuccess extends AuthenticatedState {
+  @override
   final ProfileEntity profile;
 
   const AuthenticationSuccess(this.profile);
@@ -96,7 +122,8 @@ class LoginTwoFactorRequired extends AuthenticationState {
 }
 
 // State indicating user is authenticated (alias for AuthenticationSuccess)
-class AuthenticationAuthenticated extends AuthenticationState {
+class AuthenticationAuthenticated extends AuthenticatedState {
+  @override
   final ProfileEntity profile;
 
   const AuthenticationAuthenticated(this.profile);
@@ -542,8 +569,5 @@ class FacialRecognitionEnabled extends AuthenticationState {
 /// Use this instead of testing either class. Measured 2026-12-01: 74 files
 /// test only AuthenticationSuccess. Many are post-sign-in screens where that
 /// is genuinely the live state; any surface reachable after a RESTART is not.
-ProfileEntity? authenticatedProfile(AuthenticationState state) {
-  if (state is AuthenticationSuccess) return state.profile;
-  if (state is AuthenticationAuthenticated) return state.profile;
-  return null;
-}
+ProfileEntity? authenticatedProfile(AuthenticationState state) =>
+    state is AuthenticatedState ? state.profile : null;

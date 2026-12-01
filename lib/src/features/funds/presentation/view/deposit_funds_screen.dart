@@ -659,7 +659,7 @@ class _DepositFundsScreenState extends State<DepositFundsScreen>
     try {
       final authState = context.read<AuthenticationCubit>().state;
       final uid =
-          authState is AuthenticationSuccess ? authState.profile.user.id : '';
+          authState is AuthenticatedState ? authState.profile.user.id : '';
       // Suppressed ONLY when the user ticked "Don't show this again" (or turned
       // the guide off in Settings). Otherwise it reappears on each deposit-screen
       // visit (once per visit). Key is centralised in FeatureFlags so the
@@ -3261,7 +3261,7 @@ class _DepositFundsScreenState extends State<DepositFundsScreen>
       // Background-refresh the mandate until Mono reports it ready. The
       // webhook + readiness reconciler cover missed updates server-side.
       final authState = context.read<AuthenticationCubit>().state;
-      if (mandate != null && authState is AuthenticationSuccess) {
+      if (mandate != null && authState is AuthenticatedState) {
         serviceLocator<MandateCubit>().pollMandateStatus(
           mandateId: mandate.id,
           userId: authState.profile.user.id,
@@ -3868,7 +3868,7 @@ class _DepositFundsScreenState extends State<DepositFundsScreen>
   void _manageMandate(BuildContext context, MandateEntity mandate) {
     final authState = context.read<AuthenticationCubit>().state;
     final userId =
-        authState is AuthenticationSuccess ? authState.profile.user.id : '';
+        authState is AuthenticatedState ? authState.profile.user.id : '';
     showMandateManagementBottomSheet(
       context: context,
       linkedAccountId: mandate.linkedAccountId,
@@ -3924,7 +3924,7 @@ class _DepositFundsScreenState extends State<DepositFundsScreen>
         '') as String;
     final authState = context.read<AuthenticationCubit>().state;
     final userId =
-        authState is AuthenticationSuccess ? authState.profile.user.id : null;
+        authState is AuthenticatedState ? authState.profile.user.id : null;
 
     // No REAL NUBAN provisioned yet (backend sends an empty account_number until
     // a Flutterwave NUBAN is minted, which requires a KYC-verified BVN). Never
@@ -5044,11 +5044,11 @@ class _DepositFundsScreenState extends State<DepositFundsScreen>
       return;
     }
     final authState = context.read<AuthenticationCubit>().state;
-    final accessToken = authState is AuthenticationSuccess
+    final accessToken = authState is AuthenticatedState
         ? authState.profile.session.accessToken
         : '';
     final userId =
-        authState is AuthenticationSuccess ? authState.profile.user.id : '';
+        authState is AuthenticatedState ? authState.profile.user.id : '';
     if (accessToken.isEmpty || userId.isEmpty) return;
 
     // Resolve the singleton cubit once (NOT through context — survives the
@@ -5479,7 +5479,7 @@ class _DepositFundsScreenState extends State<DepositFundsScreen>
       // the success snackbar only shows once real money has credited the wallet.
       final depId = _currentDepositId;
       final auth = context.read<AuthenticationCubit>().state;
-      if (depId != null && depId.isNotEmpty && auth is AuthenticationSuccess) {
+      if (depId != null && depId.isNotEmpty && auth is AuthenticatedState) {
         serviceLocator<OpenBankingCubit>().checkDepositStatus(
           depositId: depId,
           userId: auth.profile.user.id,
@@ -5792,9 +5792,9 @@ class _DepositFundsScreenState extends State<DepositFundsScreen>
 
     final authState = context.read<AuthenticationCubit>().state;
     final userId =
-        authState is AuthenticationSuccess ? authState.profile.user.id : '';
+        authState is AuthenticatedState ? authState.profile.user.id : '';
     final user =
-        authState is AuthenticationSuccess ? authState.profile.user : null;
+        authState is AuthenticatedState ? authState.profile.user : null;
 
     // Set when the mandate sheet's KYC gate fires. In that case we DON'T fall
     // through to re-show the progress sheet / deposit here — we've detoured the

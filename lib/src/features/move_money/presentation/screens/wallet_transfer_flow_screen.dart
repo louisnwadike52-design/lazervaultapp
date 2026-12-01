@@ -64,7 +64,7 @@ class _WalletTransferFlowScreenState extends State<WalletTransferFlowScreen>
     final cubit = context.read<AccountCardsSummaryCubit>();
     if (cubit.currentSummaries.isEmpty) {
       final authState = context.read<AuthenticationCubit>().state;
-      if (authState is AuthenticationSuccess) {
+      if (authState is AuthenticatedState) {
         cubit.fetchAccountSummaries(
           userId: authState.profile.userId,
           accessToken: authState.profile.session.accessToken,

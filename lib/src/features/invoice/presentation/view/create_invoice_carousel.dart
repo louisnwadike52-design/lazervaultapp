@@ -77,7 +77,7 @@ class _CreateInvoiceCarouselState extends State<CreateInvoiceCarousel> {
     // Initialize form with user data and set user ID on InvoiceCubit
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final authState = context.read<AuthenticationCubit>().state;
-      if (authState is AuthenticationSuccess) {
+      if (authState is AuthenticatedState) {
         context.read<InvoiceCubit>().setUserId(authState.profile.user.id);
         final createCubit = context.read<CreateInvoiceCubit>();
         createCubit.initializeWithUserData(authState.profile.user);

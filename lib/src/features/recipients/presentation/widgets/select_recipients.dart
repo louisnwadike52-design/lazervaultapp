@@ -312,7 +312,7 @@ class _SelectRecipientsState extends State<SelectRecipients>
   }
 
   String? _getAccessTokenFromState(AuthenticationState authState) {
-    if (authState is AuthenticationSuccess) {
+    if (authState is AuthenticatedState) {
       return authState.profile.session.accessToken;
     }
     return null;
@@ -615,7 +615,7 @@ class _SelectRecipientsState extends State<SelectRecipients>
         // "Authentication Error" toast here is just noise.
         final accessToken = _getAccessTokenFromState(authState);
         if (accessToken != null) {
-          // authState is AuthenticationSuccess
+          // authState is AuthenticatedState
           // Trigger fetch if needed (handles auth happening while screen is visible)
           final recipientState = context.read<RecipientCubit>().state;
           if (recipientState is RecipientInitial) {
@@ -2634,7 +2634,7 @@ class _SelectRecipientsState extends State<SelectRecipients>
         color: const Color.fromARGB(255, 78, 3, 208),
         onRefresh: () async {
           final authState = context.read<AuthenticationCubit>().state;
-          if (authState is AuthenticationSuccess) {
+          if (authState is AuthenticatedState) {
             final f = _activeFilter();
             await context.read<RecipientCubit>().getRecipients(
                   accessToken: authState.profile.session.accessToken,
@@ -2698,7 +2698,7 @@ class _SelectRecipientsState extends State<SelectRecipients>
           color: const Color.fromARGB(255, 78, 3, 208),
           onRefresh: () async {
             final authState = context.read<AuthenticationCubit>().state;
-            if (authState is AuthenticationSuccess) {
+            if (authState is AuthenticatedState) {
               final f = _activeFilter();
               await context.read<RecipientCubit>().getRecipients(
                     accessToken: authState.profile.session.accessToken,
@@ -2751,7 +2751,7 @@ class _SelectRecipientsState extends State<SelectRecipients>
           color: const Color.fromARGB(255, 78, 3, 208),
           onRefresh: () async {
             final authState = context.read<AuthenticationCubit>().state;
-            if (authState is AuthenticationSuccess) {
+            if (authState is AuthenticatedState) {
               final f = _activeFilter();
               await context.read<RecipientCubit>().getRecipients(
                     accessToken: authState.profile.session.accessToken,
@@ -2833,7 +2833,7 @@ class _SelectRecipientsState extends State<SelectRecipients>
         color: const Color.fromARGB(255, 78, 3, 208),
         onRefresh: () async {
           final authState = context.read<AuthenticationCubit>().state;
-          if (authState is AuthenticationSuccess) {
+          if (authState is AuthenticatedState) {
             final f = _activeFilter();
             await context.read<RecipientCubit>().getRecipients(
                   accessToken: authState.profile.session.accessToken,
@@ -3696,7 +3696,7 @@ class _SelectRecipientsState extends State<SelectRecipients>
   void _showUpdateAliasDialog(RecipientModel recipient) {
     final controller = TextEditingController(text: recipient.alias ?? '');
     final authState = context.read<AuthenticationCubit>().state;
-    final accessToken = (authState is AuthenticationSuccess)
+    final accessToken = (authState is AuthenticatedState)
         ? authState.profile.session.accessToken
         : null;
 
@@ -3769,7 +3769,7 @@ class _SelectRecipientsState extends State<SelectRecipients>
   /// Toggle favorite status
   void _toggleFavorite(RecipientModel recipient) {
     final authState = context.read<AuthenticationCubit>().state;
-    final accessToken = (authState is AuthenticationSuccess)
+    final accessToken = (authState is AuthenticatedState)
         ? authState.profile.session.accessToken
         : null;
 
@@ -3806,7 +3806,7 @@ class _SelectRecipientsState extends State<SelectRecipients>
               onPressed: () {
                 Navigator.of(dialogContext).pop();
                 final authState = context.read<AuthenticationCubit>().state;
-                final accessToken = (authState is AuthenticationSuccess)
+                final accessToken = (authState is AuthenticatedState)
                     ? authState.profile.session.accessToken
                     : null;
                 if (accessToken != null) {

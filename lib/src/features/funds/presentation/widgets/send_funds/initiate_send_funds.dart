@@ -245,7 +245,7 @@ class _InitiateSendFundsState extends State<InitiateSendFunds>
     // WebSocket BalanceUpdate covers live updates while the screen is
     // open; this initState refresh handles the cold-mount case.
     final authState = context.read<AuthenticationCubit>().state;
-    if (authState is AuthenticationSuccess) {
+    if (authState is AuthenticatedState) {
       final userId = authState.profile.user.id;
       final accessToken = authState.profile.session.accessToken;
       print(
@@ -2941,7 +2941,7 @@ class _InitiateSendFundsState extends State<InitiateSendFunds>
                     "Listener: Saving new recipient to database (id: $recipientId)...");
                 final authStateForSave =
                     context.read<AuthenticationCubit>().state;
-                if (authStateForSave is AuthenticationSuccess) {
+                if (authStateForSave is AuthenticatedState) {
                   final accessToken =
                       authStateForSave.profile.session.accessToken;
                   // Use selected account's currency, falling back to locale
@@ -3059,7 +3059,7 @@ class _InitiateSendFundsState extends State<InitiateSendFunds>
             // Refresh immediately (no delay) since this widget will be disposed
             // when navigating to the receipt. The cubit persists across navigation.
             final refreshAuthState = context.read<AuthenticationCubit>().state;
-            if (refreshAuthState is AuthenticationSuccess) {
+            if (refreshAuthState is AuthenticatedState) {
               context.read<AccountCardsSummaryCubit>().fetchAccountSummaries(
                     userId: refreshAuthState.profile.user.id,
                     accessToken: refreshAuthState.profile.session.accessToken,

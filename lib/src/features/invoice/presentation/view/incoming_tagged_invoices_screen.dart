@@ -657,7 +657,7 @@ class _IncomingTaggedInvoicesScreenState
     if (tags == null || tags.isEmpty) return false;
     final authState = context.read<AuthenticationCubit>().state;
     final uid =
-        authState is AuthenticationSuccess ? authState.profile.userId : null;
+        authState is AuthenticatedState ? authState.profile.userId : null;
     if (uid == null) return false;
     for (final t in tags) {
       if (t.userId == uid) return t.status == 'paid';
