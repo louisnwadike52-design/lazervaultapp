@@ -95,80 +95,82 @@ class ThemedDrawer extends StatelessWidget {
                           // below it room to be the thing you notice.
                           Row(
                             children: [
-                          // Profile Avatar — tap for photo actions (view full
-                          // screen / change photo / account / settings).
-                          GestureDetector(
-                            onTap: () => showProfilePictureActions(
-                              context,
-                              imageUrl: profilePicture,
-                              profileCubit: context.read<ProfileCubit>(),
-                              showNavigationActions: true,
-                            ),
-                            child: Container(
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                border: Border.all(
-                                  color: Colors.white.withValues(alpha: 0.3),
-                                  width: 3,
+                              // Profile Avatar — tap for photo actions (view full
+                              // screen / change photo / account / settings).
+                              GestureDetector(
+                                onTap: () => showProfilePictureActions(
+                                  context,
+                                  imageUrl: profilePicture,
+                                  profileCubit: context.read<ProfileCubit>(),
+                                  showNavigationActions: true,
+                                ),
+                                child: Container(
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    border: Border.all(
+                                      color:
+                                          Colors.white.withValues(alpha: 0.3),
+                                      width: 3,
+                                    ),
+                                  ),
+                                  child: Hero(
+                                    tag: kProfileAvatarHeroTag,
+                                    child: _buildProfileAvatar(
+                                        profilePicture, userInitials),
+                                  ),
                                 ),
                               ),
-                              child: Hero(
-                                tag: kProfileAvatarHeroTag,
-                                child: _buildProfileAvatar(
-                                    profilePicture, userInitials),
-                              ),
-                            ),
-                          ),
-                          SizedBox(width: 13.w),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                          // User Name
-                          Text(
-                            userName,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: GoogleFonts.inter(
-                              fontSize: 17.sp,
-                              fontWeight: FontWeight.w700,
-                              color: Colors.white,
-                              height: 1.2,
-                            ),
-                          ),
+                              SizedBox(width: 13.w),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    // User Name
+                                    Text(
+                                      userName,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: GoogleFonts.inter(
+                                        fontSize: 17.sp,
+                                        fontWeight: FontWeight.w700,
+                                        color: Colors.white,
+                                        height: 1.2,
+                                      ),
+                                    ),
 
-                          // THE USERNAME IS NOT REPEATED HERE.
-                          //
-                          // It used to sit directly under the name, on the
-                          // argument that the handle is the only addressable
-                          // identity and belongs beside what it qualifies.
-                          // That argument still holds — it is just already
-                          // satisfied: the profile-code card below shows
-                          // "@handle" beside the code, a few pixels down and
-                          // in the same type size. Printing it twice in one
-                          // 80-pixel column reads as a rendering fault, and
-                          // the copy next to the code is the more useful of
-                          // the two because it labels the thing being
-                          // scanned.
-                          //
-                          // If the code block is ever removed, the handle
-                          // must come back here.
-                          if (userEmail.isNotEmpty) ...[
-                            SizedBox(height: 3.h),
-                            Text(
-                              userEmail,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: GoogleFonts.inter(
-                                fontSize: 11.5.sp,
-                                color: Colors.white.withValues(alpha: 0.62),
+                                    // THE USERNAME IS NOT REPEATED HERE.
+                                    //
+                                    // It used to sit directly under the name, on the
+                                    // argument that the handle is the only addressable
+                                    // identity and belongs beside what it qualifies.
+                                    // That argument still holds — it is just already
+                                    // satisfied: the profile-code card below shows
+                                    // "@handle" beside the code, a few pixels down and
+                                    // in the same type size. Printing it twice in one
+                                    // 80-pixel column reads as a rendering fault, and
+                                    // the copy next to the code is the more useful of
+                                    // the two because it labels the thing being
+                                    // scanned.
+                                    //
+                                    // If the code block is ever removed, the handle
+                                    // must come back here.
+                                    if (userEmail.isNotEmpty) ...[
+                                      SizedBox(height: 3.h),
+                                      Text(
+                                        userEmail,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: GoogleFonts.inter(
+                                          fontSize: 11.5.sp,
+                                          color: Colors.white
+                                              .withValues(alpha: 0.62),
+                                        ),
+                                      ),
+                                    ],
+                                  ],
+                                ),
                               ),
-                            ),
-                          ],
-                              ],
-                            ),
-                          ),
                             ],
                           ),
                           SizedBox(height: 14.h),
@@ -181,7 +183,7 @@ class ThemedDrawer extends StatelessWidget {
                           // under a photo menu is how it stayed three taps
                           // deep inside the recipients feature — which is
                           // where you go to pay somebody else.
-                          if (profileQr != null) ...[
+                          if (profileQr != null)
                             ProfileQrBlock(
                               payload: profileQr,
                               // The TRIMMED handle, not the raw column. This
@@ -191,56 +193,25 @@ class ThemedDrawer extends StatelessWidget {
                               // the handle is now shown.
                               username: userHandle,
                             ),
-                            SizedBox(height: 16.h),
-                          ],
 
-                          // View Profile Button
-                          InkWell(
-                            onTap: () {
-                              Navigator.pop(context);
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (context) => const MyAccount(),
-                                ),
-                              );
-                            },
-                            child: Container(
-                              padding: EdgeInsets.symmetric(
-                                horizontal: 20.w,
-                                vertical: 8.h,
-                              ),
-                              decoration: BoxDecoration(
-                                // FILL, NOT OUTLINE. A translucent pill with
-                                // a 1px white hairline on a frosted panel on
-                                // a brand curve is three edges stacked in the
-                                // same few pixels — it reads as a seam, not a
-                                // button. The fill is lifted slightly so the
-                                // control is just as findable without it.
-                                color: Colors.white.withValues(alpha: 0.26),
-                                borderRadius: BorderRadius.circular(999),
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Icon(
-                                    Icons.person_outline,
-                                    color: Colors.white,
-                                    size: 16.sp,
-                                  ),
-                                  SizedBox(width: 8.w),
-                                  Text(
-                                    'View Profile',
-                                    style: GoogleFonts.inter(
-                                      fontSize: 13.sp,
-                                      fontWeight: FontWeight.w600,
-                                      color: Colors.white,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
+                          // NO "VIEW PROFILE" PILL.
+                          //
+                          // It opened MyAccount — which is exactly where the
+                          // "My Account" row in the menu below goes, a few
+                          // pixels further down the same panel. Two controls,
+                          // one destination, and the pill was the more
+                          // prominent of the two, so the header spent its last
+                          // 40 pixels duplicating a menu item.
+                          //
+                          // What that leaves in the header is the identity
+                          // block and the profile code: who you are, and the
+                          // one code that is yours. Navigation belongs in the
+                          // list.
+                          //
+                          // The 16.h gap that used to sit under the code block
+                          // went with it: the header's own bottom padding is
+                          // already 16.h, so keeping both left 32 and the card
+                          // floating.
                         ],
                       ),
                     ),

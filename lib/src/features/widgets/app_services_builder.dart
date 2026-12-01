@@ -925,6 +925,21 @@ class _AppServicesBuilderState extends State<AppServicesBuilder> {
     }
   }
 
+  /// Whether the header is the customer's NAME rather than an account-type
+  /// title. Only the name opens the drawer: "Business Services" is a label for
+  /// the grid below it, and making that open a navigation panel would be a
+  /// mystery tap.
+  bool get _headerIsPersonal => switch (_activeAccountType) {
+        VirtualAccountType.business ||
+        VirtualAccountType.savings ||
+        VirtualAccountType.investment ||
+        VirtualAccountType.usd ||
+        VirtualAccountType.gbp ||
+        VirtualAccountType.eur =>
+          false,
+        _ => true,
+      };
+
   String get _headerTitle => switch (_activeAccountType) {
         VirtualAccountType.business => "Business Services",
         VirtualAccountType.savings => "Savings Services",
@@ -1178,9 +1193,9 @@ class _AppServicesBuilderState extends State<AppServicesBuilder> {
   /// somewhere to go.
   bool _pageTurnWarranted(List<AppService> services) =>
       quickServicePageSizes(services.length, _itemsPerPage,
-                  reservesCell: _showMoreTileFor(services))
-              .length >
-          1;
+              reservesCell: _showMoreTileFor(services))
+          .length >
+      1;
 
   /// Turn the carousel, forward or back. Shared by the grid cell and the
   /// bottom-row pill so the two can never disagree about what the control
@@ -1411,13 +1426,42 @@ class _AppServicesBuilderState extends State<AppServicesBuilder> {
             children: [
               Row(
                 children: [
-                  Text(
-                    _headerTitle,
-                    style: TextStyle(
-                      fontSize: 16.sp,
-                      fontWeight: FontWeight.w700,
-                      color: accentColor,
-                      letterSpacing: 0.5,
+                  // TAPPING YOUR OWN NAME OPENS THE DRAWER.
+                  //
+                  // "Hi Louis 👋" is the only place on the dashboard that names
+                  // the customer, and a name is the affordance people reach for
+                  // to get to their own account — the avatar in the top bar
+                  // already opens the drawer, but it is a 28px circle in the
+                  // corner, and nothing suggested the greeting was related to
+                  // it.
+                  //
+                  // Scaffold.maybeOf, NOT Scaffold.of: this grid is also built
+                  // inside the all-services sheet and the showcase layout,
+                  // where there may be no Scaffold with a drawer above it.
+                  // Scaffold.of THROWS in that case, which would crash the
+                  // dashboard's biggest card to serve a convenience tap. A null
+                  // scaffold or one with no drawer simply does nothing.
+                  GestureDetector(
+                    onTap: _headerIsPersonal
+                        ? () {
+                            final scaffold = Scaffold.maybeOf(context);
+                            if (scaffold?.hasDrawer ?? false) {
+                              scaffold!.openDrawer();
+                            }
+                          }
+                        : null,
+                    // Opaque so the whole text block takes the tap, including
+                    // the padding around the glyphs — a tap target the size of
+                    // the text's ink only is one most thumbs miss.
+                    behavior: HitTestBehavior.opaque,
+                    child: Text(
+                      _headerTitle,
+                      style: TextStyle(
+                        fontSize: 16.sp,
+                        fontWeight: FontWeight.w700,
+                        color: accentColor,
+                        letterSpacing: 0.5,
+                      ),
                     ),
                   ),
                   if (_activeAccountType == VirtualAccountType.business) ...[
@@ -1842,7 +1886,8 @@ class _AppServicesBuilderState extends State<AppServicesBuilder> {
             mainAxisSize: MainAxisSize.min,
             children: [
               if (back) ...[
-                Icon(Icons.arrow_back_rounded, size: 14.sp, color: Colors.white),
+                Icon(Icons.arrow_back_rounded,
+                    size: 14.sp, color: Colors.white),
                 SizedBox(width: 4.w),
               ],
               Text(

@@ -169,6 +169,31 @@ class ProfileQrBlock extends StatelessWidget {
                   ),
                 ),
               ),
+              // THE EXPAND AFFORDANCE IS BACK, AND DELIBERATELY SO.
+              //
+              // The note above records why the previous caption and glyph were
+              // removed: "Tap to show full screen" was the loudest text in the
+              // drawer header and described the interaction rather than the
+              // thing. That reasoning was about the two lines of CAPTION, and
+              // it still stands — they are not coming back.
+              //
+              // A glyph is not a caption. Without any affordance the card looks
+              // like a label, and the one thing a customer needs to know is
+              // that there is a bigger version a counter scanner can actually
+              // read. Requested explicitly after the captions came out, so if
+              // you are reading the note above and reaching for the delete key:
+              // this one was asked for.
+              //
+              // At the RIGHT EDGE, after the handle, so it reads as "this row
+              // opens" rather than decorating the code. Not an IconButton — it
+              // must not take its own tap; the whole card is the target, and a
+              // nested button would steal the hit and open nothing.
+              SizedBox(width: 8.w),
+              Icon(
+                Icons.fullscreen_rounded,
+                size: 20.sp,
+                color: Colors.white.withValues(alpha: 0.75),
+              ),
             ],
           ),
         ),
