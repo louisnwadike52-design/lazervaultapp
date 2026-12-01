@@ -58,7 +58,6 @@ class ProfileQrBlock extends StatelessWidget {
     super.key,
     required this.payload,
     required this.username,
-    this.onOpened,
   });
 
   /// Pre-built by [buildProfileQrPayload]. Null hides the block entirely —
@@ -67,9 +66,11 @@ class ProfileQrBlock extends StatelessWidget {
   final String? payload;
   final String username;
 
-  /// Called after the full-screen view closes, so a drawer can stay open or
-  /// close as its own screen prefers.
-  final VoidCallback? onOpened;
+  // NO onOpened CALLBACK. There was one — "so a drawer can stay open or close
+  // as its own screen prefers" — and the single call site never passed it, so
+  // it was a declared, documented no-op. The behaviour it was meant to enable
+  // is already correct without it: the full-screen code is a ROUTE pushed over
+  // the drawer, so closing it returns to a drawer that never went anywhere.
 
   @override
   Widget build(BuildContext context) {
@@ -80,13 +81,10 @@ class ProfileQrBlock extends StatelessWidget {
       button: true,
       label: 'Your profile code. Opens full screen for scanning.',
       child: InkWell(
-        onTap: () async {
-          await Navigator.of(context).push(_FullScreenQrRoute(
-            payload: data,
-            username: username,
-          ));
-          onOpened?.call();
-        },
+        onTap: () => Navigator.of(context).push(_FullScreenQrRoute(
+          payload: data,
+          username: username,
+        )),
         borderRadius: BorderRadius.circular(16.r),
         child: Container(
           padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),

@@ -646,5 +646,17 @@ Future<void> _pickCoin(BuildContext context, List<String> choices) async {
   // single place a per-coin answer is made. Duplicating the three choices in
   // this sheet would be a second copy of the control that decides where
   // somebody's money goes.
+  //
+  // Read the cubit BEFORE the push: this screen is what gets covered, so after
+  // the await its own BuildContext may be the one being disposed.
+  final cubit = context.read<DepositRoutingCubit>();
   await Get.to(() => DepositRoutingScreen(focusCurrency: picked));
+
+  // RELOAD ON RETURN, or the screen underneath still shows the list from
+  // before. The customer sets an override on the focused screen, pops back,
+  // and the per-coin section they were just looking at does not mention the
+  // coin they just set — which reads as the save having failed, on the one
+  // control that decides where their money goes. The stacked screen has its
+  // own cubit, so nothing tells this one anything changed.
+  if (!cubit.isClosed) await cubit.load();
 }
