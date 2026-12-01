@@ -518,3 +518,32 @@ class FacialRecognitionEnabled extends AuthenticationState {
   @override
   List<Object?> get props => [isEnabled, registeredAt];
 }
+
+/// The signed-in customer's profile, from whichever authenticated state is
+/// live — or null when nobody is signed in.
+///
+/// THERE ARE TWO AUTHENTICATED STATES AND THE DIFFERENCE IS INVISIBLE AT THE
+/// CALL SITE:
+///
+///   AuthenticationSuccess       — emitted by an interactive sign-in
+///                                 (password, passcode, OTP, social)
+///   AuthenticationAuthenticated — emitted when an existing session is
+///                                 RESTORED at app start
+///
+/// So `state is AuthenticationSuccess` is true in the session where somebody
+/// typed their credentials and false on every cold start afterwards — which is
+/// how most people use the app most of the time. A feature gate written that
+/// way reads "signed in" as false for a signed-in customer, and simply never
+/// appears. That is exactly what happened to the crypto deposit-routing
+/// control: correct server-side, whitelisted, and invisible on the device
+/// because the only person who would ever have seen it was somebody who had
+/// just logged in on that launch.
+///
+/// Use this instead of testing either class. Measured 2026-12-01: 74 files
+/// test only AuthenticationSuccess. Many are post-sign-in screens where that
+/// is genuinely the live state; any surface reachable after a RESTART is not.
+ProfileEntity? authenticatedProfile(AuthenticationState state) {
+  if (state is AuthenticationSuccess) return state.profile;
+  if (state is AuthenticationAuthenticated) return state.profile;
+  return null;
+}

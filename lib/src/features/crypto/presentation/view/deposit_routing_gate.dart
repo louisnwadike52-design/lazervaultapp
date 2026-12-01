@@ -30,12 +30,15 @@ bool cryptoDepositRoutingVisible(BuildContext context) {
   // both safer and the same answer the gate gives when it cannot identify the
   // customer.
   try {
-    final auth = context.read<AuthenticationCubit>().state;
-    final email =
-        auth is AuthenticationSuccess ? auth.profile.user.email : null;
-    final userId = auth is AuthenticationSuccess ? auth.profile.user.id : null;
+    // authenticatedProfile, NOT `is AuthenticationSuccess`. A restored session
+    // emits AuthenticationAuthenticated, so testing only for Success meant
+    // this gate saw a null id and a null email on every cold start and fell
+    // through to defaultOn:false — the control was invisible to a whitelisted
+    // customer unless they had just typed their passcode in that same launch.
+    final profile =
+        authenticatedProfile(context.read<AuthenticationCubit>().state);
     return FeatureFlags.cryptoDepositRoutingAvailable(
-        email: email, userId: userId);
+        email: profile?.user.email, userId: profile?.user.id);
   } catch (_) {
     return false;
   }

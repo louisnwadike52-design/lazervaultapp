@@ -292,11 +292,16 @@ Future<void> _chooseAndSave(
   // mid-flow cannot invalidate the context we need.
   final verification = context.read<AccountVerificationCubit>();
 
-  final auth = context.read<AuthenticationCubit>().state;
-  if (auth is AuthenticationSuccess) {
+  // authenticatedProfile, NOT `is AuthenticationSuccess`: a RESTORED session
+  // emits AuthenticationAuthenticated, so this fetch never fired on a normal
+  // cold start — and the destination sheet then told a customer who has a
+  // linked bank that they have none, right after they tapped "Send to bank".
+  final profile =
+      authenticatedProfile(context.read<AuthenticationCubit>().state);
+  if (profile != null) {
     openBanking.fetchLinkedAccounts(
-      userId: auth.profile.user.id,
-      accessToken: auth.profile.session.accessToken,
+      userId: profile.user.id,
+      accessToken: profile.session.accessToken,
     );
   }
 

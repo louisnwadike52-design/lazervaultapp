@@ -1,7 +1,11 @@
 Improvements and fixes:
 
-• Every screen that shows a crypto deposit address now also shows where an arriving deposit will go, so you can see it before you send
+• Fixed the crypto deposit settings not appearing. The settings button is now at the top right of the Crypto page
 
-• Your deposit settings now tell you the largest deposit and the daily total that can be sold automatically
+• Every screen that shows a crypto deposit address also shows where an arriving deposit will go, so you can see it before you send
+
+• Choosing a bank for your deposits now finds the banks you have already linked
+
+• Your deposit settings show the largest deposit and the daily total that can be sold automatically
 
 Thank you for using Lazervault.
