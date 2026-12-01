@@ -2577,7 +2577,7 @@ class _AddRecipientState extends State<AddRecipient>
     final authState = context.read<AuthenticationCubit>().state;
     final profileState = context.read<ProfileCubit>().state;
 
-    if (authState is! AuthenticationSuccess) {
+    if (authState is! AuthenticatedState) {
       Get.snackbar(
         'Error',
         'Please log in to continue',
@@ -3506,10 +3506,11 @@ class _AddRecipientState extends State<AddRecipient>
     if (digits.length < FeatureFlags.savedPayeeMinDigits) {
       return const <AccountSuggestion>[];
     }
-    final matches = context.read<AccountVerificationCubit>().savedRecipientMatches(
-          digits,
-          limit: FeatureFlags.savedPayeeMaxRows,
-        );
+    final matches =
+        context.read<AccountVerificationCubit>().savedRecipientMatches(
+              digits,
+              limit: FeatureFlags.savedPayeeMaxRows,
+            );
     return matches
         .where((s) => _isAccountNumberComplete(_digitsOf(s.accountNumber)))
         .toList(growable: false);
@@ -3601,8 +3602,9 @@ class _AddRecipientState extends State<AddRecipient>
       // 11-digit wallet number the payer saved, so a row that was on screen a
       // moment ago would vanish for no reason the payer can see, at exactly
       // the moment they were reaching for it.
-      final resolved =
-          suggestions.isNotEmpty ? suggestions : _savedMatchesFor(accountNumber);
+      final resolved = suggestions.isNotEmpty
+          ? suggestions
+          : _savedMatchesFor(accountNumber);
       setState(() {
         _bankSuggestions = resolved;
         _loadingSuggestions = false;
@@ -3666,8 +3668,7 @@ class _AddRecipientState extends State<AddRecipient>
     final want = _digitsOf(number);
     if (want.isEmpty || _accountController.text == want) return;
     _accountController.text = want;
-    _accountController.selection =
-        TextSelection.collapsed(offset: want.length);
+    _accountController.selection = TextSelection.collapsed(offset: want.length);
   }
 
   void _selectSuggestion(AccountSuggestion s) {

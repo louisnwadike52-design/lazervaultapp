@@ -205,7 +205,7 @@ class _CreateInsurancePolicyCarouselState
     if (_isProcessing) return;
 
     final authState = context.read<AuthenticationCubit>().state;
-    if (authState is! AuthenticationSuccess) {
+    if (authState is! AuthenticatedState) {
       _showErrorSnackBar('Authentication required');
       return;
     }

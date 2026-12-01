@@ -1367,7 +1367,7 @@ class _CreateAutoSaveRuleScreenState extends State<CreateAutoSaveRuleScreen> {
   /// the new bank appears here immediately.
   Future<void> _linkBankForAutosave() async {
     final authState = context.read<AuthenticationCubit>().state;
-    if (authState is! AuthenticationSuccess) return;
+    if (authState is! AuthenticatedState) return;
     if (!MonoConfig.isEnabled) {
       setState(() => _stepError =
           'Bank linking is not available right now. Please try again later.');

@@ -304,7 +304,7 @@ class LinkedBanksWidget extends StatelessWidget {
 
   Future<void> _linkNewBank(BuildContext context) async {
     final authState = context.read<AuthenticationCubit>().state;
-    if (authState is! AuthenticationSuccess) return;
+    if (authState is! AuthenticatedState) return;
 
     final user = authState.profile.user;
     final customerName = '${user.firstName} ${user.lastName}'.trim();

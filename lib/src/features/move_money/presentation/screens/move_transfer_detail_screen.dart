@@ -63,7 +63,7 @@ class _MoveTransferDetailScreenState extends State<MoveTransferDetailScreen> {
 
   void _refreshStatus() {
     final authState = context.read<AuthenticationCubit>().state;
-    if (authState is! AuthenticationSuccess) return;
+    if (authState is! AuthenticatedState) return;
 
     context.read<MoveMoneyCubit>().getTransferStatus(
           transferId: _transfer.id,

@@ -25,7 +25,7 @@ Future<void> startAccountReauthorization(
   LinkedBankAccount account,
 ) async {
   final authState = context.read<AuthenticationCubit>().state;
-  if (authState is! AuthenticationSuccess) return;
+  if (authState is! AuthenticatedState) return;
   final cubit = context.read<OpenBankingCubit>();
   final user = authState.profile.user;
   final accessToken = authState.profile.session.accessToken;

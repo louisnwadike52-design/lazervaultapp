@@ -66,7 +66,7 @@ class _MoveHistoryScreenState extends State<MoveHistoryScreen> {
     }
 
     final authState = context.read<AuthenticationCubit>().state;
-    if (authState is! AuthenticationSuccess) return;
+    if (authState is! AuthenticatedState) return;
 
     final statusFilter = _activeFilter == 'all' ? null : _activeFilter;
     context.read<MoveMoneyCubit>().getTransfers(

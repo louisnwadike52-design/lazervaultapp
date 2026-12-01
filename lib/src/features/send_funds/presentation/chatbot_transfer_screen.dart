@@ -117,7 +117,7 @@ class _ChatbotTransferScreenState extends State<ChatbotTransferScreen> {
     FocusScope.of(context).unfocus();
 
     final authState = context.read<AuthenticationCubit>().state;
-    if (authState is! AuthenticationSuccess) {
+    if (authState is! AuthenticatedState) {
       Get.snackbar('Error', 'Please log in first.');
       return;
     }

@@ -82,7 +82,7 @@ class _MakePaymentScreenState extends State<MakePaymentScreen>
     }
     if (amount == _quotedForAmount) return; // already priced
     final auth = context.read<AuthenticationCubit>().state;
-    if (auth is! AuthenticationSuccess) return;
+    if (auth is! AuthenticatedState) return;
     final q = await _feeSource.quote(
       token: auth.profile.session.accessToken,
       amount: amount,

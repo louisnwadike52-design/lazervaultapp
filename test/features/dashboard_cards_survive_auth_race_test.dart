@@ -45,7 +45,7 @@ void main() {
       () {
     expect(
       src,
-      contains('curr is AuthenticationSuccess && prev is! AuthenticationSuccess'),
+      contains('curr is AuthenticatedState && prev is! AuthenticatedState'),
       reason: 'firing on every auth state would refetch the accounts on '
           'unrelated transitions; the race is only closed by the transition '
           'into success',

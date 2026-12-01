@@ -540,7 +540,7 @@ class _DashboardHeaderState extends State<DashboardHeader>
 
     // Get user ID from auth state
     final authState = context.read<AuthenticationCubit>().state;
-    if (authState is! AuthenticationSuccess) return;
+    if (authState is! AuthenticatedState) return;
     final userId = authState.profile.userId;
 
     // Classify the enrollment check. An outage / timeout / 5xx must NEVER fall

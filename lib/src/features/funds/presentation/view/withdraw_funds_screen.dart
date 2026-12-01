@@ -214,7 +214,7 @@ class _WithdrawFundsScreenState extends State<WithdrawFundsScreen>
 
   void _loadLinkedAccounts() {
     final authState = context.read<AuthenticationCubit>().state;
-    if (authState is! AuthenticationSuccess) {
+    if (authState is! AuthenticatedState) {
       setState(() => _loadingAccounts = false);
       return;
     }
@@ -237,7 +237,7 @@ class _WithdrawFundsScreenState extends State<WithdrawFundsScreen>
   /// autoCreateMandate is false — a payout destination needs no debit mandate.
   Future<void> _linkNewBank() async {
     final authState = context.read<AuthenticationCubit>().state;
-    if (authState is! AuthenticationSuccess) return;
+    if (authState is! AuthenticatedState) return;
     if (!MonoConfig.isEnabled) {
       _snack('Bank linking is not available right now.', _error);
       return;
@@ -1413,7 +1413,7 @@ class _WithdrawFundsScreenState extends State<WithdrawFundsScreen>
 
   void _refreshCardBalance(LinkedBankAccount a) {
     final authState = context.read<AuthenticationCubit>().state;
-    if (authState is! AuthenticationSuccess) return;
+    if (authState is! AuthenticatedState) return;
     // Same shared, per-account, fee-gated refresh the deposit screen uses.
     refreshLinkedBalance(
       context,

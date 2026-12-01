@@ -184,7 +184,7 @@ class _CreateInvoiceCarouselState extends State<CreateInvoiceCarousel> {
     setState(() => _isCreating = true);
 
     final authState = context.read<AuthenticationCubit>().state;
-    if (authState is! AuthenticationSuccess) {
+    if (authState is! AuthenticatedState) {
       _showErrorSnackBar('Authentication required');
       setState(() => _isCreating = false);
       return;

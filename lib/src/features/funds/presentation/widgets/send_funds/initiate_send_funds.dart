@@ -2357,7 +2357,7 @@ class _InitiateSendFundsState extends State<InitiateSendFunds>
       return;
     }
     final authState = context.read<AuthenticationCubit>().state;
-    if (authState is! AuthenticationSuccess) {
+    if (authState is! AuthenticatedState) {
       print("_executeTransferWithPin: Error - Not authenticated.");
       throw Exception('Authentication required.');
     }

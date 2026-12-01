@@ -130,7 +130,7 @@ class _CreateLockCarouselState extends State<CreateLockCarousel>
     final authCubit = context.read<AuthenticationCubit>();
 
     final authState = authCubit.state;
-    if (authState is! AuthenticationSuccess) {
+    if (authState is! AuthenticatedState) {
       _showErrorSnackBar('Please log in to create a lock fund');
       Navigator.of(context).pop();
       return;

@@ -478,7 +478,7 @@ class _MonoDirectDebitBottomsheetState extends State<MonoDirectDebitBottomsheet>
 
   void _launchMonoConnect() async {
     final authState = context.read<AuthenticationCubit>().state;
-    if (authState is! AuthenticationSuccess) {
+    if (authState is! AuthenticatedState) {
       widget.onError('Please log in to continue');
       return;
     }

@@ -317,7 +317,7 @@ class MicroserviceChatCubit extends Cubit<MicroserviceChatState> {
 
     try {
       final authState = authCubit.state;
-      if (authState is! AuthenticationSuccess) {
+      if (authState is! AuthenticatedState) {
         emit(MicroserviceChatMessageError(
           errorMessage: 'User not authenticated',
           messages: List.from(_currentMessages),
@@ -574,7 +574,7 @@ class MicroserviceChatCubit extends Cubit<MicroserviceChatState> {
     _isSending = true;
     try {
       final authState = authCubit.state;
-      if (authState is! AuthenticationSuccess) return;
+      if (authState is! AuthenticatedState) return;
 
       // No user bubble for the PIN submission — the user already
       // tapped through a native modal; another bubble would clutter.
@@ -734,7 +734,7 @@ class MicroserviceChatCubit extends Cubit<MicroserviceChatState> {
 
     try {
       final authState = authCubit.state;
-      if (authState is! AuthenticationSuccess) {
+      if (authState is! AuthenticatedState) {
         emit(MicroserviceChatMessageError(
           errorMessage: 'User not authenticated',
           messages: List.from(_currentMessages),

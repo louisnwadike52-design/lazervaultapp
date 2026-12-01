@@ -300,7 +300,7 @@ class _GroupAccountListScreenState extends State<GroupAccountListScreen>
         }
       },
       builder: (context, authState) {
-        if (authState is! AuthenticationSuccess) {
+        if (authState is! AuthenticatedState) {
           return _buildAuthLoadingScreen();
         }
         return _buildGroupAccountScreen();

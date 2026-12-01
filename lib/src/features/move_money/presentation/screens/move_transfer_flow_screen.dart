@@ -368,7 +368,7 @@ class _MoveTransferFlowScreenState extends State<MoveTransferFlowScreen>
 
   void _showLinkAccountBottomSheet() async {
     final authState = context.read<AuthenticationCubit>().state;
-    if (authState is! AuthenticationSuccess) return;
+    if (authState is! AuthenticatedState) return;
 
     final user = authState.profile.user;
     final customerName = '${user.firstName} ${user.lastName}'.trim();
@@ -673,7 +673,7 @@ class _MoveTransferFlowScreenState extends State<MoveTransferFlowScreen>
     MandateEntity? mandate,
   ) async {
     final authState = context.read<AuthenticationCubit>().state;
-    if (authState is! AuthenticationSuccess) return;
+    if (authState is! AuthenticatedState) return;
 
     final mandateCubit = context.read<MandateCubit>();
     await showMandateManagementBottomSheet(
@@ -697,7 +697,7 @@ class _MoveTransferFlowScreenState extends State<MoveTransferFlowScreen>
   /// cancels any mandate on it) and refreshes the list.
   Future<void> _confirmUnlinkBank(LinkedBankAccount account) async {
     final authState = context.read<AuthenticationCubit>().state;
-    if (authState is! AuthenticationSuccess) return;
+    if (authState is! AuthenticatedState) return;
 
     // The SAME impact sheet the linked-accounts screen uses.
     //
@@ -755,7 +755,7 @@ class _MoveTransferFlowScreenState extends State<MoveTransferFlowScreen>
   /// Handle mandate required error — auto-create mandate for the account.
   void _handleMandateRequired(String accountId) {
     final authState = context.read<AuthenticationCubit>().state;
-    if (authState is! AuthenticationSuccess) return;
+    if (authState is! AuthenticatedState) return;
 
     final mandateCubit = context.read<MandateCubit>();
     final user = authState.profile.user;
@@ -872,7 +872,7 @@ class _MoveTransferFlowScreenState extends State<MoveTransferFlowScreen>
   /// before charging the wallet and reading the live balance.
   Future<void> _manualRefreshBalance(LinkedBankAccount account) async {
     final authState = context.read<AuthenticationCubit>().state;
-    if (authState is! AuthenticationSuccess) return;
+    if (authState is! AuthenticatedState) return;
     // ONE shared, per-account, fee-gated refresh (LinkedBalanceRefreshMixin) — the
     // same function deposit + withdrawal use, driving the singleton cubit so the
     // update reflects on every linked-bank surface. A live Mono balance read is
@@ -1070,7 +1070,7 @@ class _MoveTransferFlowScreenState extends State<MoveTransferFlowScreen>
 
     // Fail fast BEFORE the PIN sheet if the session is gone.
     final authState = context.read<AuthenticationCubit>().state;
-    if (authState is! AuthenticationSuccess) {
+    if (authState is! AuthenticatedState) {
       Get.snackbar('Error', 'Authentication required',
           backgroundColor: const Color(0xFFEF4444),
           colorText: Colors.white,

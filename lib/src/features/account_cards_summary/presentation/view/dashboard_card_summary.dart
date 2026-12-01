@@ -133,7 +133,7 @@ class _DashboardCardSummaryViewState extends State<_DashboardCardSummaryView>
     unawaited(FcyCapabilities.instance.refresh());
 
     final authState = context.read<AuthenticationCubit>().state;
-    if (authState is! AuthenticationSuccess) {
+    if (authState is! AuthenticatedState) {
       print(
           "_DashboardCardSummaryView: User not authenticated, cannot fetch summaries.");
       return;
@@ -229,7 +229,7 @@ class _DashboardCardSummaryViewState extends State<_DashboardCardSummaryView>
   // Re-fetch account summaries for the current user without a loading flicker.
   void _refreshAccountSummaries({bool silent = false}) {
     final authState = context.read<AuthenticationCubit>().state;
-    if (authState is! AuthenticationSuccess) return;
+    if (authState is! AuthenticatedState) return;
     final userId = authState.profile.user.id;
     final accessToken = authState.profile.session.accessToken;
 
@@ -262,7 +262,7 @@ class _DashboardCardSummaryViewState extends State<_DashboardCardSummaryView>
       List<AccountSummaryEntity> summaries) async {
     if (_provisionAttempted || !mounted) return;
     final authState = context.read<AuthenticationCubit>().state;
-    if (authState is! AuthenticationSuccess) return;
+    if (authState is! AuthenticatedState) return;
     final user = authState.profile.user;
 
     String activeCurrency = 'NGN';
@@ -336,9 +336,15 @@ class _DashboardCardSummaryViewState extends State<_DashboardCardSummaryView>
         // whether that happened before this widget existed or long after.
         BlocListener<AuthenticationCubit, AuthenticationState>(
           listenWhen: (prev, curr) =>
-              curr is AuthenticatedState && prev is! AuthenticationSuccess,
+              curr is AuthenticatedState && prev is! AuthenticatedState,
           listener: (context, state) {
-            final userId = (state as AuthenticationSuccess).profile.user.id;
+            // CAST TO THE BASE, not to AuthenticationSuccess. listenWhen
+            // admits any AuthenticatedState — which is the point, since a
+            // RESTORED session is how auth normally lands after this widget
+            // mounts — and a restored session is AuthenticationAuthenticated,
+            // so casting to the concrete sign-in class threw here on exactly
+            // the path this listener exists to rescue.
+            final userId = (state as AuthenticatedState).profile.user.id;
             // Already populated for this user — initState won the race after
             // all, or a previous listener fire did the work. Re-fetching here
             // would put a second request behind every login.

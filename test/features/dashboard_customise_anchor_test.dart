@@ -17,10 +17,21 @@ void main() {
     'lib/src/features/widgets/dashboard/dashboard.dart',
   ).readAsStringSync();
 
+  // WHITESPACE-COLLAPSED BEFORE MATCHING, because dart format is entitled to
+  // wrap any of these calls across lines and did: four of the eight became
+  //
+  //     if (DashboardWidgets.customiseGoesAfter(
+  //         'services'))
+  //
+  // after an unrelated reformat, and this guard went red reporting that four
+  // anchors render nothing. They all rendered fine. A source-text guard that a
+  // formatter can break is not guarding the thing it names.
+  final flat = dashboard.replaceAll(RegExp(r'\s+'), '');
+
   test('every anchor in the vocabulary has a render site', () {
     final missing = <String>[];
     for (final anchor in kCustomiseAnchors) {
-      if (!dashboard.contains("customiseGoesAfter('$anchor')")) {
+      if (!flat.contains("customiseGoesAfter('$anchor')")) {
         missing.add(anchor);
       }
     }
@@ -46,12 +57,10 @@ void main() {
   test('the card renders once per anchor and no more', () {
     // Each site is guarded by its own anchor check, so exactly one can be
     // true at a time. An unguarded extra would print the card twice.
-    final rendered = RegExp(r'const CustomiseDashboardRow\(\)')
-        .allMatches(dashboard)
-        .length;
-    final guards = RegExp(r"customiseGoesAfter\('[a-z_]+'\)")
-        .allMatches(dashboard)
-        .length;
+    final rendered =
+        RegExp(r'constCustomiseDashboardRow\(\)').allMatches(flat).length;
+    final guards =
+        RegExp(r"customiseGoesAfter\('[a-z_]+'\)").allMatches(flat).length;
     expect(rendered, guards,
         reason: 'a CustomiseDashboardRow with no anchor guard would show '
             'alongside the one the operator chose');
@@ -71,8 +80,7 @@ void main() {
     expect(body.contains('DashboardWidgets.revision'), isTrue);
     expect(body.contains('FeatureFlags.dashboardLayoutRevision'), isTrue);
 
-    final flags =
-        File('lib/core/config/feature_flags.dart').readAsStringSync();
+    final flags = File('lib/core/config/feature_flags.dart').readAsStringSync();
     final j = flags.indexOf('static Future<void> applyRemoteSnapshot');
     final snap = flags.substring(j, flags.indexOf('\n  }\n', j));
     expect(snap.contains('dashboardLayoutRevision.value++'), isTrue,
@@ -84,8 +92,8 @@ void main() {
     // customisePosition reads SharedPreferences, which is not available in a
     // plain unit test — so the contract is pinned on the source instead: the
     // resolver must fall back to the default for anything it does not know.
-    final cfg = File('lib/core/config/dashboard_widgets.dart')
-        .readAsStringSync();
+    final cfg =
+        File('lib/core/config/dashboard_widgets.dart').readAsStringSync();
     final i = cfg.indexOf('static String get customisePosition');
     expect(i, greaterThan(-1), reason: 'the resolver has moved');
     final body = cfg.substring(i, i + 400);

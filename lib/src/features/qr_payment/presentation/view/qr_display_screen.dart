@@ -65,7 +65,7 @@ class _QRDisplayScreenState extends State<QRDisplayScreen>
 
   void _subscribeWsAndPoll() {
     final authState = context.read<AuthenticationCubit>().state;
-    if (authState is! AuthenticationSuccess) return;
+    if (authState is! AuthenticatedState) return;
     final cubit = context.read<QRPaymentCubit>();
     final qrCodeStr = _qrCode!.qrCode;
     cubit.subscribeToGeneratedQR(

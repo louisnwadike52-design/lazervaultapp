@@ -65,7 +65,7 @@ class _IDPayDetailsScreenState extends State<IDPayDetailsScreen> {
   /// payers saw their receipt while the creator's screen sat stale.
   void _subscribeToLiveEvents() {
     final authState = context.read<AuthenticationCubit>().state;
-    if (authState is! AuthenticationSuccess) return;
+    if (authState is! AuthenticatedState) return;
     context.read<IDPayCubit>().subscribeToCreatedIDPay(
           creatorUserId: authState.profile.userId,
           accessToken: authState.profile.session.accessToken,

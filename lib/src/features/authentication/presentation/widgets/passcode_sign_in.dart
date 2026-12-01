@@ -281,8 +281,7 @@ class _PasscodeSignInState extends State<PasscodeSignIn>
       // Peeked rather than consumed: the full login screen we bounce to is
       // what actually uses the value to pre-fill itself.
       final pendingReset = PostResetHandoff.peek();
-      if (pendingReset != null &&
-          !await _cachedIdentityMatches(pendingReset)) {
+      if (pendingReset != null && !await _cachedIdentityMatches(pendingReset)) {
         debugPrint('🔒 passcode lock → login: a reset completed for a '
             'different account than the one cached here');
         if (mounted) Get.offNamed(AppRoutes.freshLoginEntry);
@@ -651,13 +650,13 @@ class _PasscodeSignInState extends State<PasscodeSignIn>
   List<Widget> _alternateAuthActions(ColorScheme colorScheme) {
     return [
       if (_showGoogleSignIn)
-        GoogleRoundIconButton(size: 40.w, onPressed: _onGooglePressed),
+        GoogleRoundIconButton(size: 34.w, onPressed: _onGooglePressed),
       if (_biometricActionAvailable)
         _buildIconButton(
           icon: _biometricIcon,
           child: _availableBiometricType == BiometricType.face
-              ? FaceIdIcon(size: 30.sp, color: Colors.white)
-              : FingerprintIcon(size: 30.sp, color: Colors.white),
+              ? FaceIdIcon(size: 26.sp, color: Colors.white)
+              : FingerprintIcon(size: 26.sp, color: Colors.white),
           onPressed: _onBiometricPressed,
           iconColor: Colors.white,
           colorScheme: colorScheme,
@@ -672,7 +671,7 @@ class _PasscodeSignInState extends State<PasscodeSignIn>
           tooltip: 'Voice login',
         ),
       if (_showAppleSignIn)
-        AppleRoundIconButton(size: 40.w, onPressed: _onApplePressed),
+        AppleRoundIconButton(size: 34.w, onPressed: _onApplePressed),
     ];
   }
 
@@ -1361,7 +1360,7 @@ class _PasscodeSignInState extends State<PasscodeSignIn>
                                 hasEntry: state is PasscodeLoginInProgress &&
                                     state.enteredPasscode.isNotEmpty,
                               ),
-                              SizedBox(height: 16.h),
+                              SizedBox(height: 10.h),
                               // "Forgot passcode" (left) and "Switch user" (right)
                               // flank the keypad's edges — secondary actions that
                               // belong to the keypad, aligned under its outer
@@ -1397,7 +1396,7 @@ class _PasscodeSignInState extends State<PasscodeSignIn>
                                   ),
                                 ],
                               ),
-                              SizedBox(height: 10.h),
+                              SizedBox(height: 2.h),
                               // NEED HELP — the one route out for somebody the
                               // lock will not let past.
                               //
@@ -1422,6 +1421,19 @@ class _PasscodeSignInState extends State<PasscodeSignIn>
                                             context,
                                             stuckOn: 'Passcode screen',
                                           ),
+                                  // Trimmed to the text it contains. A bare
+                                  // TextButton carries a 36h minimum and its
+                                  // own vertical padding, so a 12sp label was
+                                  // occupying nearly three times its height —
+                                  // height that came straight off the keypad's
+                                  // position.
+                                  style: TextButton.styleFrom(
+                                    padding: EdgeInsets.symmetric(
+                                        horizontal: 8.w, vertical: 2.h),
+                                    minimumSize: Size.zero,
+                                    tapTargetSize:
+                                        MaterialTapTargetSize.shrinkWrap,
+                                  ),
                                   child: Text(
                                     'Need help signing in?',
                                     style: GoogleFonts.inter(
@@ -1433,7 +1445,7 @@ class _PasscodeSignInState extends State<PasscodeSignIn>
                                   ),
                                 ),
                               ),
-                              SizedBox(height: 8.h),
+                              SizedBox(height: 4.h),
                               // Alternate auth (biometrics + voice), dropped to the
                               // lower part of the screen — or the submit loader in
                               // its place while a passcode is being verified.
@@ -1455,7 +1467,7 @@ class _PasscodeSignInState extends State<PasscodeSignIn>
                                       children: _spacedRow(
                                           _alternateAuthActions(colorScheme)),
                                     ),
-                              SizedBox(height: 14.h),
+                              SizedBox(height: 8.h),
                               // Sign up — the very bottom action.
                               Row(
                                 mainAxisAlignment: MainAxisAlignment.center,
@@ -1564,13 +1576,27 @@ class _PasscodeSignInState extends State<PasscodeSignIn>
     String? tooltip,
   }) {
     assert(icon != null || child != null, 'icon button needs an icon or child');
+    // SIZED EXPLICITLY, because a bare IconButton does not take its height
+    // from its icon: Material gives it a 48x48 minimum and 8px of padding
+    // whatever iconSize says. So these sat 48h tall next to the 34w
+    // Google/Apple buttons, and on this screen a tall row below the keypad
+    // does not just look loose — the body is a spaceBetween Column with the
+    // keypad anchored to the bottom group, so every pixel here PUSHES THE
+    // KEYPAD UP. That is what made the keypad read as sitting near the top.
+    //
+    // 34 keeps these the same size as the Google/Apple buttons beside them and
+    // stays a comfortable target for a secondary action with 14.w of clear
+    // space on either side.
     return IconButton(
       icon: child ?? Icon(icon),
       tooltip: tooltip,
-      iconSize: 30.sp,
+      iconSize: 26.sp,
       color: onPressed == null ? Colors.grey : iconColor,
       onPressed: onPressed,
-      splashRadius: 28.r,
+      padding: EdgeInsets.zero,
+      visualDensity: VisualDensity.compact,
+      constraints: BoxConstraints.tightFor(width: 34.w, height: 34.w),
+      splashRadius: 22.r,
     );
   }
 }

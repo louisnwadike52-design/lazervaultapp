@@ -501,7 +501,7 @@ class _AutoSaveTransactionsScreenState
   /// may forward to someone else.
   String? _saverName() {
     final auth = context.read<AuthenticationCubit>().state;
-    if (auth is! AuthenticationSuccess) return null;
+    if (auth is! AuthenticatedState) return null;
     final u = auth.profile.user;
     final name = '${u.firstName ?? ''} ${u.lastName ?? ''}'.trim();
     return name.isEmpty ? null : name;

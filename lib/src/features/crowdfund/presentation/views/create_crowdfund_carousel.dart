@@ -304,7 +304,7 @@ class _CreateCrowdfundCarouselState extends State<CreateCrowdfundCarousel> {
 
   Future<void> _proceedToCreateCrowdfund() async {
     final authState = context.read<AuthenticationCubit>().state;
-    if (authState is! AuthenticationSuccess) {
+    if (authState is! AuthenticatedState) {
       _showErrorSnackBar('Please log in to create a campaign');
       return;
     }

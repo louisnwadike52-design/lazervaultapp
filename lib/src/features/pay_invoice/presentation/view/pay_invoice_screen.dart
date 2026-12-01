@@ -54,7 +54,7 @@ class _PayInvoiceScreenState extends State<PayInvoiceScreen>
       },
       builder: (context, authState) {
         // Show loading if not authenticated yet
-        if (authState is! AuthenticationSuccess) {
+        if (authState is! AuthenticatedState) {
           return _buildAuthLoadingScreen();
         }
         return _buildPayInvoiceScreen();

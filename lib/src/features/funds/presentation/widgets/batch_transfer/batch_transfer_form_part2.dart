@@ -185,7 +185,7 @@ class _MultiSelectRecipientBottomSheetState
   void _persistNewBeneficiaries() {
     try {
       final authState = context.read<AuthenticationCubit>().state;
-      if (authState is! AuthenticationSuccess) return;
+      if (authState is! AuthenticatedState) return;
       final token = authState.profile.session.accessToken;
       final cubit = context.read<RecipientCubit>();
       for (final r in _tempSelectedRecipients) {

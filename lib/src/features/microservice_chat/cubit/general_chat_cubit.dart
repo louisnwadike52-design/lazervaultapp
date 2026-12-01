@@ -363,7 +363,7 @@ Just ask me anything naturally! I'll understand your intent and help you.''',
 
     try {
       final authState = authCubit.state;
-      if (authState is! AuthenticationSuccess) {
+      if (authState is! AuthenticatedState) {
         emit(GeneralChatError(
           errorMessage: 'User not authenticated',
           messages: List.from(_currentMessages),
@@ -566,7 +566,7 @@ Just ask me anything naturally! I'll understand your intent and help you.''',
     _isSending = true;
     try {
       final authState = authCubit.state;
-      if (authState is! AuthenticationSuccess) return;
+      if (authState is! AuthenticatedState) return;
 
       // We don't emit a user bubble for the PIN submission — the user
       // already tapped through a native modal; another bubble showing
@@ -656,7 +656,7 @@ Just ask me anything naturally! I'll understand your intent and help you.''',
 
     try {
       final authState = authCubit.state;
-      if (authState is! AuthenticationSuccess) {
+      if (authState is! AuthenticatedState) {
         emit(GeneralChatError(
           errorMessage: 'User not authenticated',
           messages: List.from(_currentMessages),

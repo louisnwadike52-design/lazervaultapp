@@ -350,7 +350,7 @@ class _AiChatContentState extends State<AiChatContent>
     final cubit = context.read<AIChatCubit>();
     if (!cubit.hasMoreHistory || cubit.isLoadingOlder) return;
     final authState = context.read<AuthenticationCubit>().state;
-    if (authState is! AuthenticationSuccess) return;
+    if (authState is! AuthenticatedState) return;
     if (!_scrollController.hasClients) return;
 
     _isPrependingOlder = true;
@@ -472,7 +472,7 @@ class _AiChatContentState extends State<AiChatContent>
     _scrollToBottom(isDelayed: true);
 
     final authState = context.read<AuthenticationCubit>().state;
-    if (authState is! AuthenticationSuccess) {
+    if (authState is! AuthenticatedState) {
       Get.snackbar('Error', 'User not authenticated. Please log in.');
       // REMOVED setState(() => _isTyping = false);
       return;
@@ -655,7 +655,7 @@ class _AiChatContentState extends State<AiChatContent>
     TextEditingController captionController,
   ) {
     final authState = context.read<AuthenticationCubit>().state;
-    if (authState is! AuthenticationSuccess) {
+    if (authState is! AuthenticatedState) {
       Get.snackbar('Error', 'User not authenticated. Please log in.');
       return;
     }
@@ -732,7 +732,7 @@ class _AiChatContentState extends State<AiChatContent>
     });
     if (path != null && mounted && durationMs > 500) {
       final authState = context.read<AuthenticationCubit>().state;
-      if (authState is! AuthenticationSuccess) return;
+      if (authState is! AuthenticatedState) return;
       context.read<AIChatCubit>().sendMediaMessage(
             mediaType: 'voice',
             localFilePath: path,

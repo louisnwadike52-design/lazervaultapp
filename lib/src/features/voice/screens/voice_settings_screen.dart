@@ -583,7 +583,7 @@ class _VoiceSettingsScreenState extends State<VoiceSettingsScreen> {
   Future<YourVoiceInfo?> _resolveYourVoice(VoiceLanguage language) async {
     if (!language.supportsVoiceCloning) return null;
     final authState = context.read<AuthenticationCubit>().state;
-    if (authState is! AuthenticationSuccess) return null;
+    if (authState is! AuthenticatedState) return null;
     final user = authState.profile.user;
     try {
       final status = await VoiceSettingsService().getCustomVoiceStatus(user.id);

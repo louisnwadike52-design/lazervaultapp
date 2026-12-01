@@ -266,7 +266,7 @@ class WalletTransferReceiptScreen extends StatelessWidget {
                 child: OutlinedButton.icon(
                   onPressed: () async {
                     final authState = context.read<AuthenticationCubit>().state;
-                    if (authState is! AuthenticationSuccess) return;
+                    if (authState is! AuthenticatedState) return;
                     final userName =
                         '${authState.profile.user.firstName} ${authState.profile.user.lastName}'
                             .trim();

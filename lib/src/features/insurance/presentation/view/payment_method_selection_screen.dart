@@ -375,7 +375,7 @@ class _PaymentMethodSelectionScreenState
     if (_selectedMethod == null) return;
 
     final authState = context.read<AuthenticationCubit>().state;
-    if (authState is! AuthenticationSuccess) {
+    if (authState is! AuthenticatedState) {
       _showError('Authentication required');
       return;
     }

@@ -65,7 +65,7 @@ void ensureSavedRecipientsWarm(BuildContext context) {
   final LocaleManager locale;
   try {
     final auth = context.read<AuthenticationCubit>().state;
-    if (auth is! AuthenticationSuccess) return;
+    if (auth is! AuthenticatedState) return;
     cubit = context.read<RecipientCubit>();
     token = auth.profile.session.accessToken;
     locale = serviceLocator<LocaleManager>();
@@ -89,10 +89,10 @@ void ensureSavedRecipientsWarm(BuildContext context) {
   // suggestion list must never be able to delay or fail a payment.
   cubit
       .warmSavedRecipientsSnapshot(
-        accessToken: token,
-        countryCode: locale.currentCountry,
-        currency: locale.currentCurrency,
-      )
+    accessToken: token,
+    countryCode: locale.currentCountry,
+    currency: locale.currentCurrency,
+  )
       .then((sent) {
     // A fetch that failed outright did not answer the question, so let the
     // next surface ask again rather than leaving the payer with a dead

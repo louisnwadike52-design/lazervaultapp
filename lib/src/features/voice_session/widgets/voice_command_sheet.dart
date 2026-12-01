@@ -291,7 +291,7 @@ class _VoiceCommandSheetState extends State<VoiceCommandSheet>
     }
 
     final authState = context.read<AuthenticationCubit>().state;
-    if (authState is! AuthenticationSuccess) {
+    if (authState is! AuthenticatedState) {
       if (mounted) setState(() => _isCheckingEnrollment = false);
       return;
     }
@@ -527,7 +527,7 @@ class _VoiceCommandSheetState extends State<VoiceCommandSheet>
   bool _startNewCall() {
     if (_isClosing) return false; // Prevent starting new call while closing
     final authState = context.read<AuthenticationCubit>().state;
-    if (authState is! AuthenticationSuccess) return false;
+    if (authState is! AuthenticatedState) return false;
     // Reset local state
     _isClosing = false;
     _isDialogShowing = false;
@@ -546,7 +546,7 @@ class _VoiceCommandSheetState extends State<VoiceCommandSheet>
   Future<void> _proceedAfterEnrollment() async {
     final cubit = context.read<VoiceSessionCubit>();
     final authState = context.read<AuthenticationCubit>().state;
-    if (authState is! AuthenticationSuccess) return;
+    if (authState is! AuthenticatedState) return;
 
     // Check if we need to reconnect (cubit might be in disconnected state)
     final currentState = cubit.state;
@@ -732,7 +732,7 @@ class _VoiceCommandSheetState extends State<VoiceCommandSheet>
     if (!language.supportsVoiceCloning) return null;
 
     final authState = context.read<AuthenticationCubit>().state;
-    if (authState is! AuthenticationSuccess) return null;
+    if (authState is! AuthenticatedState) return null;
     final user = authState.profile.user;
 
     try {
@@ -821,7 +821,7 @@ class _VoiceCommandSheetState extends State<VoiceCommandSheet>
     if (cubit.hasActiveVoiceSession) return;
 
     final authState = context.read<AuthenticationCubit>().state;
-    if (authState is! AuthenticationSuccess) return;
+    if (authState is! AuthenticatedState) return;
 
     _startVoiceSession(authState.profile.session.accessToken);
   }
@@ -869,7 +869,7 @@ class _VoiceCommandSheetState extends State<VoiceCommandSheet>
 
     if (!mounted) return;
     final authState = context.read<AuthenticationCubit>().state;
-    if (authState is! AuthenticationSuccess) return;
+    if (authState is! AuthenticatedState) return;
     _startVoiceSession(authState.profile.session.accessToken);
   }
 

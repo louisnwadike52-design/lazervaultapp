@@ -520,7 +520,7 @@ class _DepositFundsScreenState extends State<DepositFundsScreen>
   /// backend tries the mandate first and falls back to DirectPay.
   void _redepositFromLinkedAccountId() {
     final authState = context.read<AuthenticationCubit>().state;
-    if (authState is! AuthenticationSuccess) return;
+    if (authState is! AuthenticatedState) return;
     final linkedId = _linkedAccountId;
     if (linkedId == null || linkedId.isEmpty) return;
     final amount = double.tryParse(_amountController.text.trim()) ?? 0;
@@ -553,7 +553,7 @@ class _DepositFundsScreenState extends State<DepositFundsScreen>
   void _loadLinkedAccounts() {
     if (!mounted) return;
     final authState = context.read<AuthenticationCubit>().state;
-    if (authState is! AuthenticationSuccess) {
+    if (authState is! AuthenticatedState) {
       debugPrint('[Deposit] _loadLinkedAccounts: auth not ready, skipping');
       return;
     }
@@ -603,7 +603,7 @@ class _DepositFundsScreenState extends State<DepositFundsScreen>
   void _loadUserMandates() {
     if (!mounted) return;
     final authState = context.read<AuthenticationCubit>().state;
-    if (authState is! AuthenticationSuccess) return;
+    if (authState is! AuthenticatedState) return;
     final userId = authState.profile.user.id;
     final cubit = serviceLocator<MandateCubit>();
     // ignore: discarded_futures
@@ -935,7 +935,7 @@ class _DepositFundsScreenState extends State<DepositFundsScreen>
 
   Future<void> _refreshSourceBalance(dynamic account) async {
     final authState = context.read<AuthenticationCubit>().state;
-    if (authState is! AuthenticationSuccess) return;
+    if (authState is! AuthenticatedState) return;
     // ONE shared, per-account, fee-gated refresh (see LinkedBalanceRefreshMixin) —
     // the same function the withdrawal screen calls, driving the singleton cubit so
     // the update reflects on every linked-bank surface.
@@ -2756,7 +2756,7 @@ class _DepositFundsScreenState extends State<DepositFundsScreen>
   Future<void> _reinstateMandateThenRedeposit(
       LinkedBankAccount account, MandateEntity mandate) async {
     final authState = context.read<AuthenticationCubit>().state;
-    if (authState is! AuthenticationSuccess) return;
+    if (authState is! AuthenticatedState) return;
     Get.snackbar('Direct Debit', 'Reinstating your Direct Debit...',
         snackPosition: SnackPosition.BOTTOM,
         backgroundColor: const Color(0xFF10B981).withValues(alpha: 0.9),
@@ -2794,7 +2794,7 @@ class _DepositFundsScreenState extends State<DepositFundsScreen>
   Future<void> _reauthorizeMandateThenRedeposit(
       LinkedBankAccount account) async {
     final authState = context.read<AuthenticationCubit>().state;
-    if (authState is! AuthenticationSuccess) return;
+    if (authState is! AuthenticatedState) return;
     final user = authState.profile.user;
     final ok = await showMandateSetupBottomSheet(
       context: context,
@@ -2815,7 +2815,7 @@ class _DepositFundsScreenState extends State<DepositFundsScreen>
   Future<void> _switchToOneTime(
       LinkedBankAccount account, MandateEntity mandate) async {
     final authState = context.read<AuthenticationCubit>().state;
-    if (authState is! AuthenticationSuccess) return;
+    if (authState is! AuthenticatedState) return;
     final userId = authState.profile.user.id;
 
     // AWAITED, and announced only on a confirmed switch.
@@ -2868,7 +2868,7 @@ class _DepositFundsScreenState extends State<DepositFundsScreen>
   Future<void> _switchToDirectDebit(
       LinkedBankAccount account, MandateEntity? mandate) async {
     final authState = context.read<AuthenticationCubit>().state;
-    if (authState is! AuthenticationSuccess) return;
+    if (authState is! AuthenticatedState) return;
     final user = authState.profile.user;
     if (mandate != null && mandate.isPaused) {
       // AWAITED, and announced only on a confirmed reinstate — the mirror of
@@ -3369,7 +3369,7 @@ class _DepositFundsScreenState extends State<DepositFundsScreen>
   void _depositFromLinkedAccount(LinkedBankAccount account,
       {String? verificationToken, String? transactionId}) {
     final authState = context.read<AuthenticationCubit>().state;
-    if (authState is! AuthenticationSuccess) return;
+    if (authState is! AuthenticatedState) return;
     final amount = double.tryParse(_amountController.text.trim()) ?? 0;
     if (amount <= 0) return;
     final destId = widget.selectedCard['id']?.toString() ?? '';
@@ -3627,7 +3627,7 @@ class _DepositFundsScreenState extends State<DepositFundsScreen>
     );
     if (confirm != true) return;
     final authState = context.read<AuthenticationCubit>().state;
-    if (authState is! AuthenticationSuccess) return;
+    if (authState is! AuthenticatedState) return;
     serviceLocator<OpenBankingCubit>().unlinkAccount(
       accountId: account.id,
       userId: authState.profile.user.id,
@@ -3760,7 +3760,7 @@ class _DepositFundsScreenState extends State<DepositFundsScreen>
     }
     _lastConfirmingPoll = now;
     final authState = context.read<AuthenticationCubit>().state;
-    if (authState is! AuthenticationSuccess) return;
+    if (authState is! AuthenticatedState) return;
     serviceLocator<MandateCubit>().pollMandateStatus(
       mandateId: mandateId,
       userId: authState.profile.user.id,
@@ -4079,7 +4079,7 @@ class _DepositFundsScreenState extends State<DepositFundsScreen>
       return;
     }
     final authState = context.read<AuthenticationCubit>().state;
-    if (authState is! AuthenticationSuccess) {
+    if (authState is! AuthenticatedState) {
       Get.snackbar(
           'Authentication Error', 'You need to be logged in to make a deposit.',
           snackPosition: SnackPosition.BOTTOM,
@@ -4252,7 +4252,7 @@ class _DepositFundsScreenState extends State<DepositFundsScreen>
     }
 
     final authState = context.read<AuthenticationCubit>().state;
-    if (authState is! AuthenticationSuccess) {
+    if (authState is! AuthenticatedState) {
       Get.snackbar(
         'Authentication Error',
         'You need to be logged in to make a deposit.',
@@ -4840,7 +4840,7 @@ class _DepositFundsScreenState extends State<DepositFundsScreen>
     if (_kycCheckInFlight) return;
 
     final authState = context.read<AuthenticationCubit>().state;
-    if (authState is! AuthenticationSuccess) {
+    if (authState is! AuthenticatedState) {
       Get.snackbar(
         'Authentication Error',
         'You need to be logged in to make a deposit.',
@@ -5860,7 +5860,7 @@ class _DepositFundsScreenState extends State<DepositFundsScreen>
     debugPrint('[Deposit] _proceedWithMonoDeposit called');
 
     final authState = buildContext.read<AuthenticationCubit>().state;
-    if (authState is! AuthenticationSuccess) {
+    if (authState is! AuthenticatedState) {
       debugPrint('[Deposit] ERROR: User not authenticated');
       return;
     }

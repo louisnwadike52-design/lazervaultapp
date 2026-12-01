@@ -818,7 +818,7 @@ class _AddMemberBottomSheetState extends State<AddMemberBottomSheet> {
 
   Future<void> _shareInviteLink() async {
     final authState = context.read<AuthenticationCubit>().state;
-    if (authState is! AuthenticationSuccess) return;
+    if (authState is! AuthenticatedState) return;
     setState(() => _isGeneratingInviteLink = true);
     try {
       final link = await _joinLinks.createOrGetLink(

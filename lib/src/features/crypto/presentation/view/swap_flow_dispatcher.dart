@@ -633,7 +633,7 @@ String _formatMajor(double value, String currency) {
 void _kickAccountSummariesRefresh(BuildContext context) {
   try {
     final authState = context.read<AuthenticationCubit>().state;
-    if (authState is! AuthenticationSuccess) return;
+    if (authState is! AuthenticatedState) return;
     final profile = authState.profile;
     final userId = profile.user.id;
     final accessToken = profile.session.accessToken;

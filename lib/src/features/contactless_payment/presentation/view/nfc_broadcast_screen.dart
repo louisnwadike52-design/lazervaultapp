@@ -154,7 +154,7 @@ class _NfcBroadcastViewState extends State<_NfcBroadcastView>
   /// debit on the polling-only path.
   void _subscribeWs() {
     final authState = context.read<AuthenticationCubit>().state;
-    if (authState is! AuthenticationSuccess) return;
+    if (authState is! AuthenticatedState) return;
     final cubit = context.read<ContactlessPaymentCubit>();
     cubit.subscribeToSession(
       userId: authState.profile.userId,

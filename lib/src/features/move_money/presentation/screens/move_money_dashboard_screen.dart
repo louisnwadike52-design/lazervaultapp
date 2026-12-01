@@ -176,7 +176,7 @@ class _MoveMoneyDashboardScreenState extends State<MoveMoneyDashboardScreen>
 
   void _navigateToLinkBank() async {
     final authState = context.read<AuthenticationCubit>().state;
-    if (authState is! AuthenticationSuccess) return;
+    if (authState is! AuthenticatedState) return;
 
     // Choose how money will be pulled from this bank: Direct Debit (default —
     // sign once, debit repeatedly) or DirectPay (approve each transfer).
@@ -349,7 +349,7 @@ class _MoveMoneyDashboardScreenState extends State<MoveMoneyDashboardScreen>
     MandateEntity? mandate,
   ) async {
     final authState = context.read<AuthenticationCubit>().state;
-    if (authState is! AuthenticationSuccess) return;
+    if (authState is! AuthenticatedState) return;
 
     await showMandateManagementBottomSheet(
       context: context,
@@ -1893,7 +1893,7 @@ class _MoveMoneyDashboardScreenState extends State<MoveMoneyDashboardScreen>
 
   void _navigateToLinkedAccountsList() {
     final authState = context.read<AuthenticationCubit>().state;
-    if (authState is! AuthenticationSuccess) return;
+    if (authState is! AuthenticatedState) return;
     Get.toNamed(
       AppRoutes.openBankingConnect,
       arguments: {
@@ -2013,7 +2013,7 @@ class _MoveMoneyDashboardScreenState extends State<MoveMoneyDashboardScreen>
   /// deposit/withdrawal use. Strictly one account; never fans out to other banks.
   Future<void> _refreshCardBalance(LinkedBankAccount account) async {
     final authState = context.read<AuthenticationCubit>().state;
-    if (authState is! AuthenticationSuccess) return;
+    if (authState is! AuthenticatedState) return;
     await refreshLinkedBalance(
       context,
       account,
@@ -2053,7 +2053,7 @@ class _MoveMoneyDashboardScreenState extends State<MoveMoneyDashboardScreen>
 
   void _showAccountDetailSheet(LinkedBankAccount account) {
     final authState = context.read<AuthenticationCubit>().state;
-    if (authState is! AuthenticationSuccess) return;
+    if (authState is! AuthenticatedState) return;
 
     // Same mandate the card badge reads — so the detail sheet shows the
     // DirectPay / Direct-Debit access badge and can open the manage/switch flow,
@@ -3057,7 +3057,7 @@ class _MoveMoneyDashboardScreenState extends State<MoveMoneyDashboardScreen>
           child: OutlinedButton.icon(
             onPressed: () async {
               final authState = context.read<AuthenticationCubit>().state;
-              if (authState is! AuthenticationSuccess) return;
+              if (authState is! AuthenticatedState) return;
               final userName =
                   '${authState.profile.user.firstName} ${authState.profile.user.lastName}'
                       .trim();
@@ -3104,7 +3104,7 @@ class _MoveMoneyDashboardScreenState extends State<MoveMoneyDashboardScreen>
           child: ElevatedButton.icon(
             onPressed: () async {
               final authState = context.read<AuthenticationCubit>().state;
-              if (authState is! AuthenticationSuccess) return;
+              if (authState is! AuthenticatedState) return;
               final userName =
                   '${authState.profile.user.firstName} ${authState.profile.user.lastName}'
                       .trim();
@@ -3156,7 +3156,7 @@ class _MoveMoneyDashboardScreenState extends State<MoveMoneyDashboardScreen>
           child: OutlinedButton.icon(
             onPressed: () async {
               final authState = context.read<AuthenticationCubit>().state;
-              if (authState is! AuthenticationSuccess) return;
+              if (authState is! AuthenticatedState) return;
               final userName =
                   '${authState.profile.user.firstName} ${authState.profile.user.lastName}'
                       .trim();
@@ -3205,7 +3205,7 @@ class _MoveMoneyDashboardScreenState extends State<MoveMoneyDashboardScreen>
           child: ElevatedButton.icon(
             onPressed: () async {
               final authState = context.read<AuthenticationCubit>().state;
-              if (authState is! AuthenticationSuccess) return;
+              if (authState is! AuthenticatedState) return;
               final userName =
                   '${authState.profile.user.firstName} ${authState.profile.user.lastName}'
                       .trim();

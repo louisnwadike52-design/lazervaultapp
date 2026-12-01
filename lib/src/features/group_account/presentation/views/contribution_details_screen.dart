@@ -255,7 +255,7 @@ class _ContributionDetailsScreenState extends State<ContributionDetailsScreen>
     if (contributionId.isEmpty) return;
     try {
       final auth = context.read<AuthenticationCubit>().state;
-      if (auth is! AuthenticationSuccess) return;
+      if (auth is! AuthenticatedState) return;
       final state = await _chatDs.chatState(
         token: auth.profile.session.accessToken,
         contributionId: contributionId,
@@ -1402,7 +1402,7 @@ class _ContributionDetailsScreenState extends State<ContributionDetailsScreen>
               final me = cubit.currentUserId;
               if (me == null) return;
               final auth = context.read<AuthenticationCubit>().state;
-              if (auth is! AuthenticationSuccess) return;
+              if (auth is! AuthenticatedState) return;
               // Full-screen chat (was an in-memory bottom sheet): messages are
               // persisted server-side now, with read receipts, typing presence
               // and replies. Token is read lazily so a refresh mid-conversation
