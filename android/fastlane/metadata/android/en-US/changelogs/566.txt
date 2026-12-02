@@ -1,0 +1,7 @@
+Improvements and fixes:
+
+• Crypto deposit settings are now available to everyone — choose whether an arriving deposit is kept as crypto, sold to your bank, or sold into your Lazervault wallet
+
+• The help button on the passcode screen now uses the same support icon as the rest of the app
+
+Thank you for using Lazervault.
