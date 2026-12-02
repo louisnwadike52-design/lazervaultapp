@@ -1,0 +1,11 @@
+Improvements and fixes:
+
+• Paying with crypto: when a payment is too small to convert, you can now raise the amount right there instead of only switching to your wallet
+
+• Help on the passcode screen moved to an icon at the top, and the keypad now sits lower
+
+• Fixed a dark band overlapping the message box on the assistant screen
+
+• Side menu tidied, and your profile code now shows that it opens full screen
+
+Thank you for using Lazervault.
