@@ -24,6 +24,7 @@ import 'package:lazervault/src/features/transaction_history/data/repository/tran
     as classifier;
 import 'package:lazervault/src/features/transaction_history/domain/repository/transaction_history_repository.dart';
 import '../../../../../core/utils/brand_bank.dart';
+import 'package:lazervault/core/utilities/bank_logo_manifest.dart';
 
 /// gRPC-based Transaction History Repository
 /// Uses gRPC for communication with the accounts microservice
@@ -1258,7 +1259,12 @@ class TransactionHistoryRepositoryGrpc implements TransactionHistoryRepository {
       final bankCode = metadata['bank_code'] as String? ??
           metadata['destination_bank_code'] as String?;
       if (bankCode != null && bankCode.isNotEmpty) {
-        final resolvedName = BanksData.getBankNameByCode(bankCode);
+        // BanksData is the Flutterwave-sourced list, so it does not know the
+        // inbound rail's codes — OPay arrives from Nomba as 305 and resolved
+        // to nothing, leaving the row with a generic glyph. The alt map is
+        // display-only and cannot route a payment; see its own note.
+        final resolvedName = BanksData.getBankNameByCode(bankCode) ??
+            displayBankNameForAltCode(bankCode);
         if (resolvedName != null) {
           metadata['bank_name'] = resolvedName;
         }

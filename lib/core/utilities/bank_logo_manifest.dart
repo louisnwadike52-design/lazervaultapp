@@ -57,6 +57,20 @@ const Set<String> kBundledBankLogoCodes = {
 /// NIP/NUBAN codes. Major banks share the same code in both systems; these
 /// fintechs/MFBs differ, so alias the Flutterwave code → the bundled logo.
 const Map<String, String> kBankLogoCodeAliases = {
+  // NOMBA's code for the same bank, which is NOT Flutterwave's.
+  //
+  // OPay is 999992 on Flutterwave and 305 on Nomba (see PhoneAccountBanks,
+  // which keeps no codes at all for exactly this reason). Nomba is the inbound
+  // rail, so a transfer that ARRIVES from OPay carries 305 — a code this map
+  // had never heard of, so the row resolved no logo and, worse, no bank NAME
+  // either: BanksData lists OPay only under 999992, and TransactionAvatar
+  // draws a generic glyph whenever bank_name is empty.
+  //
+  // SAFE HERE AND NOWHERE ELSE. kBankLogoCodeAliases is read only by
+  // bundledBankLogoAsset, which is read only by BankLogo — display, never
+  // routing. The same entry in banks_data.dart would be a money bug: that list
+  // feeds the bank pickers, and a code from the wrong rail pays the wrong bank.
+  '305': '999992', // OPay, as Nomba spells it
   '100004': '999992', // Opay
   '100033': '999991', // PalmPay
   '090267': '50211', // Kuda
@@ -84,4 +98,28 @@ String? bundledBankLogoAsset(String? bankCode) {
   final alias = kBankLogoCodeAliases[code];
   if (alias != null) return 'assets/images/banks/$alias.webp';
   return null;
+}
+
+/// DISPLAY-ONLY bank names for codes the routing lists do not carry.
+///
+/// TransactionAvatar draws a generic glyph whenever `metadata['bank_name']` is
+/// empty, and the repository fills that from BanksData.getBankNameByCode —
+/// which is sourced from Flutterwave and therefore does not know Nomba's
+/// codes. An OPay transfer arriving over Nomba carries 305, resolved to no
+/// name, so it rendered as an anonymous arrow while the same bank showed its
+/// logo elsewhere.
+///
+/// DELIBERATELY SEPARATE FROM banks_data.dart. That list feeds the bank
+/// pickers and the transfer rails: a code from the wrong rail in there pays
+/// the wrong bank (see PhoneAccountBanks). This map is read only when naming a
+/// row that has already happened, so it cannot route anything.
+const Map<String, String> kDisplayBankNameByAltCode = {
+  '305': 'OPay',
+};
+
+/// The display name for a bank code the routing lists do not cover, or null.
+String? displayBankNameForAltCode(String? code) {
+  final c = (code ?? '').trim();
+  if (c.isEmpty) return null;
+  return kDisplayBankNameByAltCode[c];
 }
