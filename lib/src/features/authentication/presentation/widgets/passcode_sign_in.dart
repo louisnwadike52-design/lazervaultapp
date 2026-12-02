@@ -1396,55 +1396,15 @@ class _PasscodeSignInState extends State<PasscodeSignIn>
                                   ),
                                 ],
                               ),
-                              SizedBox(height: 2.h),
-                              // NEED HELP — the one route out for somebody the
-                              // lock will not let past.
+                              // "Need help signing in?" USED TO SIT HERE.
                               //
-                              // "Forgot your passcode?" and "Switch user" both
-                              // assume the problem is one this screen can
-                              // solve. When it is not — an email that will not
-                              // verify, a reset that never arrives, a state
-                              // that refuses to resume — the customer had
-                              // nowhere to go: every support route in the app
-                              // needs a session, which is the thing they do
-                              // not have. This files a ticket without one.
-                              //
-                              // Third, quiet, and under the two real actions:
-                              // most people are here to type six digits, and
-                              // this must be findable without competing with
-                              // that.
-                              Center(
-                                child: TextButton(
-                                  onPressed: isAuthenticating
-                                      ? null
-                                      : () => LockedOutSupport.open(
-                                            context,
-                                            stuckOn: 'Passcode screen',
-                                          ),
-                                  // Trimmed to the text it contains. A bare
-                                  // TextButton carries a 36h minimum and its
-                                  // own vertical padding, so a 12sp label was
-                                  // occupying nearly three times its height —
-                                  // height that came straight off the keypad's
-                                  // position.
-                                  style: TextButton.styleFrom(
-                                    padding: EdgeInsets.symmetric(
-                                        horizontal: 8.w, vertical: 2.h),
-                                    minimumSize: Size.zero,
-                                    tapTargetSize:
-                                        MaterialTapTargetSize.shrinkWrap,
-                                  ),
-                                  child: Text(
-                                    'Need help signing in?',
-                                    style: GoogleFonts.inter(
-                                      color:
-                                          Colors.white.withValues(alpha: 0.6),
-                                      fontSize: 12.sp,
-                                      fontWeight: FontWeight.w500,
-                                    ),
-                                  ),
-                                ),
-                              ),
+                              // It has moved to a support icon in the top-right
+                              // corner (see _supportCorner). The route out is
+                              // unchanged and still the only one that works
+                              // without a session — what changed is that it no
+                              // longer spends vertical space in the stack BELOW
+                              // the keypad, where every pixel pushes the keypad
+                              // up the screen.
                               SizedBox(height: 4.h),
                               // Alternate auth (biometrics + voice), dropped to the
                               // lower part of the screen — or the submit loader in
@@ -1517,6 +1477,49 @@ class _PasscodeSignInState extends State<PasscodeSignIn>
                       ],
                     ),
                   ),
+                ),
+              ),
+            ),
+            // SUPPORT, IN THE CORNER, OVERLAID ON THE STACK.
+            //
+            // A Stack child rather than a row in the column on purpose: the
+            // body is a spaceBetween Column whose bottom group holds the
+            // keypad, so ANY widget added to that column pushes the keypad
+            // further up the screen. That is what made the keypad read as
+            // sitting near the top, and it is why this is the one place a new
+            // control can go for free.
+            //
+            // THE ONLY ROUTE OUT FOR SOMEBODY THE LOCK WILL NOT LET PAST.
+            // "Forgot your passcode?" and "Switch user" both assume the problem
+            // is one this screen can solve. When it is not — an email that will
+            // not verify, a reset that never arrives, a state that refuses to
+            // resume — every other support route in the app needs a session,
+            // which is the thing they do not have. This files a ticket without
+            // one, so it must stay reachable.
+            Positioned(
+              top: 4.h,
+              right: 8.w,
+              child: SafeArea(
+                child: IconButton(
+                  onPressed: isAuthenticating
+                      ? null
+                      : () => LockedOutSupport.open(
+                            context,
+                            stuckOn: 'Passcode screen',
+                          ),
+                  // Named for screen readers and for a long-press, since a
+                  // glyph alone does not say "support" to everyone.
+                  tooltip: 'Need help signing in?',
+                  icon: Icon(
+                    Icons.help_outline_rounded,
+                    color: Colors.white
+                        .withValues(alpha: isAuthenticating ? 0.25 : 0.65),
+                    size: 22.sp,
+                  ),
+                  padding: EdgeInsets.zero,
+                  visualDensity: VisualDensity.compact,
+                  constraints:
+                      BoxConstraints.tightFor(width: 40.w, height: 40.w),
                 ),
               ),
             ),
