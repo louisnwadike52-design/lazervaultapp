@@ -1,0 +1,7 @@
+Improvements and fixes:
+
+• Clearer messages when a transaction PIN is entered incorrectly — you now see how many tries remain, and whether the PIN is locked, instead of a technical error
+
+• If we cannot reach the service to check your PIN, we now say so plainly rather than suggesting the PIN was wrong
+
+Thank you for using Lazervault.
