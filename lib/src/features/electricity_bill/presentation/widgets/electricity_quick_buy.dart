@@ -39,6 +39,7 @@ import 'package:lazervault/src/features/crypto_pay/domain/pay_source.dart';
 import 'package:lazervault/src/features/crypto_pay/presentation/pay_with_crypto_selector.dart';
 import '../../../../../core/widgets/amount_preset_row.dart';
 import 'package:lazervault/core/widgets/app_bottom_sheet.dart';
+import 'package:lazervault/src/features/crypto_pay/presentation/change_amount_action.dart';
 
 /// Single-page electricity purchase — the streamlined "one page, very fast"
 /// flow (mirror of AirtimeQuickBuy). Enter the meter number → the disco +
@@ -567,6 +568,10 @@ class _ElectricityQuickBuyState extends State<ElectricityQuickBuy>
           context,
           source: _paySource,
           totalMinor: ((amount) * 100).round(),
+          // Below the exchange floor, raising the amount is what makes
+          // crypto work — so the sheet offers it and this is where it lands.
+          // Without a callback the button is not shown at all.
+          onChangeAmount: () => focusAmountForEditing(_amountController),
         );
         if (chosen == null || !mounted) return;
         if (chosen != _paySource) setState(() => _paySource = chosen);

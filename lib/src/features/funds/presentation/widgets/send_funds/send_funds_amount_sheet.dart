@@ -20,6 +20,7 @@ import 'package:lazervault/src/features/crypto_pay/presentation/crypto_pay_unava
 import 'package:lazervault/src/features/crypto_pay/presentation/pay_with_crypto_selector.dart';
 import 'package:lazervault/src/features/crypto_pay/presentation/pay_with_crypto_sheet.dart';
 import 'package:lazervault/src/features/funds/presentation/widgets/send_funds/grant_restriction_notice.dart';
+import 'package:lazervault/src/features/crypto_pay/presentation/change_amount_action.dart';
 part 'send_funds_amount_sheet_widgets.dart';
 
 /// Short-flow amount entry — a bottom sheet that collects the transfer amount
@@ -395,6 +396,11 @@ class _SendFundsAmountSheetState extends State<SendFundsAmountSheet> {
         source: _paySource,
         totalMinor: minor + feeMinor,
         walletMinor: (widget.availableBalanceMajor * 100).round(),
+        // Below the exchange floor, raising the amount is what makes crypto
+        // work. This sheet OWNS the amount field, so it can select the figure
+        // and raise the keyboard — one keystroke replaces it.
+        onChangeAmount: () =>
+            focusAmountForEditing(_controller, focusNode: _amountFocus),
       );
       if (chosen == null || !mounted) return;
       // The customer may have switched coins inside the sheet; carry that

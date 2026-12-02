@@ -133,8 +133,21 @@ enum CoverageChoice {
   /// Open the coin picker again.
   pickAnother,
 
-  /// Back out and change the amount.
+  /// Back out and pay from the wallet instead.
   cancel,
+
+  /// BACK OUT AND EDIT THE AMOUNT — distinct from [cancel] on purpose.
+  ///
+  /// Below the exchange floor there are genuinely two ways forward and the
+  /// copy has always named both ("pay from your wallet instead, or change the
+  /// amount"). Only the first had a button. The second is the one a customer
+  /// wanting to pay with crypto actually wants: the floor is a rule about the
+  /// AMOUNT, so raising it is what makes crypto work, and sending them to the
+  /// wallet quietly abandons the thing they chose.
+  ///
+  /// Separate from [cancel] because the two end in different places — cancel
+  /// proceeds on the wallet, this returns to the amount field.
+  changeAmount,
 }
 
 String _naira(int minor) {

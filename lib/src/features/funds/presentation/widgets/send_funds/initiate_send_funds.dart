@@ -61,6 +61,7 @@ import 'package:lazervault/src/features/funds/presentation/widgets/send_funds/gr
 import 'package:lazervault/src/features/funds/presentation/widgets/send_funds/min_balance_sheet.dart';
 import 'package:lazervault/core/navigation/back_or_home.dart';
 import 'package:lazervault/core/widgets/app_bottom_sheet.dart';
+import 'package:lazervault/src/features/crypto_pay/presentation/change_amount_action.dart';
 
 class InitiateSendFunds extends StatefulWidget {
   final RecipientModel? recipient;
@@ -1982,6 +1983,11 @@ class _InitiateSendFundsState extends State<InitiateSendFunds>
                                             source: _paySource,
                                             totalMinor:
                                                 int.tryParse(amount) ?? 0,
+                                            // Raising the amount is what makes
+                                            // a sub-floor crypto payment work.
+                                            onChangeAmount: () =>
+                                                focusAmountForEditing(
+                                                    _amountController),
                                           );
                                           if (chosen == null || !mounted) {
                                             if (mounted) {

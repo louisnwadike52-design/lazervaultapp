@@ -39,6 +39,15 @@ Future<CoverageChoice> showCryptoConversionSheet(
   /// The floor, in kobo, so the sheet can NAME it. A limit the customer is
   /// told about without its number is not a limit they can act on.
   int minFiatMinor = 0,
+
+  /// Whether this surface's amount can actually be edited.
+  ///
+  /// FALSE FOR A FIXED PRICE, and three surfaces have one: a cable package, a
+  /// data plan and a tagged invoice total. Offering "Change amount" there
+  /// would name an action the customer cannot take — the same defect as the
+  /// missing button, pointing the other way. The copy drops the suggestion
+  /// too, rather than telling them to do something impossible.
+  bool canChangeAmount = false,
 }) async {
   final short = coverage == CryptoCoverage.insufficient;
   // The wallet alone is enough. Said BEFORE the PIN, because under the
@@ -64,7 +73,8 @@ Future<CoverageChoice> showCryptoConversionSheet(
         short: short,
         walletCovers: walletCovers,
         belowMin: belowMin,
-        minFiatMinor: minFiatMinor),
+        minFiatMinor: minFiatMinor,
+        canChangeAmount: canChangeAmount),
   );
   // A sheet closed by the system back gesture is a cancellation, never a yes.
   return result ?? CoverageChoice.cancel;
@@ -91,6 +101,7 @@ class _ConversionSheet extends StatelessWidget {
     this.walletCovers = false,
     this.belowMin = false,
     this.minFiatMinor = 0,
+    this.canChangeAmount = false,
   });
 
   final CryptoQuotePreview preview;
@@ -105,6 +116,9 @@ class _ConversionSheet extends StatelessWidget {
 
   /// That floor, in kobo.
   final int minFiatMinor;
+
+  /// Whether the caller owns an editable amount to send the customer back to.
+  final bool canChangeAmount;
 
   @override
   Widget build(BuildContext context) {
@@ -210,9 +224,11 @@ class _ConversionSheet extends StatelessWidget {
                     ? 'Paying with crypto starts at ${_naira(minFiatMinor)}, '
                         'and this payment is ${_naira(preview.amountMinor)}. '
                         'There is nothing small enough to sell, so pay from '
-                        'your wallet instead or change the amount.'
+                        'your wallet instead'
+                        '${canChangeAmount ? ' or raise the amount.' : '.'}'
                     : 'This payment is too small to fund by selling $coin. '
-                        'Pay from your wallet instead, or change the amount.',
+                        'Pay from your wallet instead'
+                        '${canChangeAmount ? ', or raise the amount.' : '.'}',
                 style: GoogleFonts.inter(
                     fontSize: 12.5.sp, height: 1.45, color: _muted),
               )
@@ -281,25 +297,64 @@ class _ConversionSheet extends StatelessWidget {
             // confirm_crypto_payment treats it as backing out of crypto, which
             // is exactly what the primary button here promises.
             if (belowMin)
+              // BOTH WAYS FORWARD GET A BUTTON.
+              //
+              // The copy above has always named two — "pay from your wallet
+              // instead, or change the amount" — and only the first had one,
+              // so a customer who wanted to pay with crypto was offered a
+              // single button that quietly abandoned it. The floor is a rule
+              // about the AMOUNT, so raising the amount is the move that makes
+              // crypto work; naming an option and then not offering it is how
+              // a dead end reads as a refusal.
+              //
+              // "Change amount" is the PRIMARY and sits on the right: it is
+              // the one that keeps the customer's actual choice alive. Paying
+              // from the wallet is still one tap, just no longer the only one.
               Row(
                 children: [
                   Expanded(
-                    child: ElevatedButton(
+                    child: OutlinedButton(
                       onPressed: () =>
                           Navigator.of(context).pop(CoverageChoice.cancel),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: _brand,
+                      style: OutlinedButton.styleFrom(
                         padding: EdgeInsets.symmetric(vertical: 13.h),
+                        side: const BorderSide(color: Color(0xFFD1D5DB)),
                         shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12.r)),
                       ),
                       child: Text('Pay from wallet',
                           style: GoogleFonts.inter(
-                              fontSize: 14.sp,
-                              fontWeight: FontWeight.w700,
-                              color: Colors.white)),
+                              fontSize: 13.5.sp,
+                              fontWeight: FontWeight.w600,
+                              color: const Color(0xFF111827))),
                     ),
                   ),
+                  // ONLY WHERE IT LEADS SOMEWHERE. Three surfaces price the
+                  // payment themselves — a cable package, a data plan, a
+                  // tagged invoice — and on those the customer cannot change
+                  // the amount at all. Offering the button there would name an
+                  // action they cannot take, which is the same defect as the
+                  // missing button pointing the other way.
+                  if (canChangeAmount) ...[
+                    SizedBox(width: 10.w),
+                    Expanded(
+                      child: ElevatedButton(
+                        onPressed: () => Navigator.of(context)
+                            .pop(CoverageChoice.changeAmount),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: _brand,
+                          padding: EdgeInsets.symmetric(vertical: 13.h),
+                          shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12.r)),
+                        ),
+                        child: Text('Change amount',
+                            style: GoogleFonts.inter(
+                                fontSize: 14.sp,
+                                fontWeight: FontWeight.w700,
+                                color: Colors.white)),
+                      ),
+                    ),
+                  ],
                 ],
               )
             else

@@ -30,6 +30,7 @@ import 'package:lazervault/src/features/crypto_pay/presentation/pay_with_crypto_
 import '../../../transaction_pin/services/transaction_pin_service.dart';
 import 'package:lazervault/core/utils/ng_msisdn.dart';
 import '../../../../../core/widgets/amount_preset_row.dart';
+import 'package:lazervault/src/features/crypto_pay/presentation/change_amount_action.dart';
 
 /// Single-page airtime purchase — the streamlined "one page, very fast" flow.
 ///
@@ -432,6 +433,10 @@ class _AirtimeQuickBuyState extends State<AirtimeQuickBuy>
           context,
           source: _paySource,
           totalMinor: ((amount) * 100).round(),
+          // Below the exchange floor, raising the amount is what makes
+          // crypto work — so the sheet offers it and this is where it lands.
+          // Without a callback the button is not shown at all.
+          onChangeAmount: () => focusAmountForEditing(_amountController),
         );
         if (chosen == null || !mounted) return;
         if (chosen != _paySource) setState(() => _paySource = chosen);

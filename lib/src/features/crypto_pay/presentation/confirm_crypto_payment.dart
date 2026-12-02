@@ -45,6 +45,21 @@ Future<PaySource?> confirmCryptoPayment(
   // never held a balance of their own, call this in one line and still get
   // the same answer the picker gave.
   int? walletMinor,
+
+  /// Invoked when the payment is BELOW the exchange floor and the customer
+  /// chooses to raise it rather than fall back to the wallet.
+  ///
+  /// OPTIONAL, so adding it broke no call site — but a surface that owns an
+  /// editable amount should pass it, or its "Change amount" button has nowhere
+  /// to go and the choice is a lie. Pinned per surface by
+  /// crypto_pay_change_amount_test.dart.
+  ///
+  /// The function still returns null afterwards: there is no PaySource to
+  /// return, because the customer is going back to edit. Callers already treat
+  /// null as "do not proceed on crypto", so an implementation that ignores the
+  /// callback degrades to exactly today's behaviour rather than to a wrong
+  /// payment.
+  VoidCallback? onChangeAmount,
 }) async {
   // Fiat needs no confirmation: nothing is being converted and nothing is
   // irreversible. Returning the source unchanged keeps every call site a
@@ -65,7 +80,10 @@ Future<PaySource?> confirmCryptoPayment(
   _pricingInFlight = true;
   try {
     return await _confirm(context,
-        source: source, totalMinor: totalMinor, walletMinor: walletMinor);
+        source: source,
+        totalMinor: totalMinor,
+        walletMinor: walletMinor,
+        onChangeAmount: onChangeAmount);
   } finally {
     _pricingInFlight = false;
   }
@@ -81,6 +99,7 @@ Future<PaySource?> _confirm(
   required PaySource source,
   required int totalMinor,
   int? walletMinor,
+  VoidCallback? onChangeAmount,
 }) async {
   final wallet = walletMinor ?? _activeWalletMinor();
   var current = source;
@@ -142,6 +161,10 @@ Future<PaySource?> _confirm(
       coverage: coverage,
       // So the sheet can NAME the floor rather than just refuse at it.
       minFiatMinor: minFiatMinor,
+      // Only offer "Change amount" where the caller can act on it. Derived
+      // from the callback rather than a second flag, so the button and the
+      // thing it does cannot disagree.
+      canChangeAmount: onChangeAmount != null,
     );
     if (!context.mounted) return null;
 
@@ -162,6 +185,14 @@ Future<PaySource?> _confirm(
           quote: preview,
         );
       case CoverageChoice.cancel:
+        return null;
+      case CoverageChoice.changeAmount:
+        // Hand control back to the surface that owns the amount field. Null
+        // either way — there is no crypto source to return, because nothing is
+        // being paid yet. A caller that passed no callback simply behaves as
+        // "cancel", which is the safe degradation: it never proceeds on a
+        // payment the exchange would refuse.
+        onChangeAmount?.call();
         return null;
       case CoverageChoice.pickAnother:
         final picked = await PayWithCryptoSheet.open(
