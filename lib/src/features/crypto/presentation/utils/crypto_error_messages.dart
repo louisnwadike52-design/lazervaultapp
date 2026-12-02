@@ -27,6 +27,27 @@ String friendlyCryptoError(Object error, {String? context}) {
       case StatusCode.unauthenticated:
         return 'Your session has expired. Please sign in again.';
       case StatusCode.permissionDenied:
+        // SURFACE THE SERVER'S SENTENCE, for the same reason failedPrecondition
+        // below does: crypto-service is the source of truth for what the user
+        // reads, and it now writes PermissionDenied copy for people rather than
+        // for logs — "Incorrect transaction PIN. You have 1 more try before
+        // your PIN is locked.", "Your crypto trading is on hold. Contact
+        // support to have it reviewed."
+        //
+        // The fixed string this replaced discarded all of that. A customer who
+        // mistyped their PIN on Buy was told "You don't have permission to do
+        // that." — which does not even name the PIN, so there was nothing to
+        // act on and nothing to correct. The server fix for that copy was
+        // invisible here until this case stopped overwriting it.
+        //
+        // Every PermissionDenied crypto-service returns on a customer-facing
+        // RPC was checked for safety before widening this: the PIN verdicts,
+        // the trading-on-hold and suspended messages, and
+        // "you may only manage your own deposit settings". The one remaining
+        // internal-sounding message ("x-admin-user-id metadata required") is on
+        // an admin RPC the app never calls.
+        final pdMsg = error.message?.trim() ?? '';
+        if (pdMsg.isNotEmpty) return pdMsg;
         return "You don't have permission to do that.";
       case StatusCode.notFound:
         return _withContext(context,
