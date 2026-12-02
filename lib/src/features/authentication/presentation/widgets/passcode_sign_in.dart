@@ -1510,8 +1510,17 @@ class _PasscodeSignInState extends State<PasscodeSignIn>
                   // Named for screen readers and for a long-press, since a
                   // glyph alone does not say "support" to everyone.
                   tooltip: 'Need help signing in?',
+                  // THE SAME GLYPH THE DASHBOARD'S SUPPORT DESK USES
+                  // (SupportDeskHeaderButton: Icons.headset_mic_outlined).
+                  //
+                  // A question mark reads as "help with this screen" — a hint
+                  // about the passcode itself. This is not that: it opens a
+                  // support ticket with a human, from the one screen where the
+                  // customer has no session and no other way to reach anybody.
+                  // Using the mark the app already means "support by" keeps
+                  // that promise consistent wherever they see it.
                   icon: Icon(
-                    Icons.help_outline_rounded,
+                    Icons.headset_mic_outlined,
                     color: Colors.white
                         .withValues(alpha: isAuthenticating ? 0.25 : 0.65),
                     size: 22.sp,
