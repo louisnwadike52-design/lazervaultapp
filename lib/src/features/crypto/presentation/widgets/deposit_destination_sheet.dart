@@ -54,44 +54,60 @@ class DepositDestinationSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: EdgeInsets.fromLTRB(20.w, 18.h, 20.w, 24.h),
-      decoration: BoxDecoration(
-        color: const Color(0xFF14121C),
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20.r)),
+    return ConstrainedBox(
+      // CAPPED AT 90% OF THE SCREEN.
+      //
+      // isScrollControlled lets a sheet grow to the full height, and with a
+      // long list of linked banks this one did — arriving at the very top of
+      // the screen with no ground visible above it, which reads as a page
+      // that has replaced the screen rather than a sheet over it. Leaving a
+      // tenth of the screen uncovered keeps the thing behind it visible, so
+      // the sheet still looks dismissable and tapping away is discoverable.
+      //
+      // A MAXIMUM, not a fixed height: a sheet with two banks in it should
+      // still be short. Only the long case is capped.
+      constraints: BoxConstraints(
+        maxHeight: MediaQuery.of(context).size.height * 0.9,
       ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text('Where should the money go?',
+      child: Container(
+        padding: EdgeInsets.fromLTRB(20.w, 18.h, 20.w, 24.h),
+        decoration: BoxDecoration(
+          color: const Color(0xFF14121C),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(20.r)),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Where should the money go?',
+                style: GoogleFonts.inter(
+                    fontSize: 16.sp,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.white)),
+            SizedBox(height: 6.h),
+            Text(
+              'We sell the coin as it arrives and send the naira here. '
+              'The transfer fee comes out of the proceeds.',
               style: GoogleFonts.inter(
-                  fontSize: 16.sp,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.white)),
-          SizedBox(height: 6.h),
-          Text(
-            'We sell the coin as it arrives and send the naira here. '
-            'The transfer fee comes out of the proceeds.',
-            style: GoogleFonts.inter(
-                fontSize: 12.sp,
-                height: 1.4,
-                color: Colors.white.withValues(alpha: 0.6)),
-          ),
-          SizedBox(height: 16.h),
-          Flexible(
-            child: BlocProvider.value(
-              value: openBanking,
-              child: BlocBuilder<OpenBankingCubit, OpenBankingState>(
-                builder: (context, state) => _accounts(context, state),
+                  fontSize: 12.sp,
+                  height: 1.4,
+                  color: Colors.white.withValues(alpha: 0.6)),
+            ),
+            SizedBox(height: 16.h),
+            Flexible(
+              child: BlocProvider.value(
+                value: openBanking,
+                child: BlocBuilder<OpenBankingCubit, OpenBankingState>(
+                  builder: (context, state) => _accounts(context, state),
+                ),
               ),
             ),
-          ),
-          if (allowTypedAccount) ...[
-            SizedBox(height: 8.h),
-            _typedEntry(context),
+            if (allowTypedAccount) ...[
+              SizedBox(height: 8.h),
+              _typedEntry(context),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }

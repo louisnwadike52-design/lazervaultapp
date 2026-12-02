@@ -67,6 +67,41 @@ class _DepositRoutingView extends StatelessWidget {
       appBar: AppBar(
         backgroundColor: _bg,
         elevation: 0,
+        // AN EXPLICIT, VISIBLE WAY BACK.
+        //
+        // AppBar's automatic leading was being drawn in the ambient theme's
+        // icon colour against this screen's near-black ground, so the only
+        // route back to Crypto was the OS gesture — and on a settings screen
+        // reached from a gear, a customer who does not use that gesture is
+        // simply stuck.
+        //
+        // The chip is the same 34x34 / #1F1F1F / 10.r shape as the crypto
+        // page's own top-bar buttons (see cryptoSettingsButton), so arriving
+        // from that bar and going back use the same visual language rather
+        // than two different ideas of what a control looks like.
+        //
+        // maybePop, not pop: this screen is also pushed from the deposit
+        // sheet's routing row and from its own per-coin flow, and popping a
+        // route that is not there throws.
+        leading: Padding(
+          padding: EdgeInsets.only(left: 12.w),
+          child: Center(
+            child: GestureDetector(
+              onTap: () => Navigator.of(context).maybePop(),
+              child: Container(
+                height: 34.h,
+                width: 34.w,
+                decoration: BoxDecoration(
+                  color: const Color(0xFF1F1F1F),
+                  borderRadius: BorderRadius.circular(10.r),
+                ),
+                child: Icon(Icons.arrow_back_rounded,
+                    color: Colors.white, size: 18.sp),
+              ),
+            ),
+          ),
+        ),
+        leadingWidth: 58.w,
         title: Text('Deposit routing',
             style: GoogleFonts.inter(
                 fontSize: 16.sp,
