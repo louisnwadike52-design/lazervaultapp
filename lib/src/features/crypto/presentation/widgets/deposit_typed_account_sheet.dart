@@ -1,23 +1,53 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:lazervault/core/utils/destination_account_number.dart';
 import 'package:lazervault/core/widgets/app_bottom_sheet.dart';
 import 'package:lazervault/core/widgets/bank_picker_sheet.dart';
 
+import '../../../recipients/domain/entities/account_suggestion.dart';
 import '../../../recipients/presentation/cubit/account_verification_cubit.dart';
 import '../../../recipients/presentation/cubit/account_verification_state.dart';
 import 'deposit_destination_choice.dart';
 
-/// Collects a bank and an account number, resolves the holder's name, and
-/// returns the destination only once that name is on screen.
+part 'deposit_typed_account_sheet_body.dart';
+
+/// Adds a payout bank by ACCOUNT NUMBER FIRST, the same way send funds does.
 ///
-/// THE NAME IS THE POINT OF THIS SHEET. A typed account is name-enquired ONCE,
-/// here, and the payout does not ask the customer again — so a digit typed
-/// wrong that happens to be a real account becomes a standing instruction to
-/// pay a stranger. The Continue button stays disabled until a name has been
-/// resolved and shown, which is the only moment the customer can catch it.
+/// # WHY THE NUMBER COMES FIRST
+///
+/// The previous version asked for the bank, then the number. That is the order
+/// the data is stored in, not the order a person has it: someone reading an
+/// account number off a phone screen knows the digits and often has to think
+/// about which bank the number belongs to — and for the wallet banks (OPay,
+/// PalmPay, Moniepoint) the number IS a phone number, so the bank is the part
+/// they are least sure of. Asking for it first puts the hardest question
+/// before the easiest.
+///
+/// So: type the number, we resolve the bank and the holder's name, and the
+/// bank selector appears ONLY when resolution cannot answer, or when the
+/// customer wants to overrule it. This is `add_recipient.dart`'s flow and the
+/// resolution is literally the same cubit call, so the two cannot drift.
+///
+/// # THE NAME IS STILL THE POINT
+///
+/// A typed account is name-enquired here and the payout does not ask the
+/// customer again, so a mistyped digit that lands on a real account becomes a
+/// standing instruction to pay a stranger. Continue stays disabled until a
+/// resolved name is on screen — that reading is the one human check in the
+/// chain. (banking-service re-enquires at payout and refuses if the name no
+/// longer matches this one, but it can only compare against what was confirmed
+/// here.)
+///
+/// # TEN **OR ELEVEN** DIGITS
+///
+/// The old sheet hardcoded `length != 10`, so an 11-digit wallet number could
+/// never be verified at all — the same defect send funds hit and fixed. Both
+/// now use `isCompleteDestinationAccount`, the one shared rule.
 class DepositTypedAccountSheet extends StatefulWidget {
   const DepositTypedAccountSheet({super.key, required this.cubit});
 
@@ -41,25 +71,99 @@ class DepositTypedAccountSheet extends StatefulWidget {
 }
 
 class _DepositTypedAccountSheetState extends State<DepositTypedAccountSheet> {
-  final TextEditingController _number = TextEditingController();
+  final _number = TextEditingController();
+  Timer? _debounce;
+
+  /// Candidate banks for the number typed, once it is complete.
+  List<AccountSuggestion> _suggestions = const [];
+  bool _resolving = false;
+
+  /// The bank selector is HIDDEN until resolution fails or the customer asks
+  /// for it. Revealing it up front would restore the bank-first flow this
+  /// sheet exists to replace.
+  bool _bankFieldRevealed = false;
+
+  /// Set once a bank is settled — by auto-apply, by tapping a candidate, or by
+  /// the manual picker.
   String? _bankCode;
   String? _bankName;
 
   @override
   void dispose() {
+    _debounce?.cancel();
     _number.dispose();
     super.dispose();
   }
 
-  void _verifyIfReady() {
-    final code = _bankCode;
-    // Ten digits is the NUBAN length; enquiring on fewer spends a provider
-    // call on an answer that cannot be right.
-    if (code == null || _number.text.trim().length != 10) return;
+  String get _digits => destinationAccountDigits(_number.text);
+  bool get _complete => isCompleteDestinationAccount(_number.text);
+
+  void _onNumberChanged(String value) {
+    _debounce?.cancel();
+    setState(() {
+      // Editing the number invalidates everything resolved from the old one.
+      // Leaving a stale name on screen is how a customer confirms a holder
+      // that belongs to a different account.
+      _suggestions = const [];
+      _bankCode = null;
+      _bankName = null;
+      _resolving = isCompleteDestinationAccount(value);
+      if (!isCompleteDestinationAccount(value)) _bankFieldRevealed = false;
+    });
+    widget.cubit.reset();
+    if (!isCompleteDestinationAccount(value)) return;
+    // Debounced because each resolution fans out a name enquiry per candidate
+    // bank; firing on every keystroke of the last digit would spend several
+    // provider calls to answer the same question.
+    _debounce = Timer(const Duration(milliseconds: 400), _resolve);
+  }
+
+  Future<void> _resolve() async {
+    final typed = _digits;
+    final found = await widget.cubit.suggestBanks(accountNumber: typed);
+    if (!mounted || _digits != typed) return;
+
+    // A LAZERVAULT MATCH IS NOT A BANK PAYOUT.
+    //
+    // A Lazervault receiving number is a real NUBAN at a partner bank, so the
+    // name enquiry resolves it perfectly — and paying it out would send money
+    // over NIBSS, with a fee, to land back in a wallet it never had to leave.
+    // Keeping the naira in the wallet is already a FIRST-CLASS MODE on the
+    // routing screen ("Sell to my Lazervault wallet", no transfer fee), so
+    // offering it here as a bank would be the expensive way to pick the
+    // cheaper option that is one tap away.
+    final banks = found.where((s) => !s.isLazervault).toList(growable: false);
+
+    setState(() {
+      _suggestions = banks;
+      _resolving = false;
+      // Nothing resolved → the manual picker is the fallback, exactly as in
+      // send funds.
+      if (banks.isEmpty) _bankFieldRevealed = true;
+    });
+
+    // EXACTLY ONE → apply it. Asking someone to tap the single answer already
+    // resolved is a step that cannot change the outcome.
+    //
+    // Deliberately NOT extended to several: different banks share an account
+    // number and each resolves to a DIFFERENT holder, so taking the first
+    // would silently aim the payout at the wrong person. Ambiguity is when a
+    // human should choose. Either way the name is shown before Continue.
+    if (banks.length == 1) _apply(banks.first);
+  }
+
+  void _apply(AccountSuggestion s) {
+    setState(() {
+      _bankCode = s.bankCode;
+      _bankName = s.bankName;
+      _suggestions = const [];
+    });
+    // Seed the cubit so the confirmed name comes from the same verification
+    // path a manual pick would use, rather than from the suggestion alone.
     widget.cubit.verifyAccount(
-      bankCode: code,
-      accountNumber: _number.text.trim(),
-      bankName: _bankName ?? '',
+      bankCode: s.bankCode,
+      accountNumber: _digits,
+      bankName: s.bankName,
     );
   }
 
@@ -69,183 +173,30 @@ class _DepositTypedAccountSheetState extends State<DepositTypedAccountSheet> {
     setState(() {
       _bankCode = picked['code'];
       _bankName = picked['name'];
+      _suggestions = const [];
+      _bankFieldRevealed = true;
     });
-    _verifyIfReady();
+    if (_complete) {
+      widget.cubit.verifyAccount(
+        bankCode: _bankCode!,
+        accountNumber: _digits,
+        bankName: _bankName ?? '',
+      );
+    }
+  }
+
+  void _confirm(String resolvedName) {
+    Navigator.of(context).pop(
+      DepositDestinationChoice.typed(
+        bankCode: _bankCode!,
+        accountNumber: _digits,
+        accountName: resolvedName,
+        displayBank: _bankName ?? '',
+        displayNumber: maskAccountNumber(_digits),
+      ),
+    );
   }
 
   @override
-  Widget build(BuildContext context) {
-    return BlocProvider.value(
-      value: widget.cubit,
-      child: Padding(
-        padding: EdgeInsets.only(
-          bottom: MediaQuery.of(context).viewInsets.bottom,
-        ),
-        child: Container(
-          padding: EdgeInsets.all(20.w),
-          decoration: BoxDecoration(
-            color: const Color(0xFF14121C),
-            borderRadius: BorderRadius.vertical(top: Radius.circular(20.r)),
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text('Send to another bank',
-                  style: GoogleFonts.inter(
-                      fontSize: 16.sp,
-                      fontWeight: FontWeight.w600,
-                      color: Colors.white)),
-              SizedBox(height: 6.h),
-              Text(
-                'We check the account name once, now. The payout will not ask '
-                'you again, so make sure the name below is who you mean.',
-                style: GoogleFonts.inter(
-                    fontSize: 12.sp,
-                    height: 1.4,
-                    color: Colors.white.withValues(alpha: 0.6)),
-              ),
-              SizedBox(height: 16.h),
-              _field(
-                label: _bankName ?? 'Choose a bank',
-                onTap: _pickBank,
-                chosen: _bankName != null,
-              ),
-              SizedBox(height: 12.h),
-              TextField(
-                controller: _number,
-                keyboardType: TextInputType.number,
-                inputFormatters: [
-                  FilteringTextInputFormatter.digitsOnly,
-                  LengthLimitingTextInputFormatter(10),
-                ],
-                onChanged: (_) {
-                  setState(() {});
-                  _verifyIfReady();
-                },
-                style: GoogleFonts.inter(fontSize: 14.sp, color: Colors.white),
-                decoration: InputDecoration(
-                  hintText: 'Account number',
-                  hintStyle: GoogleFonts.inter(
-                      fontSize: 13.sp,
-                      color: Colors.white.withValues(alpha: 0.35)),
-                  filled: true,
-                  fillColor: Colors.white.withValues(alpha: 0.05),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12.r),
-                    borderSide: BorderSide.none,
-                  ),
-                ),
-              ),
-              SizedBox(height: 14.h),
-              BlocBuilder<AccountVerificationCubit, AccountVerificationState>(
-                builder: (context, state) => _resolution(state),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _field({
-    required String label,
-    required VoidCallback onTap,
-    required bool chosen,
-  }) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(12.r),
-      child: Container(
-        padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 14.h),
-        decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.05),
-          borderRadius: BorderRadius.circular(12.r),
-        ),
-        child: Row(
-          children: [
-            Expanded(
-              child: Text(label,
-                  style: GoogleFonts.inter(
-                      fontSize: 13.sp,
-                      color: chosen
-                          ? Colors.white
-                          : Colors.white.withValues(alpha: 0.35))),
-            ),
-            Icon(Icons.keyboard_arrow_down_rounded,
-                size: 20.sp, color: Colors.white.withValues(alpha: 0.5)),
-          ],
-        ),
-      ),
-    );
-  }
-
-  /// The resolution area: a spinner, the resolved name with Continue, or the
-  /// provider's own refusal. Continue exists ONLY in the resolved case.
-  Widget _resolution(AccountVerificationState state) {
-    if (state is AccountVerificationLoading) {
-      return Row(children: [
-        SizedBox(
-            width: 14.w,
-            height: 14.w,
-            child: const CircularProgressIndicator(strokeWidth: 2)),
-        SizedBox(width: 10.w),
-        Text('Checking the account…',
-            style: GoogleFonts.inter(
-                fontSize: 12.sp, color: Colors.white.withValues(alpha: 0.6))),
-      ]);
-    }
-    if (state is AccountVerificationFailure) {
-      return Text(
-        state.userMessage.trim().isNotEmpty
-            ? state.userMessage
-            : 'We could not check that account.',
-        style: GoogleFonts.inter(
-            fontSize: 12.sp, height: 1.4, color: const Color(0xFFFF8A80)),
-      );
-    }
-    if (state is AccountVerificationSuccess) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(state.accountName,
-              style: GoogleFonts.inter(
-                  fontSize: 14.sp,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.white)),
-          SizedBox(height: 2.h),
-          Text('${state.bankName} · ${maskAccountNumber(state.accountNumber)}',
-              style: GoogleFonts.inter(
-                  fontSize: 12.sp, color: Colors.white.withValues(alpha: 0.6))),
-          SizedBox(height: 16.h),
-          SizedBox(
-            width: double.infinity,
-            child: ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF7C3AED),
-                padding: EdgeInsets.symmetric(vertical: 14.h),
-                shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12.r)),
-              ),
-              onPressed: () => Navigator.of(context).pop(
-                DepositDestinationChoice.typed(
-                  bankCode: state.bankCode,
-                  accountNumber: state.accountNumber,
-                  accountName: state.accountName,
-                  displayBank: state.bankName,
-                  displayNumber: maskAccountNumber(state.accountNumber),
-                ),
-              ),
-              child: Text('Use this account',
-                  style: GoogleFonts.inter(
-                      fontSize: 14.sp,
-                      fontWeight: FontWeight.w600,
-                      color: Colors.white)),
-            ),
-          ),
-        ],
-      );
-    }
-    return const SizedBox.shrink();
-  }
+  Widget build(BuildContext context) => _buildSheet(context);
 }

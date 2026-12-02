@@ -310,6 +310,11 @@ Future<void> _chooseAndSave(
     openBanking: openBanking,
     verification: verification,
     allowTypedAccount: state.allowsTypedAccount,
+    // So an account added once is PICKED next time rather than retyped, which
+    // is what the sheet was reported for: it listed linked banks and offered
+    // only "add another", with no sign of what had already been added.
+    knownTyped: typedDestinationsOf(state),
+    selected: selectedDestinationOf(state),
   );
   if (choice == null || !context.mounted) return;
 
@@ -502,9 +507,40 @@ List<Widget> _perCoinSection(DepositRoutingState state, String? focus) {
     });
   }
 
+  // NOTHING TO DIFFERENTIATE, NOTHING TO SHOW.
+  //
+  // Per-coin exists to say "keep my BTC but sell my USDT". When the policy
+  // enumerates FEWER THAN TWO sellable coins there is no such sentence to
+  // write — the one coin is already answered by the default above — so the
+  // section was pure confusion on a screen a customer visits once. Reported
+  // as "what's this per coin doing there?".
+  //
+  // A non-enumerable policy ('all' / 'stablecoins') keeps it: the server knows
+  // of more coins than the app can list, and an override is the only way to
+  // single one out.
+  final enumerable = state.policy?.assetMode == 'selected';
+  if (enumerable &&
+      state.routableAssets.length < 2 &&
+      prefs.isEmpty &&
+      !(focused.isNotEmpty && !hasFocused)) {
+    return const [];
+  }
+
   return [
     _SectionLabel('Per coin'),
-    SizedBox(height: 8.h),
+    SizedBox(height: 4.h),
+    // WHY A PERSON WOULD WANT THIS, before the control that does it. The
+    // section used to be a bare label over a purple link, which told a
+    // customer what it was called and nothing about what it was for.
+    Padding(
+      padding: EdgeInsets.only(bottom: 10.h),
+      child: Text(
+        'Optional. Everything follows the answer above unless you give one '
+        'coin its own — for example, sell USDT to your bank but keep USDC as '
+        'crypto.',
+        style: GoogleFonts.inter(fontSize: 11.sp, height: 1.45, color: _sub),
+      ),
+    ),
     // A coin with no override of its own, shown so it CAN be given one. It
     // follows the default until then, which is what the row says.
     if (focused.isNotEmpty && !hasFocused) _NewAssetRow(currency: focused),
@@ -659,4 +695,207 @@ Future<void> _pickCoin(BuildContext context, List<String> choices) async {
   // control that decides where their money goes. The stacked screen has its
   // own cubit, so nothing tells this one anything changed.
   if (!cubit.isClosed) await cubit.load();
+}
+
+/// Every account the customer has already added BY NUMBER, de-duplicated.
+///
+/// Read from their own stored preferences — the '*' default and any per-asset
+/// override — because that is the only place a typed destination is kept. It
+/// means an account added once is offered as a tile next time instead of being
+/// retyped from memory, which is what the destination sheet was reported for.
+///
+/// Deliberately NOT the saved-payee book: those are people the customer SENDS
+/// money to. This is a standing instruction for money arriving, so putting a
+/// friend's account one tap from becoming the permanent destination would be a
+/// hazard dressed as a convenience.
+List<DepositDestinationChoice> typedDestinationsOf(DepositRoutingState state) {
+  final out = <String, DepositDestinationChoice>{};
+  for (final pref in [
+    if (state.defaultPref != null) state.defaultPref!,
+    ...state.assetPrefs,
+  ]) {
+    if (pref.destinationKind != 'nuban') continue;
+    final number = pref.accountNumber.trim();
+    if (number.isEmpty || pref.bankCode.trim().isEmpty) continue;
+    // Keyed by number, so the same account set for two assets appears once.
+    out.putIfAbsent(
+      number,
+      () => DepositDestinationChoice.typed(
+        bankCode: pref.bankCode.trim(),
+        accountNumber: number,
+        accountName: pref.accountName.trim(),
+        displayBank: _bankNameOf(pref),
+        displayNumber: maskAccountNumber(number),
+      ),
+    );
+  }
+  return out.values.toList(growable: false);
+}
+
+/// The destination in force for the DEFAULT instruction, so the sheet can tick
+/// it. Null when nothing is set or the mode does not send money to a bank.
+DepositDestinationChoice? selectedDestinationOf(DepositRoutingState state) {
+  final pref = state.defaultPref;
+  if (pref == null || pref.mode != 'bank') return null;
+  if (pref.destinationKind == 'linked' &&
+      pref.linkedAccountId.trim().isNotEmpty) {
+    return DepositDestinationChoice.linked(
+      linkedAccountId: pref.linkedAccountId.trim(),
+      accountName: pref.accountName.trim(),
+      displayBank: _bankNameOf(pref),
+      displayNumber: maskAccountNumber(pref.accountNumber.trim()),
+    );
+  }
+  if (pref.destinationKind == 'nuban' && pref.accountNumber.trim().isNotEmpty) {
+    return DepositDestinationChoice.typed(
+      bankCode: pref.bankCode.trim(),
+      accountNumber: pref.accountNumber.trim(),
+      accountName: pref.accountName.trim(),
+      displayBank: _bankNameOf(pref),
+      displayNumber: maskAccountNumber(pref.accountNumber.trim()),
+    );
+  }
+  return null;
+}
+
+/// The bank's NAME for a stored destination.
+///
+/// DepositRoutingPref carries bank_code and no bank name — the server stores
+/// the code because that is what the payout rail needs, and adding a display
+/// name to the proto is a contract change needing approval (root CLAUDE.md
+/// §9). So the name is resolved on this side from the bundled catalogue, using
+/// the same helper receipts already use for exactly this reason: 28 of 69
+/// production transfers carry a code and no name, and a bare "057" is not a
+/// bank a customer can recognise.
+///
+/// Falls back to the holder's own name rather than echoing the digits, because
+/// a code the catalogue cannot name is better shown as nothing than as a
+/// number with no meaning to the reader.
+String _bankNameOf(DepositRoutingPref pref) {
+  final resolved = TransferMetadataKeys.bankNameForCode(pref.bankCode.trim());
+  return (resolved ?? '').trim();
+}
+
+/// WHAT ACTUALLY HAPPENS WHEN A DEPOSIT ARRIVES, as numbered steps.
+///
+/// Reported as "the flow step by step … isn't working": the screen explained
+/// the POLICY (floors, ceilings, the daily limit) in a block of prose and
+/// never once described the journey the money takes. A customer choosing
+/// between three options could read every sentence on the page and still not
+/// know whether a fee came off, or where the naira ended up.
+///
+/// So this states the sequence, and it is derived from the instruction
+/// currently in force rather than being generic copy — the steps CHANGE with
+/// the mode, which is what makes it a preview of the customer's own setting
+/// instead of a help article. Selling has a fee step and keeping does not;
+/// saying so in the same list is how the trade-off becomes visible at the
+/// moment it is being chosen.
+class _WhatHappens extends StatelessWidget {
+  const _WhatHappens({required this.state});
+  final DepositRoutingState state;
+
+  @override
+  Widget build(BuildContext context) {
+    final mode = state.defaultPref?.mode ?? 'hold';
+    final coins = state.routableAssets.isEmpty
+        ? 'A coin'
+        : state.routableAssets.map((c) => c.toUpperCase()).join(' or ');
+
+    final steps = <String>[];
+    switch (mode) {
+      case 'wallet':
+        steps.addAll([
+          '$coins arrives in your crypto wallet.',
+          'We sell it straight away at the rate at that moment.',
+          'The naira lands in your Lazervault wallet, ready to spend. '
+              'There is no transfer fee.',
+        ]);
+        break;
+      case 'bank':
+        final dest = selectedDestinationOf(state);
+        steps.addAll([
+          '$coins arrives in your crypto wallet.',
+          'We sell it straight away at the rate at that moment.',
+          'The transfer fee comes off the naira — never from your balance.',
+          dest == null
+              ? 'The rest is transferred to the bank account you choose below.'
+              : 'The rest is transferred to ${dest.displayBank.isNotEmpty ? dest.displayBank : 'your bank'} '
+                  '${dest.displayNumber}.',
+        ]);
+        break;
+      default:
+        steps.addAll([
+          '$coins arrives in your crypto wallet.',
+          'It stays there as crypto. Nothing is sold and nothing is sent.',
+          'You can still sell or withdraw it yourself whenever you want.',
+        ]);
+    }
+
+    // THE HONEST FOOTNOTE. Every mode above can end early, and a customer who
+    // is only told the happy path will read a legitimate outcome as a fault.
+    final caveat = mode == 'hold'
+        ? null
+        : 'If a deposit falls outside the limits below, or the sale or '
+            'transfer cannot complete, the money stays with you — as crypto or '
+            'as naira in your Lazervault wallet — and we tell you why.';
+
+    return Container(
+      padding: EdgeInsets.all(14.w),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.04),
+        borderRadius: BorderRadius.circular(12.r),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('What happens when a deposit arrives',
+              style: GoogleFonts.inter(
+                  fontSize: 13.sp,
+                  fontWeight: FontWeight.w600,
+                  color: Colors.white)),
+          SizedBox(height: 10.h),
+          for (var i = 0; i < steps.length; i++) ...[
+            _step(i + 1, steps[i], isLast: i == steps.length - 1),
+          ],
+          if (caveat != null) ...[
+            SizedBox(height: 10.h),
+            Text(caveat,
+                style: GoogleFonts.inter(
+                    fontSize: 11.sp, height: 1.45, color: _sub)),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _step(int n, String text, {required bool isLast}) {
+    return Padding(
+      padding: EdgeInsets.only(bottom: isLast ? 0 : 10.h),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 20.w,
+            height: 20.w,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: _accent.withValues(alpha: 0.18),
+              shape: BoxShape.circle,
+            ),
+            child: Text('$n',
+                style: GoogleFonts.inter(
+                    fontSize: 10.sp,
+                    fontWeight: FontWeight.w700,
+                    color: Colors.white)),
+          ),
+          SizedBox(width: 10.w),
+          Expanded(
+            child: Text(text,
+                style: GoogleFonts.inter(
+                    fontSize: 12.sp, height: 1.45, color: Colors.white70)),
+          ),
+        ],
+      ),
+    );
+  }
 }

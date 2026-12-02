@@ -15,6 +15,8 @@ import 'package:lazervault/src/features/authentication/cubit/authentication_cubi
 import 'package:lazervault/src/features/authentication/cubit/authentication_state.dart';
 import '../../../open_banking/cubit/open_banking_cubit.dart';
 import '../../../recipients/presentation/cubit/account_verification_cubit.dart';
+import 'package:lazervault/core/utils/transfer_metadata_keys.dart';
+
 import '../../cubit/deposit_routing_cubit.dart';
 import '../../cubit/deposit_routing_state.dart';
 import '../widgets/deposit_destination_choice.dart';
@@ -144,6 +146,11 @@ class _DepositRoutingView extends StatelessWidget {
             child: ListView(
               padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 32.h),
               children: [
+                // THE JOURNEY FIRST, the policy second. A customer opening
+                // this screen wants to know what happens to their money; the
+                // floors and ceilings only matter once they know that.
+                _WhatHappens(state: state),
+                SizedBox(height: 12.h),
                 _PolicyNotice(state: state),
                 SizedBox(height: 16.h),
                 _DefaultRow(state: state),
