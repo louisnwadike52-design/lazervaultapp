@@ -2461,12 +2461,32 @@ class _SendCryptoScreenState extends State<SendCryptoScreen>
 
   bool get _canSubmit {
     if (_cryptoAmount <= 0) return false;
-    // Amount PLUS the network fee must fit the balance. Without this the CTA
-    // stayed lit on a send the provider was always going to refuse, and the
-    // user discovered it only after entering their PIN. The amount card shows
-    // the same overdraft state, so the two cannot disagree.
-    final h = _selected;
-    if (h != null && _totalDebitCrypto() > h.quantity) return false;
+    // BEING SHORT OF COIN IS NOT A DEAD END — IT IS WHY THE TOP-UP EXISTS.
+    //
+    // This used to return false whenever amount + network fee exceeded the
+    // holding. The reasoning was sound and is preserved below: the CTA must
+    // not stay lit on a send that will simply be refused, which it once did,
+    // leaving the customer to discover it only after entering their PIN.
+    //
+    // But _onSend — the ONLY thing this gates — calls _offerTopUp first, which
+    // buys the shortfall and resumes the send once the coin has landed. So the
+    // guard was disabling the single path that resolves the very condition it
+    // was detecting: the buy-then-send flow was built, correct, and
+    // unreachable. A customer holding 0.1698 USDT who asked to send 5,000 got
+    // "Exceeds your USDT balance" and a dead button — exactly the dead end the
+    // top-up sheet was written to remove.
+    //
+    // THE ORIGINAL CONCERN DOES NOT APPLY TO THIS PATH. It was about a refusal
+    // discovered AFTER the PIN; the top-up sheet names the cost and asks
+    // BEFORE any PIN, and declining it releases the send without charging
+    // anything. _offerTopUp also refuses on its own terms — no holding, no
+    // account, undecodable decimals — and returns false, which stops the send.
+    // Nothing is ever sent on coin that was not actually bought: the fill is
+    // re-read from the holding before the send resumes.
+    //
+    // The inline "Exceeds your balance" warning stays, so the shortfall is
+    // still visible before the tap. The customer is simply no longer stranded
+    // by it.
     if (_isInternal) {
       // A recipient must be chosen — the CTA used to light up on a fully
       // empty internal form and every miss was a post-tap toast.
