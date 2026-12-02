@@ -1,0 +1,9 @@
+Improvements and fixes:
+
+• Sending crypto when your balance is short now offers to buy the difference first, and continues the send once it has — previously the button simply would not respond
+
+• The crypto deposit settings screen has a clear back button, and the "sell to bank" sheet no longer stretches to the top of the screen
+
+• Fixed the bottom navigation bar changing height and showing a stray background on some tabs
+
+Thank you for using Lazervault.
