@@ -10,7 +10,6 @@ import 'package:lazervault/core/types/screen.dart';
 import 'package:lazervault/src/features/presentation/views/bottom_nav_menu.dart';
 import 'package:lazervault/src/features/ai_chats/presentation/view/ai_chats_screen.dart';
 import 'package:lazervault/src/features/widgets/themed_drawer.dart';
-import 'package:curved_navigation_bar/curved_navigation_bar.dart';
 import 'package:lazervault/src/features/dashboard/managers/voice_setup_manager.dart';
 import 'package:lazervault/src/features/dashboard/widgets/voice_setup_prompt_modal.dart';
 import 'package:lazervault/src/features/voice/managers/voice_activation_manager.dart';
@@ -816,135 +815,32 @@ class _DashboardScreenState extends State<DashboardScreen>
   }
 
   Widget _buildAdaptiveBottomNav() {
-    // Use curved navigation for AI Chat tab (index 2)
-    if (_currentIndex >= 2) {
-      // FLUSH AT THE BOTTOM, matching the tab bar below — see the note there.
-      // This was wrapped in SystemBottomInset; the operator reported the
-      // result as lifted too high and asked for it back at the bottom.
-      return Theme(
-        data: Theme.of(context).copyWith(
-          iconTheme: IconThemeData(color: Colors.white),
-        ),
-        // NO GRADIENT SCRIM BEHIND THE BAR.
-        //
-        // This was a transparent→#1E1E1E LinearGradient wrapped round the bar
-        // to blend it into the page. On the Nova chat it did the opposite: the
-        // gradient is painted by a Container SIZED TO THE BAR, so the dark half
-        // sat over the message composer as a visible band with a hard edge —
-        // reported as an overlapping background at the bottom of the screen.
-        //
-        // The bar already paints its own #1E1E1E ground (`color:` below) and
-        // declares `backgroundColor: Colors.transparent`, so the blend added
-        // nothing the bar was not already doing — only the overlap.
-        child: CurvedNavigationBar(
-          index: _currentIndex,
-          height: 58.0,
-          items: [
-            _buildCurvedNavItem(0),
-            _buildCurvedNavItem(1),
-            _buildCurvedNavItem(2),
-            _buildCurvedNavItem(3),
-            _buildCurvedNavItem(4),
-          ],
-          color: Color(0xFF1E1E1E),
-          buttonBackgroundColor: Colors.blue.withValues(alpha: 0.2),
-          backgroundColor: Colors.transparent,
-          animationCurve: Curves.easeInOut,
-          animationDuration: Duration(milliseconds: 300),
-          onTap: _handleOnTabChange,
-          // Refuse the visual move for a destination this region cannot use.
-          //
-          // _handleOnTabChange already blocks the navigation, but without
-          // this the curved bar still slides its highlight onto the tab it
-          // did not open — the indicator ends up on Beam while Lifestyle is
-          // still on screen, which looks like a broken nav rather than a
-          // withheld feature.
-          letIndexChange: (index) =>
-              LocaleGating.navAllowed(dashboardTabLabel(index)),
-        ),
-      );
-    }
-
-    // Use MotionTabBar for other tabs. The bar paints itself white
-    // (tabBarColor), so the inset strip has to match or the gap under it
-    // shows the page through.
+    // ONE NAV FOR EVERY TAB.
     //
-    // SITTING FLUSH AT THE BOTTOM, BY INSTRUCTION.
+    // Tabs 2-4 used to render a CurvedNavigationBar instead: 58 tall against
+    // the flat bar's 55, with a scalloped notch behind the centre icon. On the
+    // assistant screens that notch read as an overlapping dark background
+    // bleeding up into the message composer — reported twice — and the curve
+    // is structural to that widget, so it could not be removed while the
+    // widget stayed.
     //
-    // This was wrapped in SystemBottomInset so the bar would clear the
-    // phone's navigation buttons under Android 15's edge-to-edge layout. The
-    // operator reported the result as the bar "lifted too high" — twice, in
-    // the same words they used for the original complaint — and asked for it
-    // back at the bottom.
+    // Two navs for one job was also two places to fix anything: the locale
+    // gate, the tab vocabulary, and the "do not move the highlight for a
+    // destination we are about to refuse" rule were each written twice and had
+    // to be kept in step by hand.
     //
-    // They are the one looking at the device, so the inset is gone from here.
-    // MotionTabBar's own `useSafeArea` still defaults to TRUE and is left
-    // alone, so the package applies whatever its own SafeArea resolves to and
-    // nothing is added on top of it.
-    //
-    // SystemBottomInset is NOT deleted: the bottom sheets and action bars that
-    // use it were never part of this complaint, and it is the right tool the
-    // day this needs revisiting on a three-button device.
+    // The colours are passed rather than hard-coded, which is the only reason
+    // the dark pages needed their own bar at all. #1E1E1E is the ground the
+    // curved bar used, so those screens keep the appearance they had — minus
+    // the notch and the three extra pixels.
+    final dark = _currentIndex >= 2;
     return BottomNavMenu(
       initialIndex: _currentIndex,
       onTabChange: _handleOnTabChange,
+      barColor: dark ? const Color(0xFF1E1E1E) : null,
+      foregroundColor: dark ? Colors.white : null,
     );
   }
-
-  Widget _buildCurvedNavItem(int index) {
-    // A destination this region cannot use is shown DIMMED with a small lock,
-    // not hidden.
-    //
-    // Hidden would be cleaner-looking and worse: the nav is addressed by index
-    // (deep links and receipt returns pass `initialTab`), so removing an entry
-    // would silently retarget those links at whatever slid into its place. And
-    // a user who had been using Beam needs to see that it still exists and is
-    // withheld here, rather than conclude the app lost it.
-    final enabled = LocaleGating.navAllowed(_getTabLabel(index));
-    final baseColor = index == _currentIndex
-        ? Colors.blue
-        : Colors.white.withValues(alpha: 0.7);
-    final color = enabled ? baseColor : Colors.white.withValues(alpha: 0.28);
-
-    return Container(
-      padding: EdgeInsets.symmetric(vertical: 8),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Stack(
-            clipBehavior: Clip.none,
-            children: [
-              Icon(_getIconData(index), size: 24, color: color),
-              if (!enabled)
-                Positioned(
-                  right: -5,
-                  top: -3,
-                  child: Icon(
-                    Icons.lock_rounded,
-                    size: 11,
-                    color: Colors.white.withValues(alpha: 0.45),
-                  ),
-                ),
-            ],
-          ),
-          if (index != _currentIndex) ...[
-            SizedBox(height: 4),
-            Text(
-              _getTabLabel(index),
-              style: TextStyle(
-                color: enabled
-                    ? Colors.white.withValues(alpha: 0.7)
-                    : Colors.white.withValues(alpha: 0.28),
-                fontSize: 10,
-              ),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-
-  IconData _getIconData(int index) => dashboardTabIcon(index);
 
   /// Explains why a destination is unavailable in this region.
   ///
@@ -1003,5 +899,4 @@ class _DashboardScreenState extends State<DashboardScreen>
 
   /// Nav labels come from the shared destination list so this bar and the
   /// MotionTabBar can never disagree about what a tab is called.
-  String _getTabLabel(int index) => dashboardTabLabel(index);
 }

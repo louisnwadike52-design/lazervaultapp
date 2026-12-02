@@ -9,8 +9,30 @@ class BottomNavMenu extends StatefulWidget {
   final int initialIndex;
   final void Function(int) onTabChange;
 
-  const BottomNavMenu(
-      {super.key, required this.initialIndex, required this.onTabChange});
+  /// THE BAR'S GROUND, so one nav can serve a light page and a dark one.
+  ///
+  /// This used to be hard-coded white, which is why tabs 2-4 rendered a
+  /// SECOND nav entirely — a CurvedNavigationBar in #1E1E1E. That gave the
+  /// assistant screens a different bar height (58 vs 55) and a scalloped
+  /// notch behind the centre icon that read as an overlapping background
+  /// bleeding into the message composer.
+  ///
+  /// Two navs for one job is also two places to fix anything: the locale
+  /// gate, the tab vocabulary and the "do not move the highlight for a
+  /// refused destination" rule were each written twice.
+  final Color? barColor;
+
+  /// Label/idle-icon colour. Defaults suit a white bar; the dark pages pass
+  /// their own so the labels do not vanish into the ground.
+  final Color? foregroundColor;
+
+  const BottomNavMenu({
+    super.key,
+    required this.initialIndex,
+    required this.onTabChange,
+    this.barColor,
+    this.foregroundColor,
+  });
 
   @override
   State<BottomNavMenu> createState() => _BottomNavMenuState();
@@ -96,17 +118,18 @@ class _BottomNavMenuState extends State<BottomNavMenu>
       icons: _icons,
       tabSize: 50,
       tabBarHeight: 55,
-      textStyle: const TextStyle(
+      textStyle: TextStyle(
         fontSize: 12,
-        color: Colors.black,
+        color: widget.foregroundColor ?? Colors.black,
         fontWeight: FontWeight.w500,
       ),
-      tabIconColor: Colors.grey.shade400,
+      tabIconColor: widget.foregroundColor?.withValues(alpha: 0.65) ??
+          Colors.grey.shade400,
       tabIconSize: 28.0,
       tabIconSelectedSize: 26.0,
       tabSelectedColor: Colors.indigo,
       tabIconSelectedColor: Colors.white,
-      tabBarColor: Colors.white,
+      tabBarColor: widget.barColor ?? Colors.white,
       onTabItemSelected: (int value) {
         // Do NOT move the highlight for a destination we are about to refuse.
         //
