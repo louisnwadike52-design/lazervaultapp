@@ -196,7 +196,7 @@ class _PolicyNotice extends StatelessWidget {
     final min = state.policy?.minFiatMinor.toInt() ?? 0;
     if (min > 0) {
       lines.add('Deposits worth less than ${_naira(min)} stay in your crypto '
-          'wallet — the exchange will not sell an amount that small.');
+          'wallet. The exchange will not sell an amount that small.');
     }
     final max = state.policy?.maxFiatMinor.toInt() ?? 0;
     if (max > 0) {

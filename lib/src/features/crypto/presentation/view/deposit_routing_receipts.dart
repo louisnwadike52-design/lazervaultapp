@@ -152,7 +152,7 @@ class _RoutingCard extends StatelessWidget {
           SizedBox(height: 8.h),
           _choice(
             label: 'Sell to my Lazervault wallet',
-            help: 'Naira lands here, ready to spend — no transfer fee',
+            help: 'Naira lands here, ready to spend, with no transfer fee',
             selected: mode == 'wallet',
             onTap: saving ? null : onKeepInLazervault,
           ),
@@ -536,7 +536,7 @@ List<Widget> _perCoinSection(DepositRoutingState state, String? focus) {
       padding: EdgeInsets.only(bottom: 10.h),
       child: Text(
         'Optional. Everything follows the answer above unless you give one '
-        'coin its own — for example, sell USDT to your bank but keep USDC as '
+        'coin its own. For example, sell USDT to your bank but keep USDC as '
         'crypto.',
         style: GoogleFonts.inter(fontSize: 11.sp, height: 1.45, color: _sub),
       ),
@@ -562,7 +562,7 @@ class _NewAssetRow extends StatelessWidget {
       padding: EdgeInsets.only(bottom: 8.h),
       child: _RoutingCard(
         title: currency.toUpperCase(),
-        subtitle: 'Follows your default — '
+        subtitle: 'Follows your default: '
             '${state.defaultIsBank ? 'sold and sent to your bank.' : 'stays in your crypto wallet.'}',
         saving: state.saving,
         // NO choice selected: this coin has made none of its own. Highlighting
@@ -816,7 +816,7 @@ class _WhatHappens extends StatelessWidget {
         steps.addAll([
           '$coins arrives in your crypto wallet.',
           'We sell it straight away at the rate at that moment.',
-          'The transfer fee comes off the naira — never from your balance.',
+          'The transfer fee comes off the naira, never from your balance.',
           dest == null
               ? 'The rest is transferred to the bank account you choose below.'
               : 'The rest is transferred to ${dest.displayBank.isNotEmpty ? dest.displayBank : 'your bank'} '
@@ -836,8 +836,8 @@ class _WhatHappens extends StatelessWidget {
     final caveat = mode == 'hold'
         ? null
         : 'If a deposit falls outside the limits below, or the sale or '
-            'transfer cannot complete, the money stays with you — as crypto or '
-            'as naira in your Lazervault wallet — and we tell you why.';
+            'transfer cannot complete, the money stays with you, as crypto or '
+            'as naira in your Lazervault wallet, and we tell you why.';
 
     return Container(
       padding: EdgeInsets.all(14.w),

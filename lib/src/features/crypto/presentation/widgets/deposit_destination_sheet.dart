@@ -389,7 +389,7 @@ class DepositDestinationSheet extends StatelessWidget {
           SizedBox(height: 4.h),
           Text(
             allowTypedAccount
-                ? 'Add one below with just the account number — we will find '
+                ? 'Add one below with just the account number, and we will find '
                     'the bank and confirm the name. You can also link a bank '
                     'from Withdraw → Link a bank.'
                 : 'Link one from Withdraw → Link a bank, then come back here. '
