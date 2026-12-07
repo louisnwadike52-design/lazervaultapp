@@ -44,7 +44,6 @@ import 'package:lazervault/core/services/locale_manager.dart';
 import 'package:lazervault/src/features/authentication/cubit/authentication_cubit.dart';
 import 'package:lazervault/src/features/rating/presentation/app_rating_sheet.dart';
 import 'package:lazervault/src/features/support/data/support_api.dart';
-import 'package:lazervault/core/widgets/system_bottom_inset.dart';
 import 'package:lazervault/core/widgets/app_bottom_sheet.dart';
 
 /// Set to `true` to show the voice banking setup bottom sheet when the dashboard loads.
@@ -746,61 +745,31 @@ class _DashboardScreenState extends State<DashboardScreen>
                         body: Column(
                           children: [
                             Expanded(
-                              child: Stack(
-                                children: [
-                                  TabBarView(
-                                    physics:
-                                        const NeverScrollableScrollPhysics(),
-                                    controller: _tabController,
-                                    children: DashboardScreen.tabItems
-                                        .asMap()
-                                        .entries
-                                        .map((entry) {
-                                      // Pass tab-switch + voice-open callbacks to the dashboard
-                                      // tab so the swipe-down quick-actions sheet can drive them.
-                                      if (entry.key == 0) {
-                                        return _buildDashboardTab();
-                                      }
-                                      // Pass tab-switch callback to the lifestyle tab so SprayMe
-                                      // bottom nav can jump back to any dashboard tab.
-                                      if (entry.key == 4) {
-                                        return _buildLifestyleTab();
-                                      }
-                                      // AI Chat tab: hand it the active-tab notifier so it scrolls
-                                      // its conversation to the bottom every time it's opened.
-                                      if (entry.key == 2) {
-                                        return AiChats(
-                                            activeTab: _activeTab,
-                                            chatTabIndex: 2);
-                                      }
-                                      return entry.value.widget;
-                                    }).toList(),
-                                  ),
-                                  if (_currentIndex >= 2)
-                                    Positioned(
-                                      bottom: 0,
-                                      left: 0,
-                                      right: 0,
-                                      // + the system navigation bar. extendBody
-                                      // runs this strip to the bottom of the
-                                      // WINDOW, which on an edge-to-edge
-                                      // Android is below the nav buttons; a
-                                      // fixed 80 left a transparent band
-                                      // between the strip and the bar above it.
-                                      //
-                                      // viewPadding, not padding: the Scaffold
-                                      // removes bottom padding from its body,
-                                      // so padding reads 0 here.
-                                      height: 80 +
-                                          MediaQuery.viewPaddingOf(context)
-                                              .bottom,
-                                      child: Container(
-                                        decoration: BoxDecoration(
-                                          color: Color(0xFF1E1E1E),
-                                        ),
-                                      ),
-                                    ),
-                                ],
+                              child: TabBarView(
+                                physics: const NeverScrollableScrollPhysics(),
+                                controller: _tabController,
+                                children: DashboardScreen.tabItems
+                                    .asMap()
+                                    .entries
+                                    .map((entry) {
+                                  // Pass tab-switch + voice-open callbacks to the dashboard
+                                  // tab so the swipe-down quick-actions sheet can drive them.
+                                  if (entry.key == 0) {
+                                    return _buildDashboardTab();
+                                  }
+                                  // Pass tab-switch callback to the lifestyle tab so SprayMe
+                                  // bottom nav can jump back to any dashboard tab.
+                                  if (entry.key == 4) {
+                                    return _buildLifestyleTab();
+                                  }
+                                  // AI Chat tab: hand it the active-tab notifier so it scrolls
+                                  // its conversation to the bottom every time it's opened.
+                                  if (entry.key == 2) {
+                                    return AiChats(
+                                        activeTab: _activeTab, chatTabIndex: 2);
+                                  }
+                                  return entry.value.widget;
+                                }).toList(),
                               ),
                             ),
                           ],
