@@ -347,6 +347,7 @@ class CryptoRepositoryImpl implements CryptoRepository {
                     .toDateTime()
                     .toLocal(), // proto Timestamp (UTC) → local for display
                 status: t.status,
+                reference: t.reference,
               ))
           .toList();
     } catch (e) {

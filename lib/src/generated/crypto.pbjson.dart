@@ -778,6 +778,7 @@ const CryptoTransaction$json = {
     {'1': 'status', '3': 9, '4': 1, '5': 9, '10': 'status'},
     {'1': 'fee', '3': 10, '4': 1, '5': 1, '10': 'fee'},
     {'1': 'exchange_rate', '3': 11, '4': 1, '5': 1, '10': 'exchangeRate'},
+    {'1': 'reference', '3': 12, '4': 1, '5': 9, '10': 'reference'},
   ],
 };
 
@@ -789,7 +790,7 @@ final $typed_data.Uint8List cryptoTransactionDescriptor = $convert.base64Decode(
     'lmaWF0VmFsdWUSIwoNZmlhdF9jdXJyZW5jeRgHIAEoCVIMZmlhdEN1cnJlbmN5EjgKCXRpbWVz'
     'dGFtcBgIIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBSCXRpbWVzdGFtcBIWCgZzdG'
     'F0dXMYCSABKAlSBnN0YXR1cxIQCgNmZWUYCiABKAFSA2ZlZRIjCg1leGNoYW5nZV9yYXRlGAsg'
-    'ASgBUgxleGNoYW5nZVJhdGU=');
+    'ASgBUgxleGNoYW5nZVJhdGUSHAoJcmVmZXJlbmNlGAwgASgJUglyZWZlcmVuY2U=');
 
 @$core.Deprecated('Use getCryptoTransactionsResponseDescriptor instead')
 const GetCryptoTransactionsResponse$json = {

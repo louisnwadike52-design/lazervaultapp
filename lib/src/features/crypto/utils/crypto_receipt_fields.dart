@@ -180,6 +180,14 @@ class CryptoReceiptFields {
               ? _str(metadata, 'payment_method')
               : 'Personal account'),
     );
+    // DEPOSIT ROUTING OUTCOME, when this row is a deposit that was routed.
+    // Pre-composed by the receipt screen from the deposit's routing (both key
+    // on the same DEP-{id} reference), so the main receipt tells the same story
+    // as the Deposit-routing screen: sold to a bank / the Lazervault wallet, or
+    // kept as crypto because it was too small or outside policy. Empty — and so
+    // skipped — for every non-deposit and every un-routed deposit.
+    add('Deposit routing', _str(metadata, 'routing_outcome'));
+    add('Sale rate', _str(metadata, 'routing_rate'));
     add('Settlement', 'Instant');
     add('Custody', 'Managed by licensed partner');
     return out;
@@ -202,6 +210,8 @@ class CryptoReceiptFields {
     'platform_fee',
     'order_reference',
     'payment_method',
+    'routing_outcome',
+    'routing_rate',
     // The pre-payload spelling, still present on rows captured before this
     // shipped. Hidden rather than rendered so an old receipt degrades to the
     // generic layout instead of showing both vocabularies at once.

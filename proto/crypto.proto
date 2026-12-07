@@ -253,6 +253,11 @@ message CryptoTransaction {
   string status = 9;
   double fee = 10;
   double exchange_rate = 11;
+  // The transaction's business reference (e.g. "DEP-{provider_event_id}" for a
+  // deposit). Lets the app match a deposit to its deposit_routing row — both
+  // key on this exact string — so a deposit's receipt can show whether it was
+  // auto-sold and where the money went. Additive, backward-compatible.
+  string reference = 12;
 }
 
 message GetCryptoTransactionsResponse {

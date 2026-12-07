@@ -17,6 +17,7 @@ class CryptoTransactionHistory {
   /// The other side of the trade: NGN for a buy/sell, the asset given up for
   /// a crypto→crypto swap. Empty when the backend did not say.
   final String counterCurrency;
+  final String reference;
 
   const CryptoTransactionHistory({
     required this.id,
@@ -31,6 +32,7 @@ class CryptoTransactionHistory {
     this.fromCrypto,
     this.toCrypto,
     this.counterCurrency = '',
+    this.reference = '',
   });
 
   /// True when [gbpAmount] is NOT money in the user's own currency.
@@ -87,6 +89,7 @@ CryptoTransactionReceipt buildCryptoHistoryReceipt(
     transactionDetails: details,
     timestamp: transaction.timestamp,
     status: transaction.status,
+    reference: transaction.reference,
   );
 }
 

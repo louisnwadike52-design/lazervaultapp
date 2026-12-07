@@ -67,6 +67,7 @@ class _CryptoTransactionHistoryScreenState
                 timestamp: t.timestamp,
                 fee: t.fees,
                 counterCurrency: t.counterCurrency,
+                reference: t.reference,
                 // A swap's title is "Swap X → Y". cryptoSymbol is the asset
                 // RECEIVED; counterCurrency is the one given up. Both empty
                 // for a buy/sell, where the title names one asset.

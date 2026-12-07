@@ -10,6 +10,10 @@ import '../../cubit/crypto_cubit.dart';
 import '../../cubit/crypto_state.dart';
 import '../../domain/entities/crypto_entity.dart';
 import '../models/crypto_transaction_models.dart';
+import 'package:lazervault/core/services/injection_container.dart';
+import 'package:lazervault/src/core/grpc/crypto_grpc_client.dart';
+import 'package:lazervault/src/generated/crypto.pb.dart' show DepositRouting;
+import '../widgets/deposit_routing_outcome.dart';
 
 /// CryptoReceiptScreen renders a crypto buy / sell / swap receipt using the
 /// shared, Revolut-style [UnifiedTransactionReceipt] so it looks and behaves
@@ -47,12 +51,23 @@ class _CryptoReceiptScreenState extends State<CryptoReceiptScreen> {
   bool _terminal = false;
   // Captured so dispose() can refresh without a context lookup.
   CryptoCubit? _cubit;
+  // This deposit's routing outcome (sold to a bank / the Lazervault wallet, or
+  // kept as crypto), when it is a routed deposit. Null for non-deposits, an
+  // un-routed deposit, or until it resolves.
+  DepositRouting? _routing;
 
   @override
   void initState() {
     super.initState();
     _receipt = widget.receipt;
     _terminal = _isTerminal(_receipt.status);
+    // A deposit's own receipt should say what routing did with it. Match by the
+    // deposit's reference (DEP-{id}); a non-deposit or un-routed one shows
+    // nothing extra.
+    if (_receipt.transactionDetails.type == CryptoTransactionType.deposit &&
+        _receipt.reference.trim().isNotEmpty) {
+      Future<void>.microtask(_loadRouting);
+    }
     // Live receipt: async trades land here in a pending/processing state. Poll
     // the swap status until it resolves, then flip the badge to completed/failed
     // AND refresh the wallet/holdings so both the receipt and the balance
@@ -260,6 +275,32 @@ class _CryptoReceiptScreenState extends State<CryptoReceiptScreen> {
     return d.cryptoSymbol.toUpperCase();
   }
 
+  // Looks up this deposit's routing outcome and shows it on the receipt.
+  //
+  // A deposit and its routing share the exact reference (DEP-{provider_event_id}),
+  // so this matches on it. No match (not routed, or older than the recent
+  // window) and any failure simply show nothing — the receipt must always
+  // render. Only a TERMINAL routing is shown; an in-flight one would read as a
+  // half-finished claim on the money.
+  Future<void> _loadRouting() async {
+    try {
+      final res = await serviceLocator<CryptoGrpcClient>()
+          .listDepositRoutings(limit: 50);
+      final ref = _receipt.reference.trim();
+      DepositRouting? match;
+      for (final r in res.routings) {
+        if (r.depositReference == ref) {
+          match = r;
+          break;
+        }
+      }
+      if (!mounted || match == null || !match.terminal) return;
+      setState(() => _routing = match);
+    } catch (_) {
+      // No routing row on failure; never break the receipt.
+    }
+  }
+
   UnifiedTransaction _toUnifiedTransaction(CryptoTransactionReceipt r) {
     final d = r.transactionDetails;
     final fiatCurrency = CurrencySymbols.currentCurrency;
@@ -368,6 +409,12 @@ class _CryptoReceiptScreenState extends State<CryptoReceiptScreen> {
       // A real third-party on-chain cost the user genuinely pays on a send —
       // not our margin, which is already carried in the rate they accepted.
       if (d.networkFee > 0) 'Network fee': '$sym${_money(d.networkFee)}',
+      // The deposit-routing outcome, projected by CryptoReceiptFields into its
+      // own rows. Present only for a routed deposit whose routing has resolved.
+      if (_routing != null) 'routing_outcome': depositRoutingOutcome(_routing!),
+      if (_routing != null && depositRoutingRate(_routing!) != null)
+        'routing_rate':
+            depositRoutingRate(_routing!)!.replaceFirst('Rate ', ''),
       'Settlement': 'Instant',
       'Custody': 'Managed by licensed partner',
     };
@@ -420,10 +467,15 @@ class CryptoTransactionReceipt {
   final DateTime timestamp;
   final CryptoTransactionStatus status;
 
+  /// The transaction's business reference (e.g. "DEP-{id}" for a deposit).
+  /// Lets a deposit receipt look up its deposit-routing outcome.
+  final String reference;
+
   const CryptoTransactionReceipt({
     required this.transactionId,
     required this.transactionDetails,
     required this.timestamp,
     required this.status,
+    this.reference = '',
   });
 }

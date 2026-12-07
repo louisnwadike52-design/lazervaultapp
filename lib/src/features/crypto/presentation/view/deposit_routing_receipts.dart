@@ -393,12 +393,12 @@ class _DepositRoutingReceipts extends StatelessWidget {
                           color: Colors.white),
                     ),
                     SizedBox(height: 4.h),
-                    Text(_outcome(r),
+                    Text(depositRoutingOutcome(r),
                         style: GoogleFonts.inter(
                             fontSize: 12.sp, height: 1.45, color: _sub)),
-                    if (_soldRate(r) != null) ...[
+                    if (depositRoutingRate(r) != null) ...[
                       SizedBox(height: 4.h),
-                      Text(_soldRate(r)!,
+                      Text(depositRoutingRate(r)!,
                           style:
                               GoogleFonts.inter(fontSize: 11.sp, color: _sub)),
                     ],
@@ -433,71 +433,6 @@ class _DepositRoutingReceipts extends StatelessWidget {
           ),
       ],
     );
-  }
-}
-
-/// The price this deposit actually sold at, as naira per coin, or null when
-/// nothing was sold (below_minimum / skipped_policy / sell_failed / in flight).
-///
-/// Derived from what the sale REALLY delivered — proceeds / amount — not a
-/// market quote, so the receipt shows the rate the customer actually got.
-String? _soldRate(DepositRouting r) {
-  final proceeds = r.proceedsMinor.toInt();
-  if (proceeds <= 0) return null;
-  final amount = double.tryParse(r.depositAmount.trim());
-  if (amount == null || amount <= 0) return null;
-  final nairaPerCoin = (proceeds / 100.0) / amount;
-  if (!nairaPerCoin.isFinite || nairaPerCoin <= 0) return null;
-  return 'Rate ${_naira((nairaPerCoin * 100).round())} / ${r.currency.toUpperCase()}';
-}
-
-/// One plain sentence per outcome.
-///
-/// The two that read like failures and are NOT get said in full, because the
-/// money is the customer's and is already in their wallet: a vague "failed"
-/// here would have them chasing a refund that must never run.
-String _outcome(DepositRouting r) {
-  // The server's own reason wins whenever it set one — it is written for the
-  // customer and knows things this screen does not (which cap, which bank).
-  final reason = r.reason.trim();
-  switch (r.status) {
-    case 'paid_out':
-      return 'Sold for ${_naira(r.proceedsMinor.toInt())}. '
-          '${_naira(r.feeMinor.toInt())} transfer fee. '
-          '${_naira(r.payoutMinor.toInt())} sent to '
-          '${r.accountName.isNotEmpty ? r.accountName : 'your bank'}.';
-    case 'proceeds_in_wallet':
-      // THE SAME STATUS, TWO MEANINGS. For a wallet routing this is exactly
-      // what was asked for; for a bank routing it is the fallback. Reporting
-      // the first with the second's wording reads as a failure on a feature
-      // that worked.
-      if (r.mode == 'wallet') {
-        return 'Sold for ${_naira(r.proceedsMinor.toInt())}, now in your '
-            'Lazervault wallet.';
-      }
-      return 'Sold for ${_naira(r.proceedsMinor.toInt())}. The transfer to '
-          'your bank did not go through, so the money is in your Lazervault '
-          'wallet.';
-    case 'payout_failed':
-      return 'Sold for ${_naira(r.proceedsMinor.toInt())}. The bank transfer '
-          'was not completed, so the money is in your Lazervault wallet.'
-          '${reason.isEmpty ? '' : ' $reason'}';
-    case 'below_minimum':
-      return reason.isNotEmpty
-          ? reason
-          : 'Too small for the exchange to sell, so it stayed in your crypto '
-              'wallet.';
-    case 'skipped_policy':
-      return reason.isNotEmpty ? reason : 'Left in your crypto wallet.';
-    case 'sell_failed':
-      return 'We could not sell this one, so it is still in your crypto '
-          'wallet.${reason.isEmpty ? '' : ' $reason'}';
-    case 'selling':
-    case 'paying_out':
-    case 'pending':
-      return 'In progress.';
-    default:
-      return reason.isNotEmpty ? reason : 'In progress.';
   }
 }
 

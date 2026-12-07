@@ -377,6 +377,10 @@ class CryptoTransaction extends Equatable {
   /// swap read as "₦1.50".
   final String counterCurrency;
 
+  /// The transaction's business reference (e.g. "DEP-{provider_event_id}" for a
+  /// deposit). Used to match a deposit to its deposit-routing outcome.
+  final String reference;
+
   const CryptoTransaction({
     required this.id,
     required this.cryptoId,
@@ -390,6 +394,7 @@ class CryptoTransaction extends Equatable {
     required this.timestamp,
     required this.status,
     this.counterCurrency = '',
+    this.reference = '',
   });
 
   @override
@@ -405,5 +410,6 @@ class CryptoTransaction extends Equatable {
         fees,
         timestamp,
         status,
+        reference,
       ];
 }

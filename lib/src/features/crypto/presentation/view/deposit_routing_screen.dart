@@ -21,6 +21,7 @@ import '../../cubit/deposit_routing_cubit.dart';
 import '../../cubit/deposit_routing_state.dart';
 import '../widgets/deposit_destination_choice.dart';
 import '../widgets/deposit_destination_sheet.dart';
+import '../widgets/deposit_routing_outcome.dart';
 
 part 'deposit_routing_receipts.dart';
 

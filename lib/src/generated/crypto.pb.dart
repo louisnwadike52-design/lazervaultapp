@@ -2458,6 +2458,7 @@ class CryptoTransaction extends $pb.GeneratedMessage {
     $core.String? status,
     $core.double? fee,
     $core.double? exchangeRate,
+    $core.String? reference,
   }) {
     final result = create();
     if (id != null) result.id = id;
@@ -2471,6 +2472,7 @@ class CryptoTransaction extends $pb.GeneratedMessage {
     if (status != null) result.status = status;
     if (fee != null) result.fee = fee;
     if (exchangeRate != null) result.exchangeRate = exchangeRate;
+    if (reference != null) result.reference = reference;
     return result;
   }
 
@@ -2500,6 +2502,7 @@ class CryptoTransaction extends $pb.GeneratedMessage {
     ..a<$core.double>(10, _omitFieldNames ? '' : 'fee', $pb.PbFieldType.OD)
     ..a<$core.double>(
         11, _omitFieldNames ? '' : 'exchangeRate', $pb.PbFieldType.OD)
+    ..aOS(12, _omitFieldNames ? '' : 'reference')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -2623,6 +2626,19 @@ class CryptoTransaction extends $pb.GeneratedMessage {
   $core.bool hasExchangeRate() => $_has(10);
   @$pb.TagNumber(11)
   void clearExchangeRate() => $_clearField(11);
+
+  /// The transaction's business reference (e.g. "DEP-{provider_event_id}" for a
+  /// deposit). Lets the app match a deposit to its deposit_routing row — both
+  /// key on this exact string — so a deposit's receipt can show whether it was
+  /// auto-sold and where the money went. Additive, backward-compatible.
+  @$pb.TagNumber(12)
+  $core.String get reference => $_getSZ(11);
+  @$pb.TagNumber(12)
+  set reference($core.String value) => $_setString(11, value);
+  @$pb.TagNumber(12)
+  $core.bool hasReference() => $_has(11);
+  @$pb.TagNumber(12)
+  void clearReference() => $_clearField(12);
 }
 
 class GetCryptoTransactionsResponse extends $pb.GeneratedMessage {
