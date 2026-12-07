@@ -590,6 +590,7 @@ class SecureStorageService {
     required String ticketNumber,
     required String subject,
     required String stuckOn,
+    String token = '',
   }) async {
     if (ticketNumber.trim().isEmpty) return;
     final list = List<Map<String, dynamic>>.from(await getPreAuthTickets());
@@ -599,6 +600,9 @@ class SecureStorageService {
       'ticket_number': ticketNumber,
       'subject': subject,
       'stuck_on': stuckOn,
+      // The capability token that lets this device read the thread back. Empty
+      // when the server has read-back off — the row then stays "reply by email".
+      'token': token,
       'created_at': DateTime.now().toUtc().toIso8601String(),
     });
     if (list.length > _preAuthTicketsCap) {

@@ -193,7 +193,7 @@ class SupportApi {
   ///
   /// Throws [SupportPreAuthOpenException] when this address already has a
   /// request open — which is not a failure, and the caller should say so.
-  Future<String> createPreAuthTicket({
+  Future<({String ticketNumber, String token})> createPreAuthTicket({
     required String email,
     required String message,
     String subject = '',
@@ -223,9 +223,62 @@ class SupportApi {
     }
     _ensureOk(res);
     final body = jsonDecode(res.body);
-    return (body is Map && body['ticket_number'] is String)
+    final ref = (body is Map && body['ticket_number'] is String)
         ? body['ticket_number'] as String
         : '';
+    // The capability token for reading THIS thread back in-app. Present only
+    // when the server has read-back configured; empty otherwise, and the
+    // device simply shows "reply by email" for that ticket.
+    final token =
+        (body is Map && body['token'] is String) ? body['token'] as String : '';
+    return (ticketNumber: ref, token: token);
+  }
+
+  /// A message in a pre-auth thread, as the read-back endpoint returns it.
+  /// Deliberately minimal — the locked-out sheet shows who said what and when.
+  /// senderType is 'user' (the customer) or 'agent' (support).
+
+  /// Reads a locked-out thread back, gated by its capability [token]. Returns
+  /// the messages oldest-first. Throws on any non-2xx so the sheet can show
+  /// the same "not available" the server intends rather than a blank thread.
+  Future<List<({String senderType, String body, DateTime at})>>
+      getPreAuthThread({required String ticket, required String token}) async {
+    final res = await _send(() async => http.get(
+          _uri('/api/v1/support/pre-auth/tickets/thread'
+              '?ticket=${Uri.encodeQueryComponent(ticket)}'
+              '&token=${Uri.encodeQueryComponent(token)}'),
+          headers: const {'Content-Type': 'application/json'},
+        ));
+    _ensureOk(res);
+    final body = jsonDecode(res.body);
+    final raw = (body is Map && body['messages'] is List)
+        ? body['messages'] as List
+        : const [];
+    return raw.whereType<Map>().map((m) {
+      final dt = DateTime.tryParse('${m['created_at'] ?? ''}')?.toLocal() ??
+          DateTime.now();
+      return (
+        senderType: '${m['sender_type'] ?? 'agent'}',
+        body: '${m['body'] ?? ''}',
+        at: dt,
+      );
+    }).toList();
+  }
+
+  /// Appends the customer's follow-up to their own locked-out thread, gated by
+  /// the same [token].
+  Future<void> replyPreAuthTicket({
+    required String ticket,
+    required String token,
+    required String message,
+  }) async {
+    final res = await _send(() async => http.post(
+          _uri('/api/v1/support/pre-auth/tickets/reply'),
+          headers: const {'Content-Type': 'application/json'},
+          body: jsonEncode(
+              {'ticket': ticket, 'token': token, 'message': message}),
+        ));
+    _ensureOk(res);
   }
 
   /// The reply-time promise shown on every support surface.

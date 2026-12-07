@@ -23,10 +23,11 @@ import 'package:lazervault/core/widgets/app_bottom_sheet.dart';
 /// server being asked "what are ANYONE's?" by email — enumeration by typing an
 /// address. So the list here is the requests THIS DEVICE filed (remembered in
 /// secure storage on each successful send), not a server query by email.
-/// Reading an agent's REPLY on this screen would need a capability-token
-/// endpoint (a ticket ref that is itself the key); until that exists, the list
-/// shows what was sent and when, and a reply arrives by email — which is the
-/// promise the composer already makes.
+/// A request this device filed can be OPENED to read the agent's replies and
+/// reply back, because the server returns a capability TOKEN at create time (a
+/// per-ticket key, so a ticket number alone still opens nothing). A request
+/// with no token — read-back not configured server-side, or an older ticket —
+/// stays "reply by email", the promise the composer always makes.
 ///
 /// ## What it sends
 ///
@@ -121,6 +122,9 @@ class _LockedOutSupportSheetState extends State<_LockedOutSupportSheet> {
   String? _sentTicket;
   String? _alreadyOpen;
 
+  // The request currently open as a thread, or null for the list/composer.
+  Map<String, dynamic>? _thread;
+
   @override
   void dispose() {
     _email.dispose();
@@ -145,22 +149,24 @@ class _LockedOutSupportSheetState extends State<_LockedOutSupportSheet> {
     });
     try {
       final store = serviceLocator<SecureStorageService>();
-      final ref = await SupportApi(store).createPreAuthTicket(
+      final created = await SupportApi(store).createPreAuthTicket(
         email: email,
         subject: 'Cannot sign in — ${widget.stuckOn}',
         message: message,
         context: 'Stuck on: ${widget.stuckOn}',
       );
       // Remember it on THIS device so the list can show it next time — the
-      // only record of a pre-auth request the customer can safely see.
+      // only record of a pre-auth request the customer can safely see. The
+      // token is what lets this device read the thread back.
       await store.recordPreAuthTicket(
-        ticketNumber: ref,
+        ticketNumber: created.ticketNumber,
         subject: 'Cannot sign in — ${widget.stuckOn}',
         stuckOn: widget.stuckOn,
+        token: created.token,
       );
       if (!mounted) return;
       setState(() {
-        _sentTicket = ref;
+        _sentTicket = created.ticketNumber;
         _message.clear();
       });
     } on SupportPreAuthOpenException catch (e) {
@@ -229,16 +235,22 @@ class _LockedOutSupportSheetState extends State<_LockedOutSupportSheet> {
                       ),
                     ),
                     Flexible(
-                      child: SingleChildScrollView(
-                        child: _composing ? _composeView(done) : _listView(),
-                      ),
+                      child: _thread != null
+                          ? _PreAuthThreadView(
+                              ticket: _thread!,
+                              onBack: () => setState(() => _thread = null),
+                            )
+                          : SingleChildScrollView(
+                              child:
+                                  _composing ? _composeView(done) : _listView(),
+                            ),
                     ),
                   ],
                 ),
               ),
               // "NEW TICKET" floating action — only on the list, and only when
               // not already showing the composer.
-              if (!_composing)
+              if (!_composing && _thread == null)
                 Positioned(
                   right: 20.w,
                   bottom: 24.h,
@@ -291,7 +303,8 @@ class _LockedOutSupportSheetState extends State<_LockedOutSupportSheet> {
     final ref = (t['ticket_number'] ?? '').toString();
     final subject = (t['subject'] ?? 'Support request').toString();
     final when = _formatWhen((t['created_at'] ?? '').toString());
-    return Container(
+    final hasToken = (t['token'] ?? '').toString().trim().isNotEmpty;
+    final inner = Container(
       margin: EdgeInsets.only(bottom: 10.h),
       padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.h),
       decoration: BoxDecoration(
@@ -324,13 +337,22 @@ class _LockedOutSupportSheetState extends State<_LockedOutSupportSheet> {
               ],
             ),
           ),
-          // A reply comes by email, so the row says so rather than offering a
-          // thread this screen cannot yet read.
-          Text('Reply by email',
-              style: GoogleFonts.inter(
-                  color: const Color(0xFF6B7280), fontSize: 10.5.sp)),
+          // With a token the whole thread opens here; without one, the reply
+          // still comes by email and the row says so.
+          hasToken
+              ? Icon(Icons.chevron_right_rounded,
+                  size: 20.sp, color: Colors.white38)
+              : Text('Reply by email',
+                  style: GoogleFonts.inter(
+                      color: const Color(0xFF6B7280), fontSize: 10.5.sp)),
         ],
       ),
+    );
+    if (!hasToken) return inner;
+    return InkWell(
+      borderRadius: BorderRadius.circular(12.r),
+      onTap: () => setState(() => _thread = t),
+      child: inner,
     );
   }
 
@@ -453,6 +475,255 @@ class _LockedOutSupportSheetState extends State<_LockedOutSupportSheet> {
           borderSide: BorderSide.none,
         ),
       ),
+    );
+  }
+}
+
+/// The thread behind one locked-out request, read back by its capability token.
+///
+/// Only reachable from a row that HAS a token (the server returned one at
+/// create time), so a missing or wrong token never gets this far — and the
+/// server still verifies it on every read and reply, constant-time, failing
+/// closed. The customer sees the agent's answers here and can follow up
+/// without a session, which is the whole point of the capability token.
+class _PreAuthThreadView extends StatefulWidget {
+  const _PreAuthThreadView({required this.ticket, required this.onBack});
+
+  final Map<String, dynamic> ticket;
+  final VoidCallback onBack;
+
+  @override
+  State<_PreAuthThreadView> createState() => _PreAuthThreadViewState();
+}
+
+class _PreAuthThreadViewState extends State<_PreAuthThreadView> {
+  static const _accent = Color.fromARGB(255, 78, 3, 208);
+
+  final TextEditingController _reply = TextEditingController();
+
+  List<({String senderType, String body, DateTime at})> _messages = const [];
+  bool _loading = true;
+  bool _sending = false;
+  String? _error;
+
+  String get _ref => (widget.ticket['ticket_number'] ?? '').toString();
+  String get _token => (widget.ticket['token'] ?? '').toString();
+  String get _subject =>
+      (widget.ticket['subject'] ?? 'Support request').toString();
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  @override
+  void dispose() {
+    _reply.dispose();
+    super.dispose();
+  }
+
+  Future<void> _load() async {
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    try {
+      final store = serviceLocator<SecureStorageService>();
+      final msgs =
+          await SupportApi(store).getPreAuthThread(ticket: _ref, token: _token);
+      if (!mounted) return;
+      setState(() => _messages = msgs);
+    } catch (_) {
+      if (!mounted) return;
+      // Opaque on purpose: the server answers the same 404 to a bad token as to
+      // a missing ticket, so there is nothing more specific to say here.
+      setState(() =>
+          _error = 'We could not open this conversation just now. Try again.');
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  Future<void> _sendReply() async {
+    final text = _reply.text.trim();
+    if (text.isEmpty) return;
+    setState(() {
+      _sending = true;
+      _error = null;
+    });
+    try {
+      final store = serviceLocator<SecureStorageService>();
+      await SupportApi(store)
+          .replyPreAuthTicket(ticket: _ref, token: _token, message: text);
+      if (!mounted) return;
+      _reply.clear();
+      await _load();
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _error =
+          'We could not send that just now. Check your connection and try again.');
+    } finally {
+      if (mounted) setState(() => _sending = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Row(
+          children: [
+            GestureDetector(
+              onTap: widget.onBack,
+              child: Padding(
+                padding: EdgeInsets.only(right: 10.w),
+                child: Icon(Icons.arrow_back_rounded,
+                    size: 20.sp, color: Colors.white70),
+              ),
+            ),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(_subject,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: GoogleFonts.inter(
+                          color: Colors.white,
+                          fontSize: 15.sp,
+                          fontWeight: FontWeight.w700)),
+                  if (_ref.isNotEmpty)
+                    Text(_ref,
+                        style: GoogleFonts.inter(
+                            color: const Color(0xFF9CA3AF), fontSize: 11.sp)),
+                ],
+              ),
+            ),
+          ],
+        ),
+        SizedBox(height: 14.h),
+        Flexible(child: _body()),
+        if (_error != null) ...[
+          SizedBox(height: 8.h),
+          Text(_error!,
+              style: GoogleFonts.inter(
+                  color: const Color(0xFFEF4444), fontSize: 12.sp)),
+        ],
+        SizedBox(height: 10.h),
+        _replyBar(),
+      ],
+    );
+  }
+
+  Widget _body() {
+    if (_loading) {
+      return Padding(
+        padding: EdgeInsets.symmetric(vertical: 32.h),
+        child: const Center(
+            child: CircularProgressIndicator(strokeWidth: 2, color: _accent)),
+      );
+    }
+    if (_messages.isEmpty) {
+      return Padding(
+        padding: EdgeInsets.symmetric(vertical: 24.h),
+        child: Text(
+          'No replies yet. We will respond here and by email. You can add more '
+          'detail below any time.',
+          style: GoogleFonts.inter(
+              color: const Color(0xFF9CA3AF), fontSize: 12.5.sp, height: 1.45),
+        ),
+      );
+    }
+    return ListView.builder(
+      shrinkWrap: true,
+      padding: EdgeInsets.zero,
+      itemCount: _messages.length,
+      itemBuilder: (_, i) => _bubble(_messages[i]),
+    );
+  }
+
+  Widget _bubble(({String senderType, String body, DateTime at}) m) {
+    // The customer's own messages sit right and tinted; the agent's sit left.
+    final mine = m.senderType == 'user';
+    return Align(
+      alignment: mine ? Alignment.centerRight : Alignment.centerLeft,
+      child: Container(
+        margin: EdgeInsets.only(bottom: 10.h),
+        padding: EdgeInsets.symmetric(horizontal: 13.w, vertical: 9.h),
+        constraints:
+            BoxConstraints(maxWidth: MediaQuery.of(context).size.width * 0.72),
+        decoration: BoxDecoration(
+          color: mine ? _accent : const Color(0xFF2C2C2E),
+          borderRadius: BorderRadius.circular(12.r),
+        ),
+        child: Column(
+          crossAxisAlignment:
+              mine ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+          children: [
+            Text(m.body,
+                style: GoogleFonts.inter(
+                    color: Colors.white, fontSize: 13.sp, height: 1.4)),
+            SizedBox(height: 4.h),
+            Text(DateFormat('d MMM, h:mm a').format(m.at),
+                style:
+                    GoogleFonts.inter(color: Colors.white54, fontSize: 9.5.sp)),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _replyBar() {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        Expanded(
+          child: TextField(
+            controller: _reply,
+            minLines: 1,
+            maxLines: 4,
+            keyboardType: TextInputType.multiline,
+            style: GoogleFonts.inter(color: Colors.white, fontSize: 14.sp),
+            decoration: InputDecoration(
+              hintText: 'Add a reply',
+              hintStyle: GoogleFonts.inter(
+                  color: const Color(0xFF6B7280), fontSize: 13.sp),
+              filled: true,
+              fillColor: const Color(0xFF2C2C2E),
+              contentPadding:
+                  EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.h),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12.r),
+                borderSide: BorderSide.none,
+              ),
+            ),
+          ),
+        ),
+        SizedBox(width: 10.w),
+        SizedBox(
+          height: 46.h,
+          width: 46.h,
+          child: FilledButton(
+            style: FilledButton.styleFrom(
+                backgroundColor: _accent,
+                padding: EdgeInsets.zero,
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12.r))),
+            onPressed: _sending ? null : _sendReply,
+            child: _sending
+                ? SizedBox(
+                    width: 16.w,
+                    height: 16.w,
+                    child: const CircularProgressIndicator(
+                        strokeWidth: 2, color: Colors.white),
+                  )
+                : Icon(Icons.send_rounded, size: 18.sp),
+          ),
+        ),
+      ],
     );
   }
 }
