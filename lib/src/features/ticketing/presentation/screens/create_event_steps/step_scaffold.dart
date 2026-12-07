@@ -115,13 +115,22 @@ Future<void> pickEventDateTime(
   bool forSalesClose = false,
 }) async {
   final now = DateTime.now();
+  // SALES CANNOT CLOSE AFTER THE EVENT STARTS, so the close-date picker cannot
+  // offer a day past the event. Enforcing it in the picker means the organiser
+  // never chooses an invalid date and then has it refused — the server rejects
+  // it too ("sales must close by the time the event starts"), but the UI should
+  // not let it be picked in the first place. Falls back to the two-year window
+  // only if the event date has not been set yet.
+  final lastAllowed = forSalesClose && form.eventAt != null
+      ? form.eventAt!
+      : now.add(const Duration(days: 365 * 2));
   final date = await showDatePicker(
     context: context,
     initialDate: forSalesClose
         ? (form.eventAt ?? now)
         : now.add(const Duration(days: 7)),
     firstDate: now,
-    lastDate: now.add(const Duration(days: 365 * 2)),
+    lastDate: lastAllowed,
   );
   if (date == null || !context.mounted) return;
   final time = await showTimePicker(

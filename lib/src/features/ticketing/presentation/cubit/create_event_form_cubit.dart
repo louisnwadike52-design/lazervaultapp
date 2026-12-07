@@ -141,6 +141,17 @@ class CreateEventFormCubit extends Cubit<CreateEventFormState> {
 
   void setEventAt(DateTime v) {
     eventAt = v;
+    // THE SALES CLOSE DEFAULTS TO THE EVENT START, and never sits after it.
+    //
+    // Default: an organiser who never opens the close-date field gets "sales
+    // close when the event starts", which is what the field's own placeholder
+    // promises and what most events want. Clamp: if they had set a later close
+    // (possible if they picked it before the event date), move it back to the
+    // event start rather than carry a value the server will refuse. Both keep
+    // the form in a state that can actually be saved.
+    if (salesCloseAt == null || salesCloseAt!.isAfter(v)) {
+      salesCloseAt = v;
+    }
     _touch();
   }
 

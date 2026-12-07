@@ -135,8 +135,17 @@ TicketRefusal ticketError(Object error) {
         // The service writes these for the organiser ("raise the price", "the
         // title is too long"), so the sentence is the useful part. Not
         // retryable: the input has to change first.
+        //
+        // SHOW THE SENTENCE; only swallow a bare CODE. This used to test
+        // `!msg.contains('_')`, which threw away any real sentence that merely
+        // mentioned a field — "event_at is required", "sales_close_at …" — and
+        // the organiser saw "Something went wrong" instead of the reason their
+        // event would not save. A refusal we cannot read aloud is worse than
+        // the raw reason, because it offers a retry that cannot work. Now only
+        // an UPPER_SNAKE token with no spaces (an unmapped status code) falls
+        // through; anything with a space is prose and is shown.
         final msg = (error.message ?? '').trim();
-        if (msg.isNotEmpty && !msg.contains('_')) {
+        if (msg.isNotEmpty && !_looksLikeCode(msg)) {
           return TicketRefusal(_strip(msg));
         }
         break;
@@ -148,6 +157,16 @@ TicketRefusal ticketError(Object error) {
     'Something went wrong. Please try again.',
     isRetryable: true,
   );
+}
+
+/// True only for a bare status CODE — an UPPER_SNAKE token like EVENT_NOT_FOUND
+/// that was not found in [ticketRefusals]. Those are the only strings that must
+/// NOT be shown raw; everything with a space is a sentence written for the
+/// reader. Keeping this precise is what stopped "event_at is required" being
+/// mistaken for a code and hidden behind "Something went wrong".
+bool _looksLikeCode(String m) {
+  if (m.contains(' ')) return false;
+  return RegExp(r'^[A-Z][A-Z0-9_]*$').hasMatch(m);
 }
 
 /// Drops the service's own `tickets: ` prefix, which is a log convention and

@@ -100,5 +100,39 @@ void main() {
       expect(r.isRetryable, isTrue);
       expect(r.message, isNotEmpty);
     });
+
+    // THE "SOMETHING WENT WRONG" BUG ON CREATE EVENT.
+    //
+    // A server sentence that merely MENTIONS a field ("event_at is required")
+    // was discarded by a crude `!contains('_')` test and replaced with the
+    // generic fault — so the organiser saw "Something went wrong" instead of
+    // the reason their event would not save, on a screen that then offered a
+    // retry that could never work. Now only a bare UPPER_SNAKE status code is
+    // hidden; any real sentence is shown.
+    test('a validation sentence that mentions a field is still shown', () {
+      final r = ticketError(
+          GrpcError.invalidArgument('tickets: sales must close by the '
+              'time the event starts'));
+      expect(r.message, startsWith('Sales must close'));
+      expect(r.isRetryable, isFalse);
+    });
+
+    test('a sentence containing an underscore is NOT swallowed', () {
+      final r = ticketError(GrpcError.invalidArgument('event_at is required'));
+      expect(r.message, isNot(contains('Something went wrong')),
+          reason: 'a readable reason must reach the organiser, not the generic '
+              'fault that hid the create-event failure');
+      expect(r.message.toLowerCase(), contains('event_at'));
+    });
+
+    test('a bare UPPER_SNAKE code with no mapping stays generic, not shown raw',
+        () {
+      // An unmapped code is not prose; showing "FUTURE_UNMAPPED_CODE" to a
+      // customer is worse than the generic fallback.
+      final r =
+          ticketError(GrpcError.failedPrecondition('FUTURE_UNMAPPED_CODE'));
+      expect(r.message, isNot(contains('FUTURE_UNMAPPED_CODE')));
+      expect(r.message, contains('Something went wrong'));
+    });
   });
 }
