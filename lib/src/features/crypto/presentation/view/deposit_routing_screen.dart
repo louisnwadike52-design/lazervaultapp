@@ -194,6 +194,17 @@ class _PolicyNotice extends StatelessWidget {
     final scope = state.scopeSentence;
     if (scope.isNotEmpty) lines.add(scope);
 
+    // THE ONE THING "every coin" ADDS that stablecoins did not: a volatile
+    // coin is sold at whatever the market is doing the moment it lands, so the
+    // naira is not knowable in advance. Said here rather than refused, because
+    // the operator chose to allow it — the customer is told plainly and decides.
+    if (state.policy?.assetMode == 'all') {
+      lines.add(
+          'Each coin is sold at the market rate the moment it arrives, so '
+          'the naira you receive depends on the price at that time. A coin that '
+          'cannot be sold for naira stays in your crypto wallet.');
+    }
+
     final min = state.policy?.minFiatMinor.toInt() ?? 0;
     if (min > 0) {
       lines.add('Deposits worth less than ${_naira(min)} stay in your crypto '
