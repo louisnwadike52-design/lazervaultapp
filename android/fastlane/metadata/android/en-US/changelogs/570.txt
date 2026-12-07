@@ -1,0 +1,9 @@
+Improvements and fixes:
+
+• Choosing where your crypto deposits are sent is clearer — pick a saved bank or type one in the same way you send money, with plain guidance at every step
+
+• Creating an event now works smoothly from start to finish, and a ticket's sales-close date starts from the event date
+
+• Trouble signing in? The help panel now lists the requests you have sent and lets you start a new one, not only email
+
+Thank you for using Lazervault.
