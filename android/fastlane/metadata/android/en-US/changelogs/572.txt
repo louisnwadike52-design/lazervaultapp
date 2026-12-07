@@ -1,0 +1,7 @@
+Improvements and fixes:
+
+• When a deposit is set to sell on arrival, its receipt and history now show clearly what happened — sold and sent to your bank, sold into your Lazervault wallet, or kept as crypto if it was too small to sell — along with the rate it sold at
+
+• Clearer wording throughout the deposit-routing screens
+
+Thank you for using Lazervault.
