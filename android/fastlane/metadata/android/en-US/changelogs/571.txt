@@ -1,0 +1,5 @@
+Improvements and fixes:
+
+• Fixed a dark band that appeared above the bottom menu on the assistant and lifestyle tabs and covered part of the screen, including the chat's message box
+
+Thank you for using Lazervault.
