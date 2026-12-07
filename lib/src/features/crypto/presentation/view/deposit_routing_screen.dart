@@ -31,10 +31,11 @@ const _sub = Color(0xFF9CA3AF);
 
 /// Deposit routing: what happens to a crypto deposit when it arrives.
 ///
-/// Two answers per asset — keep it in the crypto wallet (the default and
-/// today's behaviour) or sell it and send the naira to a bank. The `*` row is
-/// the answer for every asset without one of its own, so a coin that arrives
-/// before the customer has thought about it still has one.
+/// Three answers per asset — keep it in the crypto wallet (the default and
+/// today's behaviour), sell it and keep the naira in the Lazervault wallet, or
+/// sell it and send the naira to a bank. The `*` row is the answer for every
+/// asset without one of its own, so a coin that arrives before the customer has
+/// thought about it still has one.
 class DepositRoutingScreen extends StatelessWidget {
   const DepositRoutingScreen({super.key, this.focusCurrency});
 
