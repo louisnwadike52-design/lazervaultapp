@@ -558,4 +558,57 @@ class SecureStorageService {
     final email = await getUserEmail();
     return email != null && email.isNotEmpty;
   }
+
+  // ── PRE-AUTH SUPPORT REQUESTS (device-scoped, no server list) ────────────
+  //
+  // A locked-out customer has no session, so the server cannot be asked "what
+  // are MY support threads?" without being asked "what are ANYONE's?" by email
+  // — an enumeration hole. So the device remembers the requests IT filed, and
+  // that local record is what the locked-out support sheet lists. Nothing
+  // sensitive: a ticket number, its subject, the screen it came from, and when.
+  static const String _keyPreAuthTickets = 'pre_auth_support_tickets_v1';
+  static const int _preAuthTicketsCap = 25;
+
+  Future<List<Map<String, dynamic>>> getPreAuthTickets() async {
+    try {
+      final raw = await _storage.read(key: _keyPreAuthTickets);
+      if (raw == null || raw.isEmpty) return const [];
+      final decoded = jsonDecode(raw);
+      if (decoded is! List) return const [];
+      return decoded
+          .whereType<Map>()
+          .map((e) => e.map((k, v) => MapEntry(k.toString(), v)))
+          .toList();
+    } catch (_) {
+      // A corrupt record must not strand someone on a lock screen: an empty
+      // list is a working sheet, a throw is a customer with no way to reach us.
+      return const [];
+    }
+  }
+
+  Future<void> recordPreAuthTicket({
+    required String ticketNumber,
+    required String subject,
+    required String stuckOn,
+  }) async {
+    if (ticketNumber.trim().isEmpty) return;
+    final list = List<Map<String, dynamic>>.from(await getPreAuthTickets());
+    // De-dupe on ticket number so a retried send does not double the row.
+    list.removeWhere((e) => e['ticket_number'] == ticketNumber);
+    list.insert(0, {
+      'ticket_number': ticketNumber,
+      'subject': subject,
+      'stuck_on': stuckOn,
+      'created_at': DateTime.now().toUtc().toIso8601String(),
+    });
+    if (list.length > _preAuthTicketsCap) {
+      list.removeRange(_preAuthTicketsCap, list.length);
+    }
+    try {
+      await _storage.write(key: _keyPreAuthTickets, value: jsonEncode(list));
+    } catch (_) {
+      // Best-effort: failing to remember a ticket must not fail the send that
+      // already succeeded.
+    }
+  }
 }

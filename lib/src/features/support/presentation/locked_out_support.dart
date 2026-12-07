@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:intl/intl.dart';
 
 import 'package:lazervault/core/services/injection_container.dart';
 import 'package:lazervault/core/services/secure_storage_service.dart';
@@ -15,6 +16,17 @@ import 'package:lazervault/core/widgets/app_bottom_sheet.dart';
 /// session — and the person this is for has none. Every authenticated support
 /// route answers 401 to them, so the one affordance they could actually use
 /// was to find an address themselves and hope.
+///
+/// ## The requests list, and why it is DEVICE-SCOPED
+///
+/// A locked-out customer cannot be asked "what are MY threads?" without the
+/// server being asked "what are ANYONE's?" by email — enumeration by typing an
+/// address. So the list here is the requests THIS DEVICE filed (remembered in
+/// secure storage on each successful send), not a server query by email.
+/// Reading an agent's REPLY on this screen would need a capability-token
+/// endpoint (a ticket ref that is itself the key); until that exists, the list
+/// shows what was sent and when, and a reply arrives by email — which is the
+/// promise the composer already makes.
 ///
 /// ## What it sends
 ///
@@ -32,10 +44,6 @@ class LockedOutSupport {
   const LockedOutSupport._();
 
   /// The icon to drop into an AppBar or a corner of a lock screen.
-  ///
-  /// Quiet on purpose: it must be findable when someone is stuck without
-  /// competing with the thing they are supposed to be doing, which is typing
-  /// their passcode.
   static Widget icon(
     BuildContext context, {
     required String stuckOn,
@@ -49,11 +57,13 @@ class LockedOutSupport {
     );
   }
 
-  /// Opens the composer. [stuckOn] names the screen, and travels with the
+  /// Opens the support sheet. [stuckOn] names the screen, and travels with any
   /// ticket so an agent does not have to ask someone who cannot reply.
   static Future<void> open(BuildContext context,
       {required String stuckOn}) async {
-    final email = await _cachedEmail();
+    final store = serviceLocator<SecureStorageService>();
+    final email = await _cachedEmail(store);
+    final tickets = await store.getPreAuthTickets();
     if (!context.mounted) return;
     await showAppBottomSheet<void>(
       context: context,
@@ -62,18 +72,14 @@ class LockedOutSupport {
       builder: (_) => _LockedOutSupportSheet(
         initialEmail: email ?? '',
         stuckOn: stuckOn,
+        initialTickets: tickets,
       ),
     );
   }
 
-  /// The address from the last successful sign-in on this device.
-  ///
-  /// Best-effort: an empty field the customer fills in themselves is a working
-  /// form, while a crash on a lock screen is a customer with no way out at
-  /// all.
-  static Future<String?> _cachedEmail() async {
+  static Future<String?> _cachedEmail(SecureStorageService store) async {
     try {
-      return await serviceLocator<SecureStorageService>().getUserEmail();
+      return await store.getUserEmail();
     } catch (_) {
       return null;
     }
@@ -84,19 +90,32 @@ class _LockedOutSupportSheet extends StatefulWidget {
   const _LockedOutSupportSheet({
     required this.initialEmail,
     required this.stuckOn,
+    required this.initialTickets,
   });
 
   final String initialEmail;
   final String stuckOn;
+  final List<Map<String, dynamic>> initialTickets;
 
   @override
   State<_LockedOutSupportSheet> createState() => _LockedOutSupportSheetState();
 }
 
 class _LockedOutSupportSheetState extends State<_LockedOutSupportSheet> {
+  static const _accent = Color.fromARGB(255, 78, 3, 208);
+  static const _card = Color(0xFF1C1C1E);
+
   late final TextEditingController _email =
       TextEditingController(text: widget.initialEmail);
   final TextEditingController _message = TextEditingController();
+
+  late List<Map<String, dynamic>> _tickets = widget.initialTickets;
+
+  // compose = the form; false = the list of this device's requests. A device
+  // with no prior request opens straight into the form — there is nothing to
+  // list, and the one thing they want is to reach us.
+  late bool _composing = widget.initialTickets.isEmpty;
+
   bool _sending = false;
   String? _error;
   String? _sentTicket;
@@ -125,27 +144,50 @@ class _LockedOutSupportSheetState extends State<_LockedOutSupportSheet> {
       _error = null;
     });
     try {
-      final ref = await SupportApi(serviceLocator<SecureStorageService>())
-          .createPreAuthTicket(
+      final store = serviceLocator<SecureStorageService>();
+      final ref = await SupportApi(store).createPreAuthTicket(
         email: email,
         subject: 'Cannot sign in — ${widget.stuckOn}',
         message: message,
         context: 'Stuck on: ${widget.stuckOn}',
       );
+      // Remember it on THIS device so the list can show it next time — the
+      // only record of a pre-auth request the customer can safely see.
+      await store.recordPreAuthTicket(
+        ticketNumber: ref,
+        subject: 'Cannot sign in — ${widget.stuckOn}',
+        stuckOn: widget.stuckOn,
+      );
       if (!mounted) return;
-      setState(() => _sentTicket = ref);
+      setState(() {
+        _sentTicket = ref;
+        _message.clear();
+      });
     } on SupportPreAuthOpenException catch (e) {
       if (!mounted) return;
       setState(() => _alreadyOpen = e.message);
     } catch (_) {
       if (!mounted) return;
-      // No reassurance we cannot stand behind: if the request never reached
-      // us, saying "we'll be in touch" is the one thing that must not happen.
       setState(() => _error =
           'We could not send that just now. Check your connection and try again.');
     } finally {
       if (mounted) setState(() => _sending = false);
     }
+  }
+
+  // After a send, reload the device's list so the new request appears, and
+  // return to it.
+  Future<void> _backToList() async {
+    final store = serviceLocator<SecureStorageService>();
+    final fresh = await store.getPreAuthTickets();
+    if (!mounted) return;
+    setState(() {
+      _tickets = fresh;
+      _composing = false;
+      _sentTicket = null;
+      _alreadyOpen = null;
+      _error = null;
+    });
   }
 
   @override
@@ -154,103 +196,242 @@ class _LockedOutSupportSheetState extends State<_LockedOutSupportSheet> {
     return Padding(
       padding:
           EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
-      child: Container(
-        padding: EdgeInsets.fromLTRB(20.w, 16.h, 20.w, 24.h),
-        decoration: BoxDecoration(
-          color: const Color(0xFF1C1C1E),
-          borderRadius: BorderRadius.vertical(top: Radius.circular(20.r)),
+      child: ConstrainedBox(
+        // TALLER THAN THE OLD COMPOSER, which was only as tall as its fields —
+        // too short to hold a list of requests. Capped at 85% so the screen
+        // behind it stays visible and it still reads as a sheet.
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.of(context).size.height * 0.85,
+          minHeight: MediaQuery.of(context).size.height * 0.5,
         ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Center(
-              child: Container(
-                width: 40.w,
-                height: 4.h,
-                margin: EdgeInsets.only(bottom: 16.h),
-                decoration: BoxDecoration(
-                  color: Colors.white24,
-                  borderRadius: BorderRadius.circular(2.r),
+        child: Container(
+          decoration: BoxDecoration(
+            color: _card,
+            borderRadius: BorderRadius.vertical(top: Radius.circular(20.r)),
+          ),
+          child: Stack(
+            children: [
+              Padding(
+                padding: EdgeInsets.fromLTRB(20.w, 16.h, 20.w, 24.h),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Center(
+                      child: Container(
+                        width: 40.w,
+                        height: 4.h,
+                        margin: EdgeInsets.only(bottom: 16.h),
+                        decoration: BoxDecoration(
+                          color: Colors.white24,
+                          borderRadius: BorderRadius.circular(2.r),
+                        ),
+                      ),
+                    ),
+                    Flexible(
+                      child: SingleChildScrollView(
+                        child: _composing ? _composeView(done) : _listView(),
+                      ),
+                    ),
+                  ],
                 ),
               ),
-            ),
-            Text(
-              done ? 'We have your request' : 'Trouble signing in?',
-              style: GoogleFonts.inter(
-                  color: Colors.white,
-                  fontSize: 17.sp,
-                  fontWeight: FontWeight.w700),
-            ),
-            SizedBox(height: 8.h),
-            if (done) ...[
-              Text(
-                _alreadyOpen ??
-                    'Reference ${_sentTicket!}. We will reply to '
-                        '${_email.text.trim()}.',
-                style: GoogleFonts.inter(
-                    color: const Color(0xFF9CA3AF),
-                    fontSize: 13.sp,
-                    height: 1.5),
-              ),
-              SizedBox(height: 20.h),
-              SizedBox(
-                width: double.infinity,
-                child: FilledButton(
-                  style: FilledButton.styleFrom(
-                      backgroundColor: const Color.fromARGB(255, 78, 3, 208),
-                      padding: EdgeInsets.symmetric(vertical: 14.h)),
-                  onPressed: () => Navigator.of(context).pop(),
-                  child: Text('Done',
-                      style: GoogleFonts.inter(
-                          fontSize: 14.sp, fontWeight: FontWeight.w600)),
+              // "NEW TICKET" floating action — only on the list, and only when
+              // not already showing the composer.
+              if (!_composing)
+                Positioned(
+                  right: 20.w,
+                  bottom: 24.h,
+                  child: FloatingActionButton.extended(
+                    backgroundColor: _accent,
+                    onPressed: () => setState(() {
+                      _composing = true;
+                      _sentTicket = null;
+                      _alreadyOpen = null;
+                      _error = null;
+                    }),
+                    icon: Icon(Icons.add_rounded, size: 20.sp),
+                    label: Text('New ticket',
+                        style: GoogleFonts.inter(
+                            fontSize: 13.sp, fontWeight: FontWeight.w600)),
+                  ),
                 ),
-              ),
-            ] else ...[
-              Text(
-                'Send us a message and we will reply by email. You do not '
-                'need to be signed in.',
-                style: GoogleFonts.inter(
-                    color: const Color(0xFF9CA3AF),
-                    fontSize: 13.sp,
-                    height: 1.45),
-              ),
-              SizedBox(height: 16.h),
-              _field(_email, 'Your email', TextInputType.emailAddress),
-              SizedBox(height: 12.h),
-              _field(_message, 'What is happening?', TextInputType.multiline,
-                  maxLines: 4),
-              if (_error != null) ...[
-                SizedBox(height: 10.h),
-                Text(_error!,
-                    style: GoogleFonts.inter(
-                        color: const Color(0xFFEF4444), fontSize: 12.sp)),
-              ],
-              SizedBox(height: 18.h),
-              SizedBox(
-                width: double.infinity,
-                child: FilledButton(
-                  style: FilledButton.styleFrom(
-                      backgroundColor: const Color.fromARGB(255, 78, 3, 208),
-                      padding: EdgeInsets.symmetric(vertical: 14.h)),
-                  onPressed: _sending ? null : _send,
-                  child: _sending
-                      ? SizedBox(
-                          width: 18.w,
-                          height: 18.w,
-                          child: const CircularProgressIndicator(
-                              strokeWidth: 2, color: Colors.white),
-                        )
-                      : Text('Send to support',
-                          style: GoogleFonts.inter(
-                              fontSize: 14.sp, fontWeight: FontWeight.w600)),
-                ),
-              ),
             ],
-          ],
+          ),
         ),
       ),
     );
+  }
+
+  Widget _listView() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('Your help requests',
+            style: GoogleFonts.inter(
+                color: Colors.white,
+                fontSize: 17.sp,
+                fontWeight: FontWeight.w700)),
+        SizedBox(height: 6.h),
+        Text(
+          'Requests you have sent from this device. We reply by email — you do '
+          'not need to be signed in.',
+          style: GoogleFonts.inter(
+              color: const Color(0xFF9CA3AF), fontSize: 12.5.sp, height: 1.45),
+        ),
+        SizedBox(height: 16.h),
+        // Padding at the foot so the last row clears the FAB.
+        ...List.generate(_tickets.length, (i) => _ticketRow(_tickets[i])),
+        SizedBox(height: 64.h),
+      ],
+    );
+  }
+
+  Widget _ticketRow(Map<String, dynamic> t) {
+    final ref = (t['ticket_number'] ?? '').toString();
+    final subject = (t['subject'] ?? 'Support request').toString();
+    final when = _formatWhen((t['created_at'] ?? '').toString());
+    return Container(
+      margin: EdgeInsets.only(bottom: 10.h),
+      padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.h),
+      decoration: BoxDecoration(
+        color: const Color(0xFF2C2C2E),
+        borderRadius: BorderRadius.circular(12.r),
+      ),
+      child: Row(
+        children: [
+          Icon(Icons.chat_bubble_outline_rounded,
+              size: 18.sp, color: const Color(0xFF9F7AEA)),
+          SizedBox(width: 12.w),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(subject,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: GoogleFonts.inter(
+                        color: Colors.white,
+                        fontSize: 13.sp,
+                        fontWeight: FontWeight.w600)),
+                SizedBox(height: 3.h),
+                Text(
+                  [if (ref.isNotEmpty) ref, if (when.isNotEmpty) when]
+                      .join(' · '),
+                  style: GoogleFonts.inter(
+                      color: const Color(0xFF9CA3AF), fontSize: 11.sp),
+                ),
+              ],
+            ),
+          ),
+          // A reply comes by email, so the row says so rather than offering a
+          // thread this screen cannot yet read.
+          Text('Reply by email',
+              style: GoogleFonts.inter(
+                  color: const Color(0xFF6B7280), fontSize: 10.5.sp)),
+        ],
+      ),
+    );
+  }
+
+  Widget _composeView(bool done) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            if (_tickets.isNotEmpty)
+              GestureDetector(
+                onTap: _backToList,
+                child: Padding(
+                  padding: EdgeInsets.only(right: 10.w),
+                  child: Icon(Icons.arrow_back_rounded,
+                      size: 20.sp, color: Colors.white70),
+                ),
+              ),
+            Expanded(
+              child: Text(
+                done ? 'We have your request' : 'Trouble signing in?',
+                style: GoogleFonts.inter(
+                    color: Colors.white,
+                    fontSize: 17.sp,
+                    fontWeight: FontWeight.w700),
+              ),
+            ),
+          ],
+        ),
+        SizedBox(height: 8.h),
+        if (done) ...[
+          Text(
+            _alreadyOpen ??
+                'Reference ${_sentTicket!}. We will reply to '
+                    '${_email.text.trim()}.',
+            style: GoogleFonts.inter(
+                color: const Color(0xFF9CA3AF), fontSize: 13.sp, height: 1.5),
+          ),
+          SizedBox(height: 20.h),
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton(
+              style: FilledButton.styleFrom(
+                  backgroundColor: _accent,
+                  padding: EdgeInsets.symmetric(vertical: 14.h)),
+              onPressed: _backToList,
+              child: Text('Done',
+                  style: GoogleFonts.inter(
+                      fontSize: 14.sp, fontWeight: FontWeight.w600)),
+            ),
+          ),
+        ] else ...[
+          Text(
+            'Send us a message and we will reply by email. You do not need to '
+            'be signed in.',
+            style: GoogleFonts.inter(
+                color: const Color(0xFF9CA3AF), fontSize: 13.sp, height: 1.45),
+          ),
+          SizedBox(height: 16.h),
+          _field(_email, 'Your email', TextInputType.emailAddress),
+          SizedBox(height: 12.h),
+          _field(_message, 'What is happening?', TextInputType.multiline,
+              maxLines: 4),
+          if (_error != null) ...[
+            SizedBox(height: 10.h),
+            Text(_error!,
+                style: GoogleFonts.inter(
+                    color: const Color(0xFFEF4444), fontSize: 12.sp)),
+          ],
+          SizedBox(height: 18.h),
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton(
+              style: FilledButton.styleFrom(
+                  backgroundColor: _accent,
+                  padding: EdgeInsets.symmetric(vertical: 14.h)),
+              onPressed: _sending ? null : _send,
+              child: _sending
+                  ? SizedBox(
+                      width: 18.w,
+                      height: 18.w,
+                      child: const CircularProgressIndicator(
+                          strokeWidth: 2, color: Colors.white),
+                    )
+                  : Text('Send to support',
+                      style: GoogleFonts.inter(
+                          fontSize: 14.sp, fontWeight: FontWeight.w600)),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+
+  String _formatWhen(String iso) {
+    if (iso.isEmpty) return '';
+    try {
+      return DateFormat('d MMM, h:mm a').format(DateTime.parse(iso).toLocal());
+    } catch (_) {
+      return '';
+    }
   }
 
   Widget _field(TextEditingController c, String hint, TextInputType type,

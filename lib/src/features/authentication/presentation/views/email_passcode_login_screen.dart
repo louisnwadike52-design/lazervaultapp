@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+
+import 'package:lazervault/src/features/support/presentation/locked_out_support.dart';
 import 'package:get/get.dart';
 import 'package:lazervault/core/services/haptics_service.dart';
 import 'package:lazervault/src/features/authentication/presentation/utils/post_login_navigator.dart';
@@ -155,6 +157,7 @@ class _EmailPasscodeLoginScreenState extends State<EmailPasscodeLoginScreen> {
     return PhoneFlowScaffold(
       title: 'Log in with email',
       subtitle: 'Enter your email, then your passcode.',
+      footer: _supportLink('email login'),
       primaryLabel: 'Continue',
       isLoading: _submitting,
       onPrimary: _submitting ? null : _onEmailContinue,
@@ -192,6 +195,7 @@ class _EmailPasscodeLoginScreenState extends State<EmailPasscodeLoginScreen> {
       darkBackground: true,
       title: 'Enter your passcode',
       subtitle: 'For ${_email.text.trim()}',
+      footer: _supportLink('email passcode'),
       children: [
         SizedBox(height: 20.h),
         ShakeWidget(
@@ -213,6 +217,27 @@ class _EmailPasscodeLoginScreenState extends State<EmailPasscodeLoginScreen> {
         ),
         SizedBox(height: 20.h),
       ],
+    );
+  }
+
+  /// Reaches the locked-out support sheet (conversation list + new ticket)
+  /// from the email login screens, which had no support entry at all.
+  Widget _supportLink(String stuckOn) {
+    return GestureDetector(
+      onTap: () => LockedOutSupport.open(context, stuckOn: stuckOn),
+      behavior: HitTestBehavior.opaque,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.support_agent_rounded, size: 16.sp, color: Colors.white70),
+          SizedBox(width: 6.w),
+          Text('Trouble signing in?',
+              style: TextStyle(
+                  color: Colors.white70,
+                  fontSize: 13.sp,
+                  fontWeight: FontWeight.w500)),
+        ],
+      ),
     );
   }
 }
