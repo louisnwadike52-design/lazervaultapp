@@ -396,6 +396,12 @@ class _DepositRoutingReceipts extends StatelessWidget {
                     Text(_outcome(r),
                         style: GoogleFonts.inter(
                             fontSize: 12.sp, height: 1.45, color: _sub)),
+                    if (_soldRate(r) != null) ...[
+                      SizedBox(height: 4.h),
+                      Text(_soldRate(r)!,
+                          style:
+                              GoogleFonts.inter(fontSize: 11.sp, color: _sub)),
+                    ],
                   ],
                 ),
               ),
@@ -428,6 +434,21 @@ class _DepositRoutingReceipts extends StatelessWidget {
       ],
     );
   }
+}
+
+/// The price this deposit actually sold at, as naira per coin, or null when
+/// nothing was sold (below_minimum / skipped_policy / sell_failed / in flight).
+///
+/// Derived from what the sale REALLY delivered — proceeds / amount — not a
+/// market quote, so the receipt shows the rate the customer actually got.
+String? _soldRate(DepositRouting r) {
+  final proceeds = r.proceedsMinor.toInt();
+  if (proceeds <= 0) return null;
+  final amount = double.tryParse(r.depositAmount.trim());
+  if (amount == null || amount <= 0) return null;
+  final nairaPerCoin = (proceeds / 100.0) / amount;
+  if (!nairaPerCoin.isFinite || nairaPerCoin <= 0) return null;
+  return 'Rate ${_naira((nairaPerCoin * 100).round())} / ${r.currency.toUpperCase()}';
 }
 
 /// One plain sentence per outcome.
