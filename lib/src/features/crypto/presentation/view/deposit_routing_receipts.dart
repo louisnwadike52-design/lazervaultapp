@@ -552,19 +552,22 @@ class _AddCoinOverride extends StatelessWidget {
     // Only coins the operator's policy will actually sell. Offering one it
     // excludes would let the customer set a rule that silently does nothing —
     // and they would have no way to tell the difference.
-    final choices = state.routableAssets
-        .where((c) => !alreadySet.contains(c))
-        .toList()
-      ..sort();
+    // 'selected' enumerates the policy's own coins; a non-enumerable policy
+    // ('all'/'stablecoins') lists the coins the customer can RECEIVE
+    // (state.availableCoins), so any one can be singled out from here instead
+    // of hunting for its deposit sheet. The backend still decides what each
+    // coin actually does — a coin the policy currently excludes shows its
+    // override as inert (see _AssetOverrideRow).
+    final enumerable = state.policy?.assetMode == 'selected';
+    final base = enumerable ? state.routableAssets : state.availableCoins;
+    final choices = base.where((c) => !alreadySet.contains(c)).toList()..sort();
 
-    // When the policy is not an enumerable list ('all' or 'stablecoins') the
-    // app cannot name the coins — only the server knows which qualify. Point
-    // at the path that always works rather than inventing a list.
+    // Only when there is genuinely nothing to offer — every coin already has
+    // its own answer, or the receivable-coins lookup has not returned yet.
     if (choices.isEmpty) {
-      final why = state.policy?.assetMode == 'selected'
+      final why = enumerable
           ? 'Every coin set up for automatic selling already has its own answer.'
-          : 'To give one coin a different answer, open that coin and tap '
-              '“When it arrives”.';
+          : 'Open a coin and tap “When it arrives” to give it its own answer.';
       return Padding(
         padding: EdgeInsets.only(top: 4.h),
         child: Text(why,

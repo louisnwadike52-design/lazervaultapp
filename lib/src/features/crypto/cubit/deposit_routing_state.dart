@@ -24,6 +24,7 @@ class DepositRoutingState extends Equatable {
     this.receiptsLimit = receiptsPageSize,
     this.moreReceipts = false,
     this.loadingMoreReceipts = false,
+    this.availableCoins = const [],
     this.error,
     this.notice,
   });
@@ -43,6 +44,13 @@ class DepositRoutingState extends Equatable {
 
   /// Per-asset overrides. The `*` row is NOT in here.
   final List<DepositRoutingPref> assetPrefs;
+
+  /// The coins the customer can RECEIVE, lowercased — the supported-asset
+  /// catalogue. Drives the per-coin picker so a customer can single out any
+  /// coin even under a non-enumerable policy ('all'/'stablecoins'), where the
+  /// policy names no specific assets. Empty when the lookup has not run or
+  /// failed, which falls back to the deposit-sheet path.
+  final List<String> availableCoins;
 
   /// Past routed deposits, newest first.
   final List<DepositRouting> routings;
@@ -174,6 +182,7 @@ class DepositRoutingState extends Equatable {
     int? receiptsLimit,
     bool? moreReceipts,
     bool? loadingMoreReceipts,
+    List<String>? availableCoins,
     String? error,
     String? notice,
   }) {
@@ -190,6 +199,7 @@ class DepositRoutingState extends Equatable {
       receiptsLimit: receiptsLimit ?? this.receiptsLimit,
       moreReceipts: moreReceipts ?? this.moreReceipts,
       loadingMoreReceipts: loadingMoreReceipts ?? this.loadingMoreReceipts,
+      availableCoins: availableCoins ?? this.availableCoins,
       // error and notice are NOT carried forward: both describe the last
       // action, and a stale one shown against a new action is a lie.
       error: error,
@@ -208,6 +218,7 @@ class DepositRoutingState extends Equatable {
         receiptsLimit,
         moreReceipts,
         loadingMoreReceipts,
+        availableCoins,
         error,
         notice,
       ];
