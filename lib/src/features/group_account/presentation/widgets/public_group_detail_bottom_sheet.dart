@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -46,6 +48,38 @@ class _PublicGroupDetailBottomSheetState
   /// user is in, the other that somebody has to decide.
   bool _hasPendingRequest = false;
 
+  // Watchdog so a tap can never leave the button spinning forever — a dropped
+  // RPC, or a cubit state this sheet does not listen for, used to strand
+  // _isJoining=true with no feedback, which reads as "the button does nothing".
+  Timer? _joinTimeout;
+
+  @override
+  void dispose() {
+    _joinTimeout?.cancel();
+    super.dispose();
+  }
+
+  void _startJoin() {
+    if (_isJoining) return;
+    setState(() => _isJoining = true);
+    _joinTimeout?.cancel();
+    _joinTimeout = Timer(const Duration(seconds: 25), () {
+      if (!mounted || !_isJoining) return;
+      setState(() => _isJoining = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: const Text(
+              'That took too long. Check your connection and try again.'),
+          backgroundColor: const Color(0xFFEF4444),
+          behavior: SnackBarBehavior.floating,
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(8.r)),
+        ),
+      );
+    });
+    context.read<GroupAccountCubit>().joinPublicGroupById(widget.groupId);
+  }
+
   @override
   void initState() {
     super.initState();
@@ -70,9 +104,12 @@ class _PublicGroupDetailBottomSheetState
         // emits unrelated states for its own list — and vice versa.
         listenWhen: (previous, current) =>
             current is JoinPublicGroupSuccess ||
-            (current is GroupAccountError && _isJoining),
+            (_isJoining &&
+                (current is GroupAccountError ||
+                    current is GroupAccountUnauthenticated)),
         listener: (context, state) {
           if (state is JoinPublicGroupSuccess) {
+            _joinTimeout?.cancel();
             // A successful call is not always membership. On an
             // approval-gated group it means the request was filed, and
             // recording that as "joined" would tell someone they are inside a
@@ -96,10 +133,26 @@ class _PublicGroupDetailBottomSheetState
               ),
             );
           } else if (state is GroupAccountError && _isJoining) {
+            _joinTimeout?.cancel();
             setState(() => _isJoining = false);
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
                 content: Text(state.message),
+                backgroundColor: const Color(0xFFEF4444),
+                behavior: SnackBarBehavior.floating,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8.r),
+                ),
+              ),
+            );
+          } else if (state is GroupAccountUnauthenticated && _isJoining) {
+            // A restored-but-unauthenticated session reaches here instead of a
+            // join result; without this branch the spinner stuck forever.
+            _joinTimeout?.cancel();
+            setState(() => _isJoining = false);
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: const Text('Please sign in again to join this group.'),
                 backgroundColor: const Color(0xFFEF4444),
                 behavior: SnackBarBehavior.floating,
                 shape: RoundedRectangleBorder(
@@ -508,14 +561,7 @@ class _PublicGroupDetailBottomSheetState
         width: double.infinity,
         height: 48.h,
         child: ElevatedButton(
-          onPressed: isDisabled
-              ? null
-              : () {
-                  setState(() => _isJoining = true);
-                  context
-                      .read<GroupAccountCubit>()
-                      .joinPublicGroupById(widget.groupId);
-                },
+          onPressed: isDisabled ? null : _startJoin,
           style: ElevatedButton.styleFrom(
             backgroundColor:
                 isDisabled ? const Color(0xFF2D2D2D) : const Color(0xFF3B82F6),

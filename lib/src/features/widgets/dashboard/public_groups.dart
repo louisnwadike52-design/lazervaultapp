@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:lazervault/src/features/widgets/dashboard/dashboard_light_style.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -24,6 +26,11 @@ class _PublicGroupsState extends State<PublicGroups> {
   // is shared, so an inline join briefly emits GroupAccountLoading).
   PublicGroupsLoaded? _lastLoaded;
 
+  // Watchdog: a dropped RPC or an unhandled cubit state used to leave a card's
+  // "Join" spinner turning forever with no feedback, which reads as the button
+  // doing nothing. This guarantees it always resolves.
+  Timer? _joinTimeout;
+
   @override
   void initState() {
     super.initState();
@@ -31,10 +38,36 @@ class _PublicGroupsState extends State<PublicGroups> {
   }
 
   @override
+  void dispose() {
+    _joinTimeout?.cancel();
+    super.dispose();
+  }
+
+  void _startJoin(String groupId) {
+    if (_joiningGroupIds.contains(groupId)) return;
+    setState(() => _joiningGroupIds.add(groupId));
+    _joinTimeout?.cancel();
+    _joinTimeout = Timer(const Duration(seconds: 25), () {
+      if (!mounted || _joiningGroupIds.isEmpty) return;
+      setState(() => _joiningGroupIds.clear());
+      Get.snackbar(
+        'Try again',
+        'That took too long. Check your connection and try again.',
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: const Color(0xFFEF4444),
+        colorText: Colors.white,
+        duration: const Duration(seconds: 2),
+      );
+    });
+    context.read<GroupAccountCubit>().joinPublicGroupById(groupId);
+  }
+
+  @override
   Widget build(BuildContext context) {
     return BlocListener<GroupAccountCubit, GroupAccountState>(
       listener: (context, state) {
         if (state is JoinPublicGroupSuccess) {
+          _joinTimeout?.cancel();
           setState(() => _joiningGroupIds.clear());
           Get.snackbar(
             'Success',
@@ -49,10 +82,23 @@ class _PublicGroupsState extends State<PublicGroups> {
           // which joinPublicGroupById has already refreshed).
           context.read<GroupAccountCubit>().loadPublicGroups();
         } else if (state is GroupAccountError && _joiningGroupIds.isNotEmpty) {
+          _joinTimeout?.cancel();
           setState(() => _joiningGroupIds.clear());
           Get.snackbar(
             'Error',
             state.message,
+            snackPosition: SnackPosition.BOTTOM,
+            backgroundColor: const Color(0xFFEF4444),
+            colorText: Colors.white,
+            duration: const Duration(seconds: 2),
+          );
+        } else if (state is GroupAccountUnauthenticated &&
+            _joiningGroupIds.isNotEmpty) {
+          _joinTimeout?.cancel();
+          setState(() => _joiningGroupIds.clear());
+          Get.snackbar(
+            'Sign in again',
+            'Please sign in again to join this group.',
             snackPosition: SnackPosition.BOTTOM,
             backgroundColor: const Color(0xFFEF4444),
             colorText: Colors.white,
@@ -398,12 +444,7 @@ class _PublicGroupsState extends State<PublicGroups> {
 
     final isJoining = _joiningGroupIds.contains(group.id);
     return GestureDetector(
-      onTap: isJoining
-          ? null
-          : () {
-              setState(() => _joiningGroupIds.add(group.id));
-              context.read<GroupAccountCubit>().joinPublicGroupById(group.id);
-            },
+      onTap: isJoining ? null : () => _startJoin(group.id),
       child: Container(
         padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 6.h),
         decoration: BoxDecoration(
