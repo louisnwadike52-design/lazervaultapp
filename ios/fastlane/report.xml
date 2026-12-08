@@ -5,47 +5,47 @@
     
     
       
-      <testcase classname="fastlane.lanes" name="0: default_platform" time="0.000216">
+      <testcase classname="fastlane.lanes" name="0: default_platform" time="0.000265">
         
       </testcase>
     
       
-      <testcase classname="fastlane.lanes" name="1: app_store_connect_api_key" time="0.002566">
+      <testcase classname="fastlane.lanes" name="1: app_store_connect_api_key" time="0.00294">
         
       </testcase>
     
       
-      <testcase classname="fastlane.lanes" name="2: match" time="1.715217">
+      <testcase classname="fastlane.lanes" name="2: match" time="1.70291">
         
       </testcase>
     
       
-      <testcase classname="fastlane.lanes" name="3: flutter pub get" time="1.653796">
+      <testcase classname="fastlane.lanes" name="3: flutter pub get" time="2.343002">
         
       </testcase>
     
       
-      <testcase classname="fastlane.lanes" name="4: pod install" time="2.503116">
+      <testcase classname="fastlane.lanes" name="4: pod install" time="2.631691">
         
       </testcase>
     
       
-      <testcase classname="fastlane.lanes" name="5: update_code_signing_settings" time="0.026759">
+      <testcase classname="fastlane.lanes" name="5: update_code_signing_settings" time="0.029869">
         
       </testcase>
     
       
-      <testcase classname="fastlane.lanes" name="6: build_app" time="371.229653">
+      <testcase classname="fastlane.lanes" name="6: build_app" time="438.170113">
         
       </testcase>
     
       
-      <testcase classname="fastlane.lanes" name="7: app_store_connect_api_key" time="0.007222">
+      <testcase classname="fastlane.lanes" name="7: app_store_connect_api_key" time="0.008454">
         
       </testcase>
     
       
-      <testcase classname="fastlane.lanes" name="8: upload_to_testflight" time="491.852813">
+      <testcase classname="fastlane.lanes" name="8: upload_to_testflight" time="394.553302">
         
       </testcase>
     

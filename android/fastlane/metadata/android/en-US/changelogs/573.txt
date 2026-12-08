@@ -1,0 +1,7 @@
+Improvements and fixes:
+
+• Joining or requesting to join a public group is now reliable — the button no longer hangs silently, and tells you clearly if something needs your attention
+
+• In deposit routing, the "per coin" section now lists your coins, so you can give any single coin its own answer
+
+Thank you for using Lazervault.
