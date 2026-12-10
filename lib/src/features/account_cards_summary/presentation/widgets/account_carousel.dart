@@ -918,6 +918,9 @@ class _AccountCarouselState extends State<AccountCarousel> {
       initialData: _accountManager.activeAccountId,
       builder: (context, snapshot) {
         final currencySymbol = _getCurrencySymbol(account.currency);
+        // A non-NGN wallet has no NUBAN, so the account-details sheet behind the
+        // "Details" chip has nothing to show — hide the chip for foreign cards.
+        final bool isNgn = account.currency.trim().toUpperCase() == 'NGN';
         // A frozen account is rendered ICED-OVER: a cold blue gradient + a frost
         // overlay (icicles + frosted sides), and its money actions are paused.
         final bool frozen = account.isFrozen;
@@ -1061,42 +1064,47 @@ class _AccountCarouselState extends State<AccountCarousel> {
                               ),
                             ),
                           ),
-                          SizedBox(width: 8.w),
-                          // "Details" chip — replaces the bare info-icon
-                          // circle. Same tap target (28dp+ height) but
-                          // self-labelled so the affordance is obvious.
-                          GestureDetector(
-                            onTap: () => widget.onShowDetails(cardArguments),
-                            child: Container(
-                              padding: EdgeInsets.symmetric(
-                                horizontal: 10.w,
-                                vertical: 4.h,
-                              ),
-                              decoration: BoxDecoration(
-                                color: Colors.white.withValues(alpha: 0.15),
-                                borderRadius: BorderRadius.circular(20.r),
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Icon(
-                                    Icons.info_outline,
-                                    color: Colors.white,
-                                    size: 14.sp,
-                                  ),
-                                  SizedBox(width: 4.w),
-                                  Text(
-                                    'Details',
-                                    style: TextStyle(
+                          // Details opens the NUBAN/account-details sheet, which
+                          // only makes sense for the NGN wallet — a foreign
+                          // wallet has no number to show, so hide it for non-NGN.
+                          if (isNgn) ...[
+                            SizedBox(width: 8.w),
+                            // "Details" chip — replaces the bare info-icon
+                            // circle. Same tap target (28dp+ height) but
+                            // self-labelled so the affordance is obvious.
+                            GestureDetector(
+                              onTap: () => widget.onShowDetails(cardArguments),
+                              child: Container(
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: 10.w,
+                                  vertical: 4.h,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: Colors.white.withValues(alpha: 0.15),
+                                  borderRadius: BorderRadius.circular(20.r),
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(
+                                      Icons.info_outline,
                                       color: Colors.white,
-                                      fontSize: 11.sp,
-                                      fontWeight: FontWeight.w600,
+                                      size: 14.sp,
                                     ),
-                                  ),
-                                ],
+                                    SizedBox(width: 4.w),
+                                    Text(
+                                      'Details',
+                                      style: TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 11.sp,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
-                          ),
+                          ],
                         ],
                       ),
                       // Balance sits in the optical center of the card.
