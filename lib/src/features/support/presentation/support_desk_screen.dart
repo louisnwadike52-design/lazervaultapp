@@ -753,6 +753,33 @@ class _DeskThreadScreenState extends State<_DeskThreadScreen> {
     }
   }
 
+  /// Re-fetch the thread WITHOUT the loading spinner — for pull-to-refresh and
+  /// the post-send receipt check, so neither blanks the conversation. A failure
+  /// is swallowed: a background refresh must never throw an error at the agent.
+  Future<void> _refreshSilently() async {
+    try {
+      final r = await widget.api.thread(widget.ticketId);
+      if (!mounted) return;
+      setState(() {
+        _ticket = r.ticket;
+        _messages = r.messages;
+      });
+    } catch (_) {
+      // Leave the current view; the agent can pull to refresh.
+    }
+  }
+
+  /// After replying, a delivery receipt (sent → delivered/bounced) usually lands
+  /// within a few seconds, so quietly re-pull twice to show it without the agent
+  /// doing anything. Guarded on `mounted`, silent, and harmless if nothing moved.
+  void _scheduleReceiptRefresh() {
+    for (final secs in const [5, 20]) {
+      Future.delayed(Duration(seconds: secs), () {
+        if (mounted) _refreshSilently();
+      });
+    }
+  }
+
   Future<void> _send() async {
     final text = _composer.text.trim();
     if (text.isEmpty || _sending) return;
@@ -773,6 +800,9 @@ class _DeskThreadScreenState extends State<_DeskThreadScreen> {
         _draftNote = null;
       });
       _toBottom();
+      // The reply left by email too (for a locked-out customer, the only
+      // channel), so its delivery receipt lands shortly — pull it in quietly.
+      _scheduleReceiptRefresh();
     } on DeskForbidden catch (e) {
       if (!mounted) return;
       setState(() => _sending = false);
@@ -1016,28 +1046,34 @@ class _DeskThreadScreenState extends State<_DeskThreadScreen> {
           Expanded(
             child: _loading
                 ? const Center(child: CircularProgressIndicator())
-                : ListView.builder(
-                    controller: _scroll,
-                    padding: EdgeInsets.all(12.w),
-                    itemCount: _messages.length,
-                    itemBuilder: (_, i) {
-                      final m = _messages[i];
-                      if (!SupportMessageTime.needsDivider(_messages, i)) {
-                        return _bubble(theme, m);
-                      }
-                      return Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          SupportDayDivider(
-                            date: m.createdAt!,
-                            background:
-                                theme.colorScheme.surfaceContainerHighest,
-                            textColor: theme.colorScheme.onSurfaceVariant,
-                          ),
-                          _bubble(theme, m),
-                        ],
-                      );
-                    },
+                : RefreshIndicator(
+                    // Pull to pick up the latest delivery receipts (and any
+                    // inbound reply) without leaving and re-entering the thread.
+                    onRefresh: _refreshSilently,
+                    child: ListView.builder(
+                      controller: _scroll,
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      padding: EdgeInsets.all(12.w),
+                      itemCount: _messages.length,
+                      itemBuilder: (_, i) {
+                        final m = _messages[i];
+                        if (!SupportMessageTime.needsDivider(_messages, i)) {
+                          return _bubble(theme, m);
+                        }
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            SupportDayDivider(
+                              date: m.createdAt!,
+                              background:
+                                  theme.colorScheme.surfaceContainerHighest,
+                              textColor: theme.colorScheme.onSurfaceVariant,
+                            ),
+                            _bubble(theme, m),
+                          ],
+                        );
+                      },
+                    ),
                   ),
           ),
           _replyDestinationBanner(theme),
@@ -1194,17 +1230,30 @@ class _DeskThreadScreenState extends State<_DeskThreadScreen> {
                   padding: EdgeInsets.only(top: 3.h),
                   child: Align(
                     alignment: Alignment.centerRight,
-                    child: Text(
-                      SupportMessageTime.clock(m.createdAt!.toLocal()),
-                      style: theme.textTheme.labelSmall?.copyWith(
-                        fontSize: 9.5.sp,
-                        color: (m.isSystem
-                                ? theme.colorScheme.onSurfaceVariant
-                                : mine
-                                    ? theme.colorScheme.onPrimary
-                                    : theme.colorScheme.onSecondaryContainer)
-                            .withValues(alpha: 0.7),
-                      ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          SupportMessageTime.clock(m.createdAt!.toLocal()),
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            fontSize: 9.5.sp,
+                            color: (m.isSystem
+                                    ? theme.colorScheme.onSurfaceVariant
+                                    : mine
+                                        ? theme.colorScheme.onPrimary
+                                        : theme
+                                            .colorScheme.onSecondaryContainer)
+                                .withValues(alpha: 0.7),
+                          ),
+                        ),
+                        // Delivery receipt for an emailed reply — so an agent
+                        // answering a locked-out customer can see whether it
+                        // actually reached their inbox.
+                        if (m.isEmailTracked) ...[
+                          SizedBox(width: 5.w),
+                          _EmailReceipt(status: m.emailStatus, onPrimary: mine),
+                        ],
+                      ],
                     ),
                   ),
                 ),
@@ -1417,6 +1466,59 @@ class _DeskThreadScreenState extends State<_DeskThreadScreen> {
                 ],
               ),
       ),
+    );
+  }
+}
+
+/// A compact delivery receipt for an emailed staff reply: an icon + one word,
+/// colour-coded. "Sent" is neutral (dispatched, not yet confirmed), "Delivered"
+/// reads as success, and "Not delivered" (a bounce) is a clear problem the agent
+/// must act on — the customer, who can only be reached by email, did not get it.
+class _EmailReceipt extends StatelessWidget {
+  const _EmailReceipt({required this.status, required this.onPrimary});
+
+  final String status;
+  final bool onPrimary; // sits on a staff (primary-coloured) bubble
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final IconData icon;
+    final String label;
+    final Color color;
+    switch (status) {
+      case 'delivered':
+        icon = Icons.done_all_rounded;
+        label = 'Delivered';
+        color = const Color(0xFF34D399); // green that reads on purple and light
+        break;
+      case 'bounced':
+        icon = Icons.error_outline_rounded;
+        label = 'Not delivered';
+        color = const Color(0xFFFBBF24); // amber — stands out, not alarm-red
+        break;
+      default: // 'sent', or any newer state an older app hasn't learned
+        icon = Icons.check_rounded;
+        label = 'Sent';
+        color = (onPrimary
+                ? theme.colorScheme.onPrimary
+                : theme.colorScheme.onSecondaryContainer)
+            .withValues(alpha: 0.7);
+    }
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, size: 12.sp, color: color),
+        SizedBox(width: 2.w),
+        Text(
+          label,
+          style: theme.textTheme.labelSmall?.copyWith(
+            fontSize: 9.5.sp,
+            color: color,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ],
     );
   }
 }

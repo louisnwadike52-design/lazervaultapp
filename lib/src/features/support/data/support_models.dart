@@ -68,6 +68,13 @@ class SupportMessage {
   /// more than the original mistake did.
   final DateTime? editedAt;
 
+  /// Email delivery receipt for a staff reply that left by email. '' on in-app
+  /// messages and until the first signal; then 'sent' (accepted and dispatched),
+  /// 'delivered' (the provider confirmed the inbox), or 'bounced'. The agent desk
+  /// shows this as a tick so an agent replying to a locked-out customer — whose
+  /// only channel is email — can tell whether the reply actually landed.
+  final String emailStatus;
+
   const SupportMessage({
     required this.id,
     required this.ticketId,
@@ -79,10 +86,16 @@ class SupportMessage {
     this.mediaUrl = '',
     this.messageType = 'text',
     this.editedAt,
+    this.emailStatus = '',
   });
 
   bool get isStaff => senderType == 'staff';
   bool get isSystem => senderType == 'system';
+
+  /// This staff reply was emailed, so it carries a delivery receipt to show.
+  bool get isEmailTracked => isStaff && emailStatus.isNotEmpty;
+  bool get emailDelivered => emailStatus == 'delivered';
+  bool get emailBounced => emailStatus == 'bounced';
 
   /// Render as an image when there is actually a URL to render. Trusting
   /// message_type alone would leave an empty bubble if the type said 'image'
@@ -108,5 +121,7 @@ class SupportMessage {
         // app version talking to an older server — tryParse on '' yields
         // null, which is exactly "not edited".
         editedAt: DateTime.tryParse('${j['edited_at'] ?? ''}'),
+        // Absent on in-app messages and on an older server — '' is "not tracked".
+        emailStatus: (j['email_status'] ?? '').toString(),
       );
 }
