@@ -12,6 +12,7 @@ import '../data/support_desk_api.dart';
 import '../data/support_desk_models.dart';
 import '../data/support_models.dart';
 import 'package:lazervault/src/features/support/presentation/support_message_time.dart';
+import 'package:lazervault/src/features/support/presentation/support_user_directory_screen.dart';
 
 /// THE IN-APP SUPPORT DESK.
 ///
@@ -753,6 +754,32 @@ class _DeskThreadScreenState extends State<_DeskThreadScreen> {
     }
   }
 
+  /// The key to look this ticket's customer up by: their email (which also
+  /// resolves a locked-out pre-auth customer, by the address they wrote in),
+  /// falling back to their name. Empty when the ticket has neither.
+  String _customerLookupKey(DeskTicket? t) {
+    if (t == null) return '';
+    final e = t.userEmail.trim();
+    return e.isNotEmpty ? e : t.userName.trim();
+  }
+
+  /// Open the customer's profile — the in-app equivalent of clicking a name in
+  /// the console. Routes to the directory pre-filled with the lookup key, which
+  /// opens the one matching profile straight away.
+  void _openCustomer() {
+    final key = _customerLookupKey(_ticket);
+    if (key.isEmpty) {
+      Get.snackbar(
+          'No customer details', 'This ticket has no name or email to look up.',
+          snackPosition: SnackPosition.BOTTOM);
+      return;
+    }
+    Get.to(() => SupportUserDirectoryScreen(
+          initialQuery: key,
+          autoOpenSingle: true,
+        ));
+  }
+
   /// Re-fetch the thread WITHOUT the loading spinner — for pull-to-refresh and
   /// the post-send receipt check, so neither blanks the conversation. A failure
   /// is swallowed: a background refresh must never throw an error at the agent.
@@ -984,8 +1011,26 @@ class _DeskThreadScreenState extends State<_DeskThreadScreen> {
     final t = _ticket;
     return Scaffold(
       appBar: AppBar(
-        title: Text(t?.who ?? 'Ticket',
-            maxLines: 1, overflow: TextOverflow.ellipsis),
+        // Tap the customer's name to open their profile — the in-app equivalent
+        // of clicking a name in the console. Works for a locked-out (pre-auth)
+        // customer too: they are looked up by the email they wrote in.
+        title: GestureDetector(
+          onTap: _openCustomer,
+          behavior: HitTestBehavior.opaque,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Flexible(
+                child: Text(t?.who ?? 'Ticket',
+                    maxLines: 1, overflow: TextOverflow.ellipsis),
+              ),
+              if (_customerLookupKey(t).isNotEmpty) ...[
+                SizedBox(width: 6.w),
+                Icon(Icons.open_in_new, size: 14.sp),
+              ],
+            ],
+          ),
+        ),
         bottom: t == null
             ? null
             : PreferredSize(
@@ -997,6 +1042,12 @@ class _DeskThreadScreenState extends State<_DeskThreadScreen> {
                 ),
               ),
         actions: [
+          if (_customerLookupKey(t).isNotEmpty)
+            IconButton(
+              tooltip: 'Open customer profile',
+              icon: const Icon(Icons.person_search_outlined),
+              onPressed: _openCustomer,
+            ),
           if (t != null && !t.isClosed)
             PopupMenuButton<String>(
               tooltip: 'Actions',
