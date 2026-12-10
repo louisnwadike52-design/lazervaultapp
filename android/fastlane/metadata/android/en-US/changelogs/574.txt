@@ -1,0 +1,5 @@
+Improvements and fixes:
+
+• When choosing your event's state or category, the search box now stays above the keyboard as you type, so the list no longer disappears while you search.
+
+Thank you for using Lazervault.
