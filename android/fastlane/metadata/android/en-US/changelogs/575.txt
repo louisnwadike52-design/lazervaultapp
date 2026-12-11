@@ -1,0 +1,9 @@
+Improvements and fixes:
+
+• Account cards: the "Details" button no longer shows on non-Naira wallets, where there is no account number to display.
+
+• Support desk: an emailed reply now shows whether it was Sent, Delivered or did not reach the customer — so you can tell a locked-out customer actually got your message.
+
+• Support desk: tap a customer's name on a ticket to open their profile, with a searchable user directory.
+
+Thank you for using Lazervault.
