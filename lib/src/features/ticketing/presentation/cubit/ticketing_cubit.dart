@@ -107,13 +107,24 @@ class TicketingCubit extends Cubit<TicketingState> {
     String organiser = '',
     String category = '',
     String state = '',
+    bool silent = false,
   }) async {
     if (isClosed) return;
     await _page('events:$page:$search:$organiser:$category:$state', () async {
-      final existing = (page > 1 && this.state is TicketEventsLoaded)
+      // `shown` is whatever list is already on screen; `existing` is only the
+      // tail-append base (page > 1). A SILENT refresh (e.g. returning from the
+      // create flow) keeps `shown` visible and swaps in the fresh page 1 with
+      // no spinner — the background re-render. A first load (shown empty) still
+      // shows the spinner.
+      final shown = this.state is TicketEventsLoaded
           ? (this.state as TicketEventsLoaded).events
           : const <tk.TicketEvent>[];
-      if (existing.isEmpty) emit(const TicketingLoading());
+      final existing = (page > 1 && this.state is TicketEventsLoaded)
+          ? shown
+          : const <tk.TicketEvent>[];
+      if (existing.isEmpty && !(silent && shown.isNotEmpty)) {
+        emit(const TicketingLoading());
+      }
       try {
         final resp = await _repo.listEvents(
             search: search,
@@ -132,8 +143,9 @@ class TicketingCubit extends Cubit<TicketingState> {
           state: state,
         ));
       } catch (e) {
-        // A FAILED "load more" MUST NOT DESTROY THE PAGE ALREADY READ.
-        if (existing.isNotEmpty) return;
+        // A FAILED "load more" — or a failed SILENT refresh — MUST NOT DESTROY
+        // the page already read: keep the list the reader is looking at.
+        if (existing.isNotEmpty || (silent && shown.isNotEmpty)) return;
         _fail(e);
       }
     });
@@ -188,15 +200,21 @@ class TicketingCubit extends Cubit<TicketingState> {
   }
 
   /// The organiser's own events. Appends past the first page — see loadEvents.
-  Future<void> loadMyEvents({int page = 1}) async {
+  Future<void> loadMyEvents({int page = 1, bool silent = false}) async {
     if (isClosed) return;
     await _page('myevents:$page', () async {
-      final existing = (page > 1 && state is MyTicketEventsLoaded)
+      final shown = state is MyTicketEventsLoaded
           ? (state as MyTicketEventsLoaded).events
           : const <tk.TicketEvent>[];
-      // No Loading state when appending: blanking a list the reader is looking
-      // at in order to fetch its tail is worse than the wait.
-      if (existing.isEmpty) emit(const TicketingLoading());
+      final existing = (page > 1 && state is MyTicketEventsLoaded)
+          ? shown
+          : const <tk.TicketEvent>[];
+      // No Loading state when appending (page > 1) OR on a silent refresh over
+      // a list already on screen (e.g. back from the create flow): blanking a
+      // list the reader is looking at is worse than a background swap.
+      if (existing.isEmpty && !(silent && shown.isNotEmpty)) {
+        emit(const TicketingLoading());
+      }
       try {
         final resp = await _repo.myEvents(page: page);
         if (isClosed) return;
@@ -206,10 +224,10 @@ class TicketingCubit extends Cubit<TicketingState> {
           page: page,
         ));
       } catch (e) {
-        // A FAILED "load more" MUST NOT DESTROY THE PAGE ALREADY READ. Replacing
-        // a good list with an error because its tail failed loses the part that
+        // A FAILED "load more" — or silent refresh — MUST NOT DESTROY the page
+        // already read: replacing a good list with an error loses the part that
         // worked; the footer stays and the reader can tap again.
-        if (existing.isNotEmpty) return;
+        if (existing.isNotEmpty || (silent && shown.isNotEmpty)) return;
         _fail(e);
       }
     });

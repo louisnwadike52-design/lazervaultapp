@@ -58,13 +58,14 @@ class _EventsScreenState extends State<EventsScreen> {
   /// Every load goes through here so the host filter cannot be dropped by one
   /// call site — the bug this shape exists to prevent is a "load more" that
   /// silently returns the whole catalogue.
-  void _load({int page = 1}) {
+  void _load({int page = 1, bool silent = false}) {
     context.read<TicketingCubit>().loadEvents(
           search: _query,
           page: page,
           organiser: widget.organiser.trim(),
           category: _category ?? '',
           state: _state ?? '',
+          silent: silent,
         );
   }
 
@@ -268,7 +269,16 @@ class _EventsScreenState extends State<EventsScreen> {
               // purple CTA. Same inheritance that made the app bars disappear; a
               // filled control has to state both halves of its own contrast.
               foregroundColor: TicketingTheme.onBar,
-              onPressed: () => Get.toNamed(AppRoutes.ticketingCreate),
+              onPressed: () async {
+                // Returning from the create flow — finished or backed out —
+                // silently re-fetches page 1 so a just-created event shows
+                // without a pull-to-refresh. _load → loadEvents only renders a
+                // spinner on an EMPTY list, so with events already on screen
+                // this is a background swap, not a loading state.
+                await Get.toNamed(AppRoutes.ticketingCreate);
+                if (!mounted) return;
+                _load(silent: true);
+              },
               icon: const Icon(Icons.add),
               label: Text('Create event',
                   style: GoogleFonts.inter(fontWeight: FontWeight.w600)),

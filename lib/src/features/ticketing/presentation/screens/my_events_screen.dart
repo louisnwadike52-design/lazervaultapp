@@ -47,7 +47,18 @@ class _MyEventsScreenState extends State<MyEventsScreen> {
         // purple CTA. Same inheritance that made the app bars disappear; a
         // filled control has to state both halves of its own contrast.
         foregroundColor: TicketingTheme.onBar,
-        onPressed: () => Get.toNamed(AppRoutes.ticketingCreate),
+        onPressed: () async {
+          // When the organiser returns from the create flow — whether it
+          // finished or they tapped back — silently re-fetch so a just-created
+          // event appears without a pull-to-refresh. loadMyEvents(silent: true)
+          // keeps the current list on screen and swaps in the result, so this
+          // is a background refresh, not a loading state. Capture the cubit
+          // before the await so no BuildContext is used across the async gap.
+          final cubit = context.read<TicketingCubit>();
+          await Get.toNamed(AppRoutes.ticketingCreate);
+          if (!mounted) return;
+          cubit.loadMyEvents(silent: true);
+        },
         icon: const Icon(Icons.add),
         label: Text('New event',
             style: GoogleFonts.inter(fontWeight: FontWeight.w600)),
