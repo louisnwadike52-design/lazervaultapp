@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
@@ -45,9 +46,17 @@ class _CheckInScreenState extends State<CheckInScreen>
 
   bool _processing = false;
   bool _permanentlyDenied = false;
+  bool _torchOn = false;
   String? _cameraError;
   int _admitted = 0;
   _Outcome? _last;
+
+  Future<void> _toggleTorch() async {
+    try {
+      await _controller.toggleTorch();
+      if (mounted) setState(() => _torchOn = !_torchOn);
+    } catch (_) {/* device without a torch — ignore */}
+  }
 
   @override
   void initState() {
@@ -108,6 +117,10 @@ class _CheckInScreenState extends State<CheckInScreen>
       final resp = await serviceLocator<TicketingRepository>()
           .checkIn(eventId: widget.eventId, code: code);
       if (!mounted) return;
+      // DOOR FEEDBACK WITHOUT LOOKING. A steward at a loud, dim gate is watching
+      // the crowd, not the screen — a distinct buzz tells admit from reject.
+      HapticFeedback.mediumImpact();
+      if (!resp.admitted) HapticFeedback.heavyImpact();
       setState(() {
         if (resp.admitted) _admitted++;
         _last = _Outcome(
@@ -123,6 +136,7 @@ class _CheckInScreenState extends State<CheckInScreen>
       });
     } catch (e) {
       if (!mounted) return;
+      HapticFeedback.heavyImpact();
       setState(() => _last = _Outcome(
             admitted: false,
             title: 'Not admitted',
@@ -149,6 +163,14 @@ class _CheckInScreenState extends State<CheckInScreen>
             style: GoogleFonts.inter(
                 fontSize: 18.sp, fontWeight: FontWeight.w700)),
         actions: [
+          if (_cameraError == null)
+            IconButton(
+              tooltip: _torchOn ? 'Torch off' : 'Torch on',
+              icon: Icon(_torchOn ? Icons.flash_on : Icons.flash_off,
+                  color:
+                      _torchOn ? TicketingTheme.cta : TicketingTheme.onBar),
+              onPressed: _toggleTorch,
+            ),
           Padding(
             padding: EdgeInsets.only(right: 16.w),
             child: Center(

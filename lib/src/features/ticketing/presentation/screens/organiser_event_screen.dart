@@ -559,6 +559,32 @@ class _DoorCard extends StatelessWidget {
                 fontSize: 11.sp, color: TicketingTheme.textMuted),
           ),
           SizedBox(height: 12.h),
+          // PRIMARY DOOR ACTION. Scanning was only a small app-bar icon, so an
+          // organiser could not find how to check people in — this is the
+          // obvious, labelled entry to the scanner.
+          SizedBox(
+            width: double.infinity,
+            height: 48.h,
+            child: ElevatedButton.icon(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: TicketingTheme.cta,
+                elevation: 0,
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12.r)),
+              ),
+              onPressed: () => Get.toNamed(
+                AppRoutes.ticketingCheckIn.replaceFirst(':eventId', eventId),
+              ),
+              icon: const Icon(Icons.qr_code_scanner,
+                  size: 18, color: Colors.white),
+              label: Text('Scan tickets at the door',
+                  style: GoogleFonts.inter(
+                      fontSize: 14.sp,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.white)),
+            ),
+          ),
+          SizedBox(height: 10.h),
           SizedBox(
             width: double.infinity,
             height: 44.h,
