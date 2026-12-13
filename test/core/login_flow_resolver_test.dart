@@ -298,14 +298,17 @@ void main() {
   // in phone_passcode mode. With `auth_mode` set to email_password — an admin
   // switch — leaving a resumed signup landed the user on a phone+passcode
   // login their account cannot use. It now uses freshLoginEntry.
-  group('freshLoginEntry follows the configured mode', () {
-    test('phone_passcode mode → the full phone + passcode login', () async {
-      await LoginFlowResolver.setExplicit(_phone);
+  group('freshLoginEntry follows the PLATFORM mode', () {
+    // DECISION CHANGE: freshLoginEntry (and loginEntry) now follow the PLATFORM
+    // auth_mode, not the per-account flow — a stale per-device email preference
+    // must not land a deep link on email while the platform is phone+passcode.
+    test('phone_passcode platform → the full phone + passcode login', () async {
+      await FeatureFlags.setAuthenticationMode(_phone);
       expect(AppRoutes.freshLoginEntry, AppRoutes.phonePasscodeLogin);
     });
 
-    test('email_password mode → the email sign-in', () async {
-      await LoginFlowResolver.setExplicit(_email);
+    test('email_password platform → the email sign-in', () async {
+      await FeatureFlags.setAuthenticationMode(_email);
       expect(AppRoutes.freshLoginEntry, AppRoutes.emailSignIn);
     });
 

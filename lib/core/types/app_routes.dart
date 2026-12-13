@@ -317,22 +317,27 @@ abstract class AppRoutes {
   static String get signupEntry =>
       FeatureFlags.isPhonePasscodeMode ? phoneEntry : signUp;
 
-  /// Login entry for a RETURNING/logged-out user with a cached identity, driven by
-  /// the canonical [FeatureFlags.loginFlow]. email_password → emailSignIn;
-  /// otherwise the shared passcode LOCK screen (phone AND email-passcode accounts
-  /// use it). NOTE: for a fresh install (no cached user) prefer [freshLoginEntry]
-  /// or `LoginFlowResolver.resolveLoginRoute()` — the passcode lock is a dead-end
-  /// without a cached identity.
+  /// Login entry for a RETURNING/logged-out user with a cached identity.
+  ///
+  /// DRIVEN BY THE PLATFORM MODE ([FeatureFlags.isPhonePasscodeMode]), NOT the
+  /// per-account [FeatureFlags.loginFlow]. Product directive: a deep link (or any
+  /// auth entry) must never land on the email+password screen while the platform
+  /// is phone+passcode — it goes to the passcode LOCK, which serves phone AND
+  /// email accounts (an email account with no passcode reaches its own screen via
+  /// the lock's "Forgot passcode?" → email, and "Switch user" → email). This is a
+  /// deliberate change from the old per-account routing, which dragged a stale
+  /// `effective_login_method=email_password` (it survives logout) onto the email
+  /// screen for deep links on a phone+passcode platform. Only a platform genuinely
+  /// in email mode routes to [emailSignIn] here.
   static String get loginEntry =>
-      FeatureFlags.isEmailPasswordLogin ? emailSignIn : passcodeLogin;
+      FeatureFlags.isPhonePasscodeMode ? passcodeLogin : emailSignIn;
 
-  /// Login entry for a FRESH install / no cached user. email_password → emailSignIn
-  /// (handles fresh + returning); otherwise the full phone+passcode LOGIN screen
-  /// ([phonePasscodeLogin]) so the user can enter phone + passcode — NOT the
-  /// passcode lock. Sync (mode-only); use `LoginFlowResolver.resolveLoginRoute()`
-  /// when you also want to honour a cached returning user.
+  /// Login entry for a FRESH install / no cached user. Platform-driven, same rule
+  /// as [loginEntry]: phone+passcode platform → the full phone+passcode LOGIN
+  /// screen ([phonePasscodeLogin], phone + passcode, NOT the lock); only a genuine
+  /// email-mode platform → [emailSignIn].
   static String get freshLoginEntry =>
-      FeatureFlags.isEmailPasswordLogin ? emailSignIn : phonePasscodeLogin;
+      FeatureFlags.isPhonePasscodeMode ? phonePasscodeLogin : emailSignIn;
 
   static const String passcodeSetup = '/auth/passcode-setup';
   static const String transactionPinSetup = '/auth/transaction-pin-setup';

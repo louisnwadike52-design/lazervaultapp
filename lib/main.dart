@@ -720,8 +720,18 @@ Future<String> _determineInitialRoute() async {
         ((storedEmail != null && storedEmail.isNotEmpty) ||
             (storedPhone != null && storedPhone.isNotEmpty) ||
             (userId != null && userId.isNotEmpty))) {
-      print('🔐 User forced email+password login → email sign-in');
-      return AppRoutes.emailSignIn;
+      // PLATFORM FIRST (product directive): an explicit email preference is
+      // honoured only when the platform is actually in email mode. On a
+      // phone+passcode platform a deep link / cold start must land on the
+      // passcode screen, never email — email stays reachable from the lock's
+      // "Forgot passcode?" (password accounts) / "Switch user". This stops a
+      // stale email preference dragging event deep links onto email/password.
+      if (!FeatureFlags.isPhonePasscodeMode) {
+        print('🔐 Email-mode platform + email preference → email sign-in');
+        return AppRoutes.emailSignIn;
+      }
+      print('🔐 Phone+passcode platform → passcode screen (returning user)');
+      return AppRoutes.passcodeLogin;
     }
     // Symmetric branch: an explicit phone+passcode preference routes to the
     // passcode login screen (the backend guarantees a passcode exists before it

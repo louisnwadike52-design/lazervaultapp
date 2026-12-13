@@ -57,14 +57,19 @@ void main() {
   group('routing reads the resolver, never a hardcoded screen', () {
     final routes = read('lib/core/types/app_routes.dart');
 
-    test('both login entries branch on the resolved flow', () {
+    test('both login entries branch on the PLATFORM mode, never per-account', () {
+      // DECISION CHANGE: the login landing follows the platform mode, not the
+      // per-account resolved flow. `effective_login_method` survives logout, so
+      // the old per-account branch dragged event deep links onto email/password
+      // on a phone+passcode platform. Email stays reachable from the passcode
+      // lock ("Forgot passcode?" / "Switch user"), just not as the landing.
       expect(
           has(routes,
-              'FeatureFlags.isEmailPasswordLogin ? emailSignIn : passcodeLogin'),
+              'FeatureFlags.isPhonePasscodeMode ? passcodeLogin : emailSignIn'),
           isTrue);
       expect(
           has(routes,
-              'FeatureFlags.isEmailPasswordLogin ? emailSignIn : phonePasscodeLogin'),
+              'FeatureFlags.isPhonePasscodeMode ? phonePasscodeLogin : emailSignIn'),
           isTrue);
     });
 

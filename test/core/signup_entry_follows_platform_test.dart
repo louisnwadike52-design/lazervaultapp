@@ -74,16 +74,21 @@ void main() {
     });
   });
 
-  group('login still honours the account it remembers', () {
-    test('a cached email user comes back to the email screen', () async {
-      // The other half of the contract: fixing signup must not drag existing
-      // email accounts onto a passcode screen they have no passcode for.
+  group('login follows the PLATFORM, not a stale per-account flow', () {
+    test('a cached email flow on a phone+passcode platform goes to passcode',
+        () async {
+      // DECISION CHANGE (product directive): a deep link / auth entry must NEVER
+      // land on the email screen while the platform is phone+passcode, even for a
+      // cached email flow — `effective_login_method` survives logout, so honouring
+      // it dragged event deep links onto email/password. The passcode lock still
+      // serves an email account via "Forgot passcode?" (password recovery) and
+      // "Switch user", so email login is reachable, just not the default landing.
       await prime(
         platformMode: FeatureFlags.authModePhonePasscode,
         cachedUserFlow: FeatureFlags.authModeEmailPassword,
       );
-      expect(AppRoutes.loginEntry, AppRoutes.emailSignIn);
-      expect(AppRoutes.freshLoginEntry, AppRoutes.emailSignIn);
+      expect(AppRoutes.loginEntry, AppRoutes.passcodeLogin);
+      expect(AppRoutes.freshLoginEntry, AppRoutes.phonePasscodeLogin);
     });
 
     test('a cached phone user keeps the passcode screens', () async {
