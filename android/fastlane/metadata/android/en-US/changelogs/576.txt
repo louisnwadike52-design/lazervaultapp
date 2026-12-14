@@ -1,0 +1,9 @@
+Improvements and fixes:
+
+• Event tickets: share an event to the web, where anyone can buy a ticket and pay by bank transfer — no app needed. Or share it to open straight in the app.
+
+• Event tickets: make an event public or private. A private event is reachable only by its link or a short code you can copy and share.
+
+• Event tickets: find an event quickly by typing its code.
+
+Thank you for using Lazervault.
