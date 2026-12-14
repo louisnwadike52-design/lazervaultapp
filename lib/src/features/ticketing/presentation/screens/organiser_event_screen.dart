@@ -45,13 +45,26 @@ class _OrganiserEventScreenState extends State<OrganiserEventScreen> {
     context.read<TicketingCubit>().loadEarnings(widget.eventId);
   }
 
-  Future<void> _confirmCancel() async {
+  // Shows the IMPACT before cancelling (how many buyers, how much goes back),
+  // because cancelling moves real money: every buyer is refunded automatically —
+  // to their Lazervault wallet, or to the bank account they paid from on the web.
+  Future<void> _confirmCancel(
+    int ticketsSold,
+    int grossMinor,
+    int refundedMinor,
+    String currency,
+  ) async {
+    final refundable = grossMinor - refundedMinor;
+    final sold = ticketsSold == 1 ? '1 ticket' : '$ticketsSold tickets';
     final go = await showServerRefusal(
       context,
       title: 'Cancel this event?',
-      message: 'Every buyer is refunded automatically from the ticket pool, '
-          'and the event stops selling immediately. This cannot be undone.',
-      actionLabel: 'Cancel the event',
+      message: ticketsSold > 0
+          ? 'This refunds all $sold — ${ticketMoney(refundable, currency)} — back to every '
+              'buyer automatically: to their Lazervault wallet, or to the bank they paid from on '
+              'the web. It stops selling immediately and cannot be undone.'
+          : 'No tickets have sold yet. This stops selling immediately and cannot be undone.',
+      actionLabel: ticketsSold > 0 ? 'Cancel & refund everyone' : 'Cancel the event',
       dismissLabel: 'Keep it',
       tone: ServerRefusalTone.refusal,
     );
@@ -259,7 +272,12 @@ class _OrganiserEventScreenState extends State<OrganiserEventScreen> {
             onWithdraw: () =>
                 context.read<TicketingCubit>().withdraw(widget.eventId),
             onCloseSales: _confirmCloseSales,
-            onCancel: _confirmCancel,
+            onCancel: () => _confirmCancel(
+              state.earnings.ticketsSold,
+              state.earnings.grossCollectedMinor.toInt(),
+              state.earnings.refundedMinor.toInt(),
+              state.earnings.currency,
+            ),
           );
         },
       ),
