@@ -70,6 +70,11 @@ class CreateEventFormCubit extends Cubit<CreateEventFormState> {
   /// would simply be two different things called the same word.
   String? stateSlug;
 
+  /// "public" (discoverable, default) or "private" (hidden from the catalogue,
+  /// reached only by link or share code). Defaults to public so an organiser
+  /// who never touches the toggle advertises their event.
+  String visibility = 'public';
+
   DateTime? eventAt;
   DateTime? salesCloseAt;
 
@@ -135,6 +140,12 @@ class CreateEventFormCubit extends Cubit<CreateEventFormState> {
 
   void setStateSlug(String slug) {
     stateSlug = slug;
+    error = null;
+    _touch();
+  }
+
+  void setVisibility(String v) {
+    visibility = v == 'private' ? 'private' : 'public';
     error = null;
     _touch();
   }

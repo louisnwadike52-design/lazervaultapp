@@ -134,6 +134,8 @@ class TicketEvent extends $pb.GeneratedMessage {
         organiserSocials,
     $core.String? category,
     $core.String? state,
+    $core.String? visibility,
+    $core.String? shareCode,
   }) {
     final result = create();
     if (id != null) result.id = id;
@@ -166,6 +168,8 @@ class TicketEvent extends $pb.GeneratedMessage {
       result.organiserSocials.addEntries(organiserSocials);
     if (category != null) result.category = category;
     if (state != null) result.state = state;
+    if (visibility != null) result.visibility = visibility;
+    if (shareCode != null) result.shareCode = shareCode;
     return result;
   }
 
@@ -228,6 +232,8 @@ class TicketEvent extends $pb.GeneratedMessage {
         packageName: const $pb.PackageName('pb'))
     ..aOS(28, _omitFieldNames ? '' : 'category')
     ..aOS(29, _omitFieldNames ? '' : 'state')
+    ..aOS(30, _omitFieldNames ? '' : 'visibility')
+    ..aOS(31, _omitFieldNames ? '' : 'shareCode')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -531,6 +537,28 @@ class TicketEvent extends $pb.GeneratedMessage {
   $core.bool hasState() => $_has(27);
   @$pb.TagNumber(29)
   void clearState() => $_clearField(29);
+
+  /// Public/private + a shareable event code. Field numbers 30/31 MUST match
+  /// financial-products' copy — the proxy maps by number and a drift is silently
+  /// dropped. A private event is hidden from the discover list and reached only
+  /// by link or share_code; empty visibility = public.
+  @$pb.TagNumber(30)
+  $core.String get visibility => $_getSZ(28);
+  @$pb.TagNumber(30)
+  set visibility($core.String value) => $_setString(28, value);
+  @$pb.TagNumber(30)
+  $core.bool hasVisibility() => $_has(28);
+  @$pb.TagNumber(30)
+  void clearVisibility() => $_clearField(30);
+
+  @$pb.TagNumber(31)
+  $core.String get shareCode => $_getSZ(29);
+  @$pb.TagNumber(31)
+  set shareCode($core.String value) => $_setString(29, value);
+  @$pb.TagNumber(31)
+  $core.bool hasShareCode() => $_has(29);
+  @$pb.TagNumber(31)
+  void clearShareCode() => $_clearField(31);
 }
 
 /// Paging is page/size, not limit/offset, matching this service's other read
@@ -756,9 +784,11 @@ class ListTicketEventsResponse extends $pb.GeneratedMessage {
 class GetTicketEventRequest extends $pb.GeneratedMessage {
   factory GetTicketEventRequest({
     $core.String? eventId,
+    $core.String? shareCode,
   }) {
     final result = create();
     if (eventId != null) result.eventId = eventId;
+    if (shareCode != null) result.shareCode = shareCode;
     return result;
   }
 
@@ -776,6 +806,7 @@ class GetTicketEventRequest extends $pb.GeneratedMessage {
       package: const $pb.PackageName(_omitMessageNames ? '' : 'pb'),
       createEmptyInstance: create)
     ..aOS(1, _omitFieldNames ? '' : 'eventId')
+    ..aOS(2, _omitFieldNames ? '' : 'shareCode')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -809,6 +840,17 @@ class GetTicketEventRequest extends $pb.GeneratedMessage {
   $core.bool hasEventId() => $_has(0);
   @$pb.TagNumber(1)
   void clearEventId() => $_clearField(1);
+
+  /// Look up by SHARE CODE instead of id (landing code search / private link).
+  /// Exactly one of event_id / share_code is set. Number 2 matches the service.
+  @$pb.TagNumber(2)
+  $core.String get shareCode => $_getSZ(1);
+  @$pb.TagNumber(2)
+  set shareCode($core.String value) => $_setString(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasShareCode() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearShareCode() => $_clearField(2);
 }
 
 class GetTicketEventResponse extends $pb.GeneratedMessage {
@@ -1463,6 +1505,7 @@ class CreateTicketEventRequest extends $pb.GeneratedMessage {
         organiserSocials,
     $core.String? category,
     $core.String? state,
+    $core.String? visibility,
   }) {
     final result = create();
     if (organiserUserId != null) result.organiserUserId = organiserUserId;
@@ -1482,6 +1525,7 @@ class CreateTicketEventRequest extends $pb.GeneratedMessage {
       result.organiserSocials.addEntries(organiserSocials);
     if (category != null) result.category = category;
     if (state != null) result.state = state;
+    if (visibility != null) result.visibility = visibility;
     return result;
   }
 
@@ -1526,6 +1570,7 @@ class CreateTicketEventRequest extends $pb.GeneratedMessage {
         packageName: const $pb.PackageName('pb'))
     ..aOS(16, _omitFieldNames ? '' : 'category')
     ..aOS(17, _omitFieldNames ? '' : 'state')
+    ..aOS(18, _omitFieldNames ? '' : 'visibility')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -1700,6 +1745,16 @@ class CreateTicketEventRequest extends $pb.GeneratedMessage {
   $core.bool hasState() => $_has(15);
   @$pb.TagNumber(17)
   void clearState() => $_clearField(17);
+
+  /// "public" (default) | "private". Number 18 matches the service.
+  @$pb.TagNumber(18)
+  $core.String get visibility => $_getSZ(16);
+  @$pb.TagNumber(18)
+  set visibility($core.String value) => $_setString(16, value);
+  @$pb.TagNumber(18)
+  $core.bool hasVisibility() => $_has(16);
+  @$pb.TagNumber(18)
+  void clearVisibility() => $_clearField(18);
 }
 
 class CreateTicketEventResponse extends $pb.GeneratedMessage {
@@ -1835,6 +1890,8 @@ class UpdateTicketEventRequest extends $pb.GeneratedMessage {
     $core.bool? updateCategory,
     $core.String? state,
     $core.bool? updateState,
+    $core.String? visibility,
+    $core.bool? updateVisibility,
   }) {
     final result = create();
     if (eventId != null) result.eventId = eventId;
@@ -1871,6 +1928,8 @@ class UpdateTicketEventRequest extends $pb.GeneratedMessage {
     if (updateCategory != null) result.updateCategory = updateCategory;
     if (state != null) result.state = state;
     if (updateState != null) result.updateState = updateState;
+    if (visibility != null) result.visibility = visibility;
+    if (updateVisibility != null) result.updateVisibility = updateVisibility;
     return result;
   }
 
@@ -1929,6 +1988,8 @@ class UpdateTicketEventRequest extends $pb.GeneratedMessage {
     ..aOB(29, _omitFieldNames ? '' : 'updateCategory')
     ..aOS(30, _omitFieldNames ? '' : 'state')
     ..aOB(31, _omitFieldNames ? '' : 'updateState')
+    ..aOS(32, _omitFieldNames ? '' : 'visibility')
+    ..aOB(33, _omitFieldNames ? '' : 'updateVisibility')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -2242,6 +2303,25 @@ class UpdateTicketEventRequest extends $pb.GeneratedMessage {
   $core.bool hasUpdateState() => $_has(29);
   @$pb.TagNumber(31)
   void clearUpdateState() => $_clearField(31);
+
+  /// Visibility edit (public/private). Numbers 32/33 match the service.
+  @$pb.TagNumber(32)
+  $core.String get visibility => $_getSZ(30);
+  @$pb.TagNumber(32)
+  set visibility($core.String value) => $_setString(30, value);
+  @$pb.TagNumber(32)
+  $core.bool hasVisibility() => $_has(30);
+  @$pb.TagNumber(32)
+  void clearVisibility() => $_clearField(32);
+
+  @$pb.TagNumber(33)
+  $core.bool get updateVisibility => $_getBF(31);
+  @$pb.TagNumber(33)
+  set updateVisibility($core.bool value) => $_setBool(31, value);
+  @$pb.TagNumber(33)
+  $core.bool hasUpdateVisibility() => $_has(31);
+  @$pb.TagNumber(33)
+  void clearUpdateVisibility() => $_clearField(33);
 }
 
 class UpdateTicketEventResponse extends $pb.GeneratedMessage {

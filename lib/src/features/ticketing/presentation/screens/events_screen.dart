@@ -4,8 +4,10 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:lazervault/core/types/app_routes.dart';
+import 'package:lazervault/core/services/injection_container.dart';
 import 'package:lazervault/src/generated/ticketing.pb.dart' as tk;
 
+import '../../data/ticketing_repository.dart';
 import '../cubit/ticketing_cubit.dart';
 import '../cubit/ticketing_state.dart';
 import '../widgets/event_axis_field.dart';
@@ -67,6 +69,53 @@ class _EventsScreenState extends State<EventsScreen> {
           state: _state ?? '',
           silent: silent,
         );
+  }
+
+  /// "I was given a code." Opens an event (public OR private) by its share code,
+  /// the way someone reaches a private event the catalogue never listed.
+  Future<void> _openByCode() async {
+    final controller = TextEditingController();
+    final code = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: TicketingTheme.card,
+        title: Text('Open with a code',
+            style: GoogleFonts.inter(
+                fontWeight: FontWeight.w700, color: Colors.white)),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          textCapitalization: TextCapitalization.characters,
+          style: GoogleFonts.robotoMono(color: Colors.white, fontSize: 16.sp),
+          decoration: InputDecoration(
+            hintText: 'Event code',
+            hintStyle: GoogleFonts.inter(color: TicketingTheme.textMuted),
+          ),
+          onSubmitted: (v) => Navigator.of(ctx).pop(v.trim()),
+        ),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.of(ctx).pop(),
+              child: const Text('Cancel')),
+          TextButton(
+              onPressed: () => Navigator.of(ctx).pop(controller.text.trim()),
+              child: const Text('Open')),
+        ],
+      ),
+    );
+    controller.dispose();
+    if (code == null || code.isEmpty || !mounted) return;
+    try {
+      final resp =
+          await serviceLocator<TicketingRepository>().getEventByCode(code);
+      if (!mounted) return;
+      Get.toNamed(
+          AppRoutes.ticketingDetail.replaceFirst(':eventId', resp.event.id));
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('No event found for the code “$code”.')));
+    }
   }
 
   @override
@@ -245,6 +294,11 @@ class _EventsScreenState extends State<EventsScreen> {
             style: GoogleFonts.inter(
                 fontSize: 18.sp, fontWeight: FontWeight.w700)),
         actions: [
+          IconButton(
+            tooltip: 'Open with a code',
+            icon: const Icon(Icons.vpn_key_outlined),
+            onPressed: _openByCode,
+          ),
           IconButton(
             tooltip: 'My tickets',
             icon: const Icon(Icons.confirmation_num_outlined),

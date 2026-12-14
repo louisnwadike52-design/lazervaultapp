@@ -216,6 +216,62 @@ class _Body extends StatelessWidget {
                 ? '${e.remaining} of ${e.capacity} tickets left'
                 : '${e.ticketsSold} sold · unlimited capacity',
           ),
+          // The copyable share code. Tap to copy — this is how an organiser hands
+          // a private event to the people they want, and how anyone who was given
+          // the code opens it from the landing search. A private event wears a
+          // badge so the organiser knows it is not in the public list.
+          if (e.shareCode.isNotEmpty)
+            InkWell(
+              onTap: () {
+                Clipboard.setData(ClipboardData(text: e.shareCode));
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text('Code ${e.shareCode} copied')),
+                );
+              },
+              child: Padding(
+                padding: EdgeInsets.symmetric(vertical: 6.h),
+                child: Row(
+                  children: [
+                    Icon(
+                        e.visibility == 'private'
+                            ? Icons.lock_outline
+                            : Icons.vpn_key_outlined,
+                        size: 16.sp,
+                        color: TicketingTheme.textSecondary),
+                    SizedBox(width: 10.w),
+                    Text('Code ',
+                        style: GoogleFonts.inter(
+                            fontSize: 14.sp,
+                            color: TicketingTheme.textSecondary)),
+                    Text(e.shareCode,
+                        style: GoogleFonts.robotoMono(
+                            fontSize: 14.sp,
+                            fontWeight: FontWeight.w700,
+                            color: Colors.white)),
+                    SizedBox(width: 8.w),
+                    Icon(Icons.copy,
+                        size: 14.sp, color: TicketingTheme.textMuted),
+                    if (e.visibility == 'private') ...[
+                      const Spacer(),
+                      Container(
+                        padding: EdgeInsets.symmetric(
+                            horizontal: 8.w, vertical: 3.h),
+                        decoration: BoxDecoration(
+                          color: TicketingTheme.card,
+                          borderRadius: BorderRadius.circular(20.r),
+                          border: Border.all(color: TicketingTheme.border),
+                        ),
+                        child: Text('Private',
+                            style: GoogleFonts.inter(
+                                fontSize: 10.sp,
+                                fontWeight: FontWeight.w600,
+                                color: TicketingTheme.textSecondary)),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ),
           if (e.description.isNotEmpty) ...[
             SizedBox(height: 16.h),
             Text(e.description,

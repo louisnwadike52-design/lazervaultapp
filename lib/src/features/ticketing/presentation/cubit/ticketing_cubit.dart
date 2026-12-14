@@ -255,6 +255,9 @@ class TicketingCubit extends Cubit<TicketingState> {
     /// "not yet".
     String category = '',
     String state = '',
+
+    /// "public" (default) or "private". Empty leaves the server default.
+    String visibility = '',
   }) async {
     if (isClosed) return;
     emit(const TicketingLoading());
@@ -274,6 +277,7 @@ class TicketingCubit extends Cubit<TicketingState> {
         organiserName: organiserName,
         category: category,
         state: state,
+        visibility: visibility,
         organiserSocials: organiserSocials,
       );
       if (isClosed) return;

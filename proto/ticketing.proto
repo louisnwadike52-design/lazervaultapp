@@ -155,6 +155,13 @@ message TicketEvent {
   string category = 28;
 
   string state = 29;
+
+  // Public/private + a shareable event code. Field numbers 30/31 MUST match
+  // financial-products' copy — the proxy maps by number and a drift is silently
+  // dropped. A private event is hidden from the discover list and reached only
+  // by link or share_code; empty visibility = public.
+  string visibility = 30; // "public" | "private"
+  string share_code = 31;
 }
 
 // ── READS ─────────────────────────────────────────────────────────────────
@@ -191,6 +198,9 @@ message ListTicketEventsResponse {
 
 message GetTicketEventRequest {
   string event_id = 1;
+  // Look up by SHARE CODE instead of id (landing code search / private link).
+  // Exactly one of event_id / share_code is set. Number 2 matches the service.
+  string share_code = 2;
 }
 message GetTicketEventResponse {
   TicketEvent event = 1;
@@ -282,6 +292,9 @@ message CreateTicketEventRequest {
   string category = 16;
 
   string state = 17;
+
+  // "public" (default) | "private". Number 18 matches the service.
+  string visibility = 18;
 }
 message CreateTicketEventResponse {
   TicketEvent event = 1;
@@ -358,6 +371,10 @@ message UpdateTicketEventRequest {
   bool update_category = 29;
   string state = 30;
   bool update_state = 31;
+
+  // Visibility edit (public/private). Numbers 32/33 match the service.
+  string visibility = 32; // "public" | "private"
+  bool update_visibility = 33;
 }
 message UpdateTicketEventResponse {
   TicketEvent event = 1;

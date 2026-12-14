@@ -71,6 +71,16 @@ class EventDetailsStep extends StatelessWidget {
             onUnavailable: () => form.setError(
                 'Still loading the state list. Try again in a moment.'),
           ),
+          // WHO CAN FIND IT. Public events appear in the discover list; a private
+          // event is hidden there and opened only by its link or the share code
+          // shown on the organiser screen once it is created.
+          Padding(
+            padding: EdgeInsets.only(bottom: 16.h),
+            child: _VisibilityToggle(
+              value: form.visibility,
+              onChanged: form.setVisibility,
+            ),
+          ),
           Padding(
             padding: EdgeInsets.only(bottom: 16.h),
             child: EventTextField(
@@ -193,6 +203,89 @@ class _FlyerPicker extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// PUBLIC vs PRIVATE as two tappable halves, with a sub-line explaining what the
+/// current choice means. Public (globe) is the default; private (lock) is
+/// link/code only.
+class _VisibilityToggle extends StatelessWidget {
+  const _VisibilityToggle({required this.value, required this.onChanged});
+  final String value;
+  final ValueChanged<String> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final isPrivate = value == 'private';
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('Who can find it',
+            style: GoogleFonts.inter(
+                fontSize: 13.sp,
+                fontWeight: FontWeight.w600,
+                color: TicketingTheme.textSecondary)),
+        SizedBox(height: 8.h),
+        Container(
+          decoration: BoxDecoration(
+            color: TicketingTheme.card,
+            borderRadius: BorderRadius.circular(12.r),
+            border: Border.all(color: TicketingTheme.border),
+          ),
+          child: Row(
+            children: [
+              _half(!isPrivate, Icons.public, 'Public',
+                  () => onChanged('public')),
+              _half(isPrivate, Icons.lock_outline, 'Private',
+                  () => onChanged('private')),
+            ],
+          ),
+        ),
+        SizedBox(height: 6.h),
+        Text(
+          isPrivate
+              ? 'Hidden from the events list. Share the link or the code with '
+                  'the people you want to attend.'
+              : 'Shown in the events list so anyone can discover it.',
+          style: GoogleFonts.inter(
+              fontSize: 11.sp, color: TicketingTheme.textMuted),
+        ),
+      ],
+    );
+  }
+
+  Widget _half(bool selected, IconData icon, String label, VoidCallback onTap) {
+    return Expanded(
+      child: GestureDetector(
+        onTap: onTap,
+        behavior: HitTestBehavior.opaque,
+        child: Container(
+          margin: EdgeInsets.all(4.r),
+          padding: EdgeInsets.symmetric(vertical: 10.h),
+          decoration: BoxDecoration(
+            color: selected ? TicketingTheme.cta : Colors.transparent,
+            borderRadius: BorderRadius.circular(9.r),
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(icon,
+                  size: 16.sp,
+                  color:
+                      selected ? Colors.white : TicketingTheme.textSecondary),
+              SizedBox(width: 6.w),
+              Text(label,
+                  style: GoogleFonts.inter(
+                      fontSize: 13.sp,
+                      fontWeight: FontWeight.w600,
+                      color: selected
+                          ? Colors.white
+                          : TicketingTheme.textSecondary)),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

@@ -84,6 +84,17 @@ class TicketingRepository {
     );
   }
 
+  /// Look up one event by its SHARE CODE — how a code copied from an organiser
+  /// (or a private-event link) opens the event from the landing search. A bad
+  /// code is the same not-found a bad id gets, so a private event can't be
+  /// probed by guessing.
+  Future<tk.GetTicketEventResponse> getEventByCode(String code) async {
+    return _client.getTicketEvent(
+      tk.GetTicketEventRequest(shareCode: code.trim()),
+      options: await _callOptions.withAuth(),
+    );
+  }
+
   /// Buys [quantity] tickets.
   ///
   /// [idempotencyKey] IS REQUIRED AND MUST BE STABLE ACROSS RETRIES — it is
@@ -153,6 +164,7 @@ class TicketingRepository {
     Map<String, String> organiserSocials = const {},
     String category = '',
     String state = '',
+    String visibility = '',
   }) async {
     final req = tk.CreateTicketEventRequest(
       title: title,
@@ -195,6 +207,10 @@ class TicketingRepository {
     if (cat.isNotEmpty) req.category = cat;
     final st = state.trim();
     if (st.isNotEmpty) req.state = st;
+    // Public unless the organiser chose private. Empty = the server default
+    // (public), so an older flow that never sends this stays discoverable.
+    final vis = visibility.trim();
+    if (vis.isNotEmpty) req.visibility = vis;
     return _client.createTicketEvent(req,
         options: await _callOptions.withAuth());
   }
