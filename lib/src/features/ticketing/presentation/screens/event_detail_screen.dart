@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:share_plus/share_plus.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
@@ -8,7 +7,6 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:lazervault/src/generated/ticketing.pb.dart' as tk;
 
-import '../../data/event_share_service.dart';
 import '../cubit/ticketing_cubit.dart';
 import '../cubit/ticketing_state.dart';
 import 'package:lazervault/core/types/app_routes.dart';
@@ -16,6 +14,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../widgets/buy_tickets_sheet.dart';
 import '../widgets/event_flyer_viewer.dart';
+import '../widgets/event_share_sheet.dart';
 import '../widgets/ticket_money.dart';
 import '../widgets/ticketing_theme.dart';
 
@@ -95,17 +94,17 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
   }
 }
 
-/// Shares the event with its price and date attached.
+/// Opens the "share to app / share on the web" sheet for this event.
 ///
-/// A bare URL in a group chat gets ignored, so the message carries what the
-/// recipient needs to decide whether to tap. FALLS BACK TO THE CLIPBOARD: on
-/// a device with no share target, or when the sheet throws, leaving the user
-/// looking at a button that did nothing is the one outcome to avoid.
-Future<void> _shareEvent(BuildContext context, TicketEventDetail detail) async {
+/// Both routes carry the price and the date, because a bare URL in a group chat
+/// gets ignored. EventShareSheet owns the actual share and its clipboard
+/// fallback, so this is just the labels the recipient sees.
+Future<void> _shareEvent(BuildContext context, TicketEventDetail detail) {
   final e = detail.event;
-  final svc = EventShareService();
-  final message = svc.messageFor(
+  return EventShareSheet.open(
+    context,
     eventId: e.id,
+    shareCode: e.shareCode,
     title: e.title,
     whenLabel: e.hasEventAt()
         ? DateFormat('EEE d MMM y, h:mm a').format(e.eventAt.toDateTime())
@@ -113,27 +112,6 @@ Future<void> _shareEvent(BuildContext context, TicketEventDetail detail) async {
     venue: e.venue,
     priceLabel: ticketMoney(detail.buyerTotalPerTicketMinor, e.currency),
   );
-  final box = context.findRenderObject() as RenderBox?;
-  try {
-    await SharePlus.instance.share(ShareParams(
-      text: message,
-      subject: e.title,
-      // Anchors the iPad popover; without it the sheet anchors top-left.
-      sharePositionOrigin: (box != null && box.hasSize)
-          ? box.localToGlobal(Offset.zero) & box.size
-          : null,
-    ));
-  } catch (_) {
-    await Clipboard.setData(ClipboardData(text: message));
-    if (!context.mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('Event link copied',
-            style: GoogleFonts.inter(fontSize: 13.sp)),
-        backgroundColor: TicketingTheme.card,
-      ),
-    );
-  }
 }
 
 class _Body extends StatelessWidget {

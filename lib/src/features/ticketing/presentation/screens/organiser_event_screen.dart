@@ -14,6 +14,7 @@ import '../../data/ticketing_errors.dart';
 import '../../data/ticketing_repository.dart';
 import '../cubit/ticketing_cubit.dart';
 import '../cubit/ticketing_state.dart';
+import '../widgets/event_share_sheet.dart';
 import '../widgets/ticket_money.dart';
 import '../widgets/ticketing_theme.dart';
 
@@ -98,6 +99,43 @@ class _OrganiserEventScreenState extends State<OrganiserEventScreen> {
             style: GoogleFonts.inter(
                 fontSize: 18.sp, fontWeight: FontWeight.w700)),
         actions: [
+          IconButton(
+            tooltip: 'Share this event',
+            icon: const Icon(Icons.ios_share),
+            // The organiser is the one distributing the event, so sharing
+            // belongs here too. This screen holds EARNINGS, not the event, so
+            // the event is fetched first (like Edit) for the title, code, date
+            // and venue the share message carries.
+            onPressed: () async {
+              final repo = serviceLocator<TicketingRepository>();
+              try {
+                final resp = await repo.getEvent(widget.eventId);
+                if (!context.mounted) return;
+                final e = resp.event;
+                await EventShareSheet.open(
+                  context,
+                  eventId: e.id,
+                  shareCode: e.shareCode,
+                  title: e.title,
+                  whenLabel: e.hasEventAt()
+                      ? DateFormat('EEE d MMM y, h:mm a')
+                          .format(e.eventAt.toDateTime())
+                      : null,
+                  venue: e.venue,
+                  priceLabel:
+                      ticketMoney(e.unitPriceMinor.toInt(), e.currency),
+                );
+              } catch (e) {
+                if (!context.mounted) return;
+                await showServerRefusal(
+                  context,
+                  title: 'Could not open sharing',
+                  message: ticketError(e).message,
+                  tone: ServerRefusalTone.failure,
+                );
+              }
+            },
+          ),
           IconButton(
             tooltip: 'Edit this event',
             icon: const Icon(Icons.edit_outlined),

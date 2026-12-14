@@ -43,12 +43,43 @@ class EventShareService {
   /// it does for `/groups/<id>` → AppRoutes.groupAccount.
   String shareUrlFor(String eventId) => '$baseUrl/tickets/$eventId';
 
-  /// The message that travels with the link.
+  /// The web-checkout URL for [idOrShareCode] — where a recipient WITHOUT the
+  /// app buys the ticket and pays by bank transfer, no account needed.
+  ///
+  /// `/buy/`, NOT `/tickets/`. `/tickets/*` is claimed by the app's AppLinks /
+  /// Universal-Links config, so the OS intercepts it and opens the app — the
+  /// opposite of what "share to the web" means. `/buy/` is unclaimed, so a web
+  /// share stays on the web. It accepts the event id OR the short share code,
+  /// so a private event can be shared as its typeable code.
+  String buyUrlFor(String idOrShareCode) => '$baseUrl/buy/$idOrShareCode';
+
+  /// The message that travels with the APP (deep-link) share.
   ///
   /// Carries the price and the date because a bare URL in a group chat gets
   /// ignored — the recipient has to see what it is before they decide to tap.
   String messageFor({
     required String eventId,
+    required String title,
+    String? whenLabel,
+    String? venue,
+    String? priceLabel,
+  }) =>
+      _message(shareUrlFor(eventId),
+          title: title, whenLabel: whenLabel, venue: venue, priceLabel: priceLabel);
+
+  /// The message that travels with the WEB (buy-on-web) share.
+  String webMessageFor({
+    required String idOrShareCode,
+    required String title,
+    String? whenLabel,
+    String? venue,
+    String? priceLabel,
+  }) =>
+      _message(buyUrlFor(idOrShareCode),
+          title: title, whenLabel: whenLabel, venue: venue, priceLabel: priceLabel);
+
+  String _message(
+    String url, {
     required String title,
     String? whenLabel,
     String? venue,
@@ -60,6 +91,6 @@ class EventShareService {
     if (priceLabel != null && priceLabel.isNotEmpty) {
       parts.add('Tickets $priceLabel');
     }
-    return '${parts.join('\n')}\n\n${shareUrlFor(eventId)}';
+    return '${parts.join('\n')}\n\n$url';
   }
 }
