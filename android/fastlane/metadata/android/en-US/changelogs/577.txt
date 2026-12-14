@@ -1,0 +1,7 @@
+Improvements and fixes:
+
+• Event organisers: when you cancel an event, you now see exactly how many tickets will be refunded and the total amount going back to buyers before you confirm.
+
+• Web ticket buyers are refunded automatically to the bank account they paid from if an event is cancelled.
+
+Thank you for using Lazervault.
