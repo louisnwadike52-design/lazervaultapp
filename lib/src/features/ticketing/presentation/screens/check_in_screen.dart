@@ -36,9 +36,15 @@ class CheckInScreen extends StatefulWidget {
 class _CheckInScreenState extends State<CheckInScreen>
     with WidgetsBindingObserver {
   final MobileScannerController _controller = MobileScannerController(
-    // noDuplicates: a QR sitting in frame otherwise fires continuously, and
-    // every fire would be a server round-trip at a gate.
-    detectionSpeed: DetectionSpeed.noDuplicates,
+    // normal, NOT noDuplicates — with our own per-code cooldown below.
+    // noDuplicates dropped a SECOND attendee's code that arrived while the
+    // previous check-in was still in flight and then would not re-emit that
+    // code while it stayed in frame (only a different value reset it), so the
+    // second person was waved through on the first person's stale banner with
+    // no server call. normal keeps emitting, so a code dropped mid round-trip
+    // is retried the instant we are free; _recent stops the same ticket
+    // round-tripping on every camera frame.
+    detectionSpeed: DetectionSpeed.normal,
     facing: CameraFacing.back,
     torchEnabled: false,
   );
@@ -50,6 +56,12 @@ class _CheckInScreenState extends State<CheckInScreen>
   String? _cameraError;
   int _admitted = 0;
   _Outcome? _last;
+
+  // Per-code cooldown. A DIFFERENT code is always let through immediately; the
+  // same code is ignored for a few seconds so a ticket sitting in frame does
+  // not fire a server round-trip on every frame.
+  final Map<String, DateTime> _recent = {};
+  static const Duration _rescanCooldown = Duration(seconds: 4);
 
   Future<void> _toggleTorch() async {
     try {
@@ -63,6 +75,25 @@ class _CheckInScreenState extends State<CheckInScreen>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _initCamera();
+    // Seed the header from the AUTHORITATIVE door total, not from zero. The
+    // local tally alone reset on screen re-entry / app sleep and was per-device,
+    // so a steward who stepped away came back to "0 in" with the hall full, and
+    // two phones never agreed. GetEventEarnings.ticketsAdmitted is the real
+    // count across every gate; we seed from it and reconcile on resume.
+    // ignore: discarded_futures
+    _loadAdmittedCount();
+  }
+
+  Future<void> _loadAdmittedCount() async {
+    if (widget.eventId.isEmpty) return;
+    try {
+      final e =
+          await serviceLocator<TicketingRepository>().earnings(widget.eventId);
+      if (!mounted) return;
+      setState(() => _admitted = e.ticketsAdmitted);
+    } catch (_) {
+      // Best-effort: the header is informational, scanning works regardless.
+    }
   }
 
   Future<void> _initCamera() async {
@@ -89,6 +120,10 @@ class _CheckInScreenState extends State<CheckInScreen>
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
       _controller.start().ignore();
+      // Reconcile the header with the real total — other gates may have
+      // admitted people while this phone was asleep.
+      // ignore: discarded_futures
+      _loadAdmittedCount();
     } else if (state == AppLifecycleState.paused) {
       _controller.stop().ignore();
     }
@@ -106,13 +141,41 @@ class _CheckInScreenState extends State<CheckInScreen>
     if (_processing) return;
     final raw =
         capture.barcodes.isEmpty ? null : capture.barcodes.first.rawValue;
-    if (raw == null || raw.trim().isEmpty) return;
-    await _submit(raw.trim());
+    final code = raw?.trim();
+    if (code == null || code.isEmpty) return;
+    // We dedupe ourselves (see the controller note): a DIFFERENT code always
+    // goes through at once; the same code is held off briefly so a ticket in
+    // frame does not round-trip every frame. A code dropped because we were
+    // mid-check (not recorded here) re-emits under `normal` and goes through
+    // the instant we are free.
+    final now = DateTime.now();
+    _recent.removeWhere((_, t) => now.difference(t) > _rescanCooldown);
+    if (_recent.containsKey(code)) return;
+    _recent[code] = now;
+    await _submit(code);
   }
 
   Future<void> _submit(String code) async {
     if (_processing) return;
-    setState(() => _processing = true);
+    if (widget.eventId.isEmpty) {
+      // Defensive: the organiser screen always supplies the id, but a deep link
+      // without it must not surface the backend's "event_id is not a uuid".
+      setState(() => _last = const _Outcome(
+            admitted: false,
+            title: 'Cannot check in',
+            detail: 'This event could not be opened. Go back to the event and '
+                'open Check in again.',
+          ));
+      return;
+    }
+    // DROP THE PREVIOUS RESULT THE MOMENT A NEW CHECK BEGINS. A steward glancing
+    // up mid-queue must never read a prior "Admitted" over the person now at the
+    // gate — the progress bar shows the check is running; the banner returns
+    // with this person's own outcome.
+    setState(() {
+      _processing = true;
+      _last = null;
+    });
     try {
       final resp = await serviceLocator<TicketingRepository>()
           .checkIn(eventId: widget.eventId, code: code);
@@ -255,8 +318,14 @@ class _CheckInScreenState extends State<CheckInScreen>
                       ),
                     ),
                     onSubmitted: (v) {
-                      if (v.trim().isEmpty) return;
-                      _submit(v.trim());
+                      // Mirror the Check button: do nothing mid-check, and only
+                      // clear the field once the code has actually been taken —
+                      // a submit during processing used to wipe the typed code
+                      // with no feedback.
+                      if (_processing) return;
+                      final c = v.trim();
+                      if (c.isEmpty) return;
+                      _submit(c);
                       _manual.clear();
                     },
                   ),
