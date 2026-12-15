@@ -1,0 +1,5 @@
+Improvements and fixes:
+
+• Events now show the state alongside the venue (for example "City Gate, Abuja"), so the location reads accurately.
+
+Thank you for using Lazervault.
