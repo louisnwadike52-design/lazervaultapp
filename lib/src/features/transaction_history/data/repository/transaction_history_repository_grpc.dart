@@ -1492,7 +1492,18 @@ class TransactionHistoryRepositoryGrpc implements TransactionHistoryRepository {
 
   /// Map service name string to TransactionServiceType using centralized mapping
   TransactionServiceType _mapServiceNameToServiceType(String serviceName) {
-    // Try to find matching AppServiceName by backend service name
+    // FIRST MATCH WINS over a SHARED backend service name. Several
+    // AppServiceName values return 'financial-products-service'
+    // (vendorCampaigns, ticketing, and the crowdfund/uplift family), so this
+    // loop cannot tell those products apart and whichever is declared first
+    // decides. Today that is vendorCampaigns, which returns `unknown` — and
+    // `unknown` is what opens the domain-resolution gate above, where the
+    // CATEGORY correctly separates tickets from insurance from crowdfund.
+    //
+    // So the gate is load-bearing: if a future AppServiceName on this shared
+    // service name is declared earlier AND returns a concrete type, the gate
+    // stops opening and every financial-products row silently takes that type.
+    // Add new products to classifyDomain by category, not here.
     for (final appService in AppServiceName.values) {
       if (appService.backendServiceName == serviceName) {
         final txType = appService.toTransactionServiceType;
@@ -1503,8 +1514,9 @@ class TransactionHistoryRepositoryGrpc implements TransactionHistoryRepository {
     // Fallback for services not in AppServiceName enum
     final serviceLower = serviceName.toLowerCase();
     if (serviceLower.contains('deposit')) return TransactionServiceType.deposit;
-    if (serviceLower.contains('withdrawal'))
+    if (serviceLower.contains('withdrawal')) {
       return TransactionServiceType.withdrawal;
+    }
     // Lazerspray writes its ledger rows as `sprayme-service`, and there is no
     // AppServiceName entry for it, so wallet top-ups, sprays and gifts all fell
     // through to `unknown` and rendered the grey help-outline glyph.

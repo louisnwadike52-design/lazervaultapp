@@ -206,6 +206,23 @@ String classifyDomain(String category, String description, String reference,
     return 'uplift';
   }
 
+  // EVENT TICKETS — the same trap again, and the fourth product to fall into
+  // it. ticket_money.go / ticket_payout.go / ticket_web_order.go write
+  // ticket_purchase, ticket_payout, ticket_refund, ticket_fee and
+  // ticket_web_sale through financial-products-service, so every ticket row
+  // reached the service_name branch below and was titled "Insurance Payment"
+  // / "Insurance Refund" under a shield icon, while its own description still
+  // read "Tickets: <event>". The category is authoritative and was already
+  // correct; nothing read it.
+  //
+  // Ordered refund-before-payout because a refunded payout carries both words.
+  if (cat.startsWith('ticket')) {
+    if (cat.contains('refund')) return 'ticket_refund';
+    if (cat.contains('fee')) return 'ticket_fee';
+    if (cat.contains('payout')) return 'ticket_payout';
+    return 'ticket_purchase';
+  }
+
   // 1) service_name is authoritative for the shared hold_capture bucket.
   if (svc.contains('giftcard')) return 'giftcard';
   if (svc.contains('crypto')) return 'crypto';
@@ -270,6 +287,17 @@ String? titleForDomain(String domain, String typeLower) {
       // A wallet credit on the insurance domain is a premium refund/reversal,
       // not a payment.
       return credit ? 'Insurance Refund' : 'Insurance Payment';
+    case 'ticket_purchase':
+      // The buyer's leg. A credit here is the buyer's money coming back on a
+      // cancelled order before any refund category was written.
+      return credit ? 'Ticket Refund' : 'Event Ticket Purchase';
+    case 'ticket_payout':
+      // The organiser's leg: proceeds from tickets sold on their event.
+      return credit ? 'Ticket Earnings' : 'Ticket Payout';
+    case 'ticket_refund':
+      return credit ? 'Ticket Refund' : 'Ticket Refund Sent';
+    case 'ticket_fee':
+      return credit ? 'Ticket Fee Refund' : 'Ticket Fee';
     case 'crowdfund':
       // Both legs of one donation: the donor's wallet is debited, the campaign
       // wallet credited. Name each from the account the row belongs to.
@@ -401,6 +429,16 @@ TransactionServiceType? serviceTypeForDomain(String domain) {
       return TransactionServiceType.exchange;
     case 'insurance':
       return TransactionServiceType.insurance;
+    case 'ticket_purchase':
+    case 'ticket_payout':
+    case 'ticket_refund':
+      // TransactionServiceType.eventTicket already existed with its own ticket
+      // glyph; nothing in wallet history could reach it. This is what puts the
+      // ticket icon on the row instead of the insurance shield.
+      return TransactionServiceType.eventTicket;
+    case 'ticket_fee':
+      // Reuse the EXISTING fee enum value, as crowdfund_fee does below.
+      return TransactionServiceType.fee;
     case 'crowdfund':
     case 'crowdfund_refund':
     case 'crowdfund_withdrawal':

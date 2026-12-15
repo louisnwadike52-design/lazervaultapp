@@ -14,6 +14,10 @@ import 'package:lazervault/src/features/transaction_history/data/repository/tran
 ///     by classifying on the category ahead of the fallback.
 ///   * Crowdfund donations showed as "Insurance Payment" under a shield icon —
 ///     the same bug, in the same branch, left behind by the same fix.
+///   * Event tickets showed as "Insurance Payment" / "Insurance Refund" under a
+///     shield icon, while the row's own description still read
+///     `Tickets: <event>`. The third occurrence, and the one these tests exist
+///     to stop recurring.
 ///
 /// Uplift/Lazerfunds sits in the identical trap and was never exercised.
 ///
@@ -96,6 +100,43 @@ void main() {
           TransactionServiceType.insurance);
       expect(title('insurance_premium', 'debit', 'Insurance premium payment'),
           'Insurance Payment');
+    });
+
+    group('event tickets', () {
+      // ticket_money.go / ticket_payout.go write these categories through
+      // financial-products-service. Before the ticket arm existed every one of
+      // them resolved to the insurance domain.
+      test('a ticket purchase is a ticket, not an insurance payment', () {
+        expect(title('ticket_purchase', 'debit', 'Tickets: Lagos Tech'),
+            'Event Ticket Purchase');
+        expect(svcType('ticket_purchase', 'Tickets: Lagos Tech'),
+            TransactionServiceType.eventTicket);
+      });
+
+      test('organiser earnings are a ticket payout, not an insurance refund',
+          () {
+        expect(title('ticket_payout', 'credit', 'Ticket earnings: Lagos Tech'),
+            'Ticket Earnings');
+        expect(svcType('ticket_payout', 'Ticket earnings: Lagos Tech'),
+            TransactionServiceType.eventTicket);
+      });
+
+      test('a ticket refund is named as one', () {
+        expect(title('ticket_refund', 'credit', 'Refund: Lagos Tech'),
+            'Ticket Refund');
+        expect(svcType('ticket_refund', 'Refund: Lagos Tech'),
+            TransactionServiceType.eventTicket);
+      });
+
+      test('the platform fee leg reuses the shared fee type', () {
+        expect(title('ticket_fee', 'debit', 'Ticket fee'), 'Ticket Fee');
+        expect(svcType('ticket_fee', 'Ticket fee'), TransactionServiceType.fee);
+      });
+
+      test('a web sale is still a ticket', () {
+        expect(svcType('ticket_web_sale', 'Tickets: Lagos Tech'),
+            TransactionServiceType.eventTicket);
+      });
     });
 
     test('a row with no product signal still falls back to insurance', () {
