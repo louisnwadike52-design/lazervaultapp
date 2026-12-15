@@ -415,10 +415,22 @@ void main() {
           .getAuthenticationMode()
           .timeout(const Duration(milliseconds: 5000));
       await res.fold(
-        (_) async {/* keep cached value */},
+        // COULD NOT CONFIRM WITH THE BACKEND — do NOT trust a possibly-stale
+        // cached auth_mode. A device that once cached `email_password` (before
+        // the platform moved to phone+passcode, Oct 2026) kept showing the
+        // email+password screen on a cold deep link whenever this fetch timed
+        // out, because the fallback KEPT the stale value. Reset to the PRODUCT
+        // DEFAULT instead, so a deep link always reaches phone+passcode; a later
+        // successful fetch replaces it with the real platform value. The whole
+        // product is phone+passcode, so this fallback is also the correct mode.
+        (_) async => FeatureFlags.setAuthenticationMode(
+            FeatureFlags.authModePhonePasscode),
         (mode) => FeatureFlags.setAuthenticationMode(mode),
       );
-    } catch (_) {/* best-effort — boot routing uses the cached value */}
+    } catch (_) {
+      await FeatureFlags.setAuthenticationMode(
+          FeatureFlags.authModePhonePasscode);
+    }
 
     // Resolve the SINGLE canonical login flow once, offline, before routing. If it
     // was never cached (fresh install or first launch after this change), seed it
