@@ -17,6 +17,7 @@ import 'package:lazervault/core/types/app_routes.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../widgets/buy_tickets_sheet.dart';
+import '../widgets/event_axis_field.dart' show axisLabel, axisOptions;
 import '../widgets/event_flyer_viewer.dart';
 import '../widgets/event_share_sheet.dart';
 import '../widgets/ticket_money.dart';
@@ -43,6 +44,11 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
   // many tickets the viewer already holds for THIS event, for the badge.
   String? _myUserId;
   int _myTicketCount = 0;
+  // The browse-axis config, so the event's state SLUG (what the server stores)
+  // renders as its LABEL beside the venue — "City Gate, Abuja" rather than just
+  // "City Gate". The organiser already picks the state at creation; this only
+  // shows it, so the location reads accurately.
+  tk.GetTicketingConfigResponse? _config;
 
   @override
   void initState() {
@@ -50,6 +56,17 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
     context.read<TicketingCubit>().loadEvent(widget.eventId);
     _myUserId = serviceLocator<AuthenticationCubit>().userId;
     _loadMyTicketCount();
+    _loadConfig();
+  }
+
+  Future<void> _loadConfig() async {
+    try {
+      final cfg = await serviceLocator<TicketingRepository>().config();
+      if (!mounted) return;
+      setState(() => _config = cfg);
+    } catch (_) {
+      // The state label is best-effort; the venue still shows without it.
+    }
   }
 
   Future<void> _loadMyTicketCount() async {
@@ -113,10 +130,14 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
           final isOrganiser = _myUserId != null &&
               _myUserId!.isNotEmpty &&
               state.event.organiserUserId == _myUserId;
+          final stateLabel = _config != null
+              ? axisLabel(axisOptions(_config!.states), state.event.state)
+              : null;
           return _Body(
             detail: state,
             isOrganiser: isOrganiser,
             myTicketCount: _myTicketCount,
+            stateLabel: stateLabel,
             onShare: () => _shareEvent(context, state),
           );
         },
@@ -150,11 +171,13 @@ class _Body extends StatelessWidget {
     required this.detail,
     required this.isOrganiser,
     required this.myTicketCount,
+    required this.stateLabel,
     required this.onShare,
   });
   final TicketEventDetail detail;
   final bool isOrganiser;
   final int myTicketCount;
+  final String? stateLabel;
   final VoidCallback onShare;
 
   @override
@@ -207,8 +230,19 @@ class _Body extends StatelessWidget {
               text: DateFormat('EEEE d MMMM y, h:mm a')
                   .format(e.eventAt.toDateTime()),
             ),
-          if (e.venue.isNotEmpty)
-            _Row(icon: Icons.place_outlined, text: e.venue),
+          // Venue AND the state it is in, so the location reads accurately —
+          // "City Gate, Abuja" rather than a bare "City Gate". The state is the
+          // one the organiser chose at creation (resolved from its slug to its
+          // label); it shows even when the free-text venue is blank.
+          if (e.venue.isNotEmpty ||
+              (stateLabel != null && stateLabel!.isNotEmpty))
+            _Row(
+              icon: Icons.place_outlined,
+              text: [
+                if (e.venue.isNotEmpty) e.venue,
+                if (stateLabel != null && stateLabel!.isNotEmpty) stateLabel!,
+              ].join(', '),
+            ),
           if (e.organiserName.trim().isNotEmpty)
             _Row(
               icon: Icons.person_outline,
