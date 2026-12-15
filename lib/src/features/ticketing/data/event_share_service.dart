@@ -60,27 +60,41 @@ class EventShareService {
   String messageFor({
     required String eventId,
     required String title,
+    String? code,
     String? whenLabel,
     String? venue,
     String? priceLabel,
   }) =>
       _message(shareUrlFor(eventId),
-          title: title, whenLabel: whenLabel, venue: venue, priceLabel: priceLabel);
+          web: false,
+          title: title,
+          code: code,
+          whenLabel: whenLabel,
+          venue: venue,
+          priceLabel: priceLabel);
 
   /// The message that travels with the WEB (buy-on-web) share.
   String webMessageFor({
     required String idOrShareCode,
     required String title,
+    String? code,
     String? whenLabel,
     String? venue,
     String? priceLabel,
   }) =>
       _message(buyUrlFor(idOrShareCode),
-          title: title, whenLabel: whenLabel, venue: venue, priceLabel: priceLabel);
+          web: true,
+          title: title,
+          code: code,
+          whenLabel: whenLabel,
+          venue: venue,
+          priceLabel: priceLabel);
 
   String _message(
     String url, {
     required String title,
+    required bool web,
+    String? code,
     String? whenLabel,
     String? venue,
     String? priceLabel,
@@ -91,6 +105,14 @@ class EventShareService {
     if (priceLabel != null && priceLabel.isNotEmpty) {
       parts.add('Tickets $priceLabel');
     }
-    return '${parts.join('\n')}\n\n$url';
+    // The event code travels with the share, so a recipient can also find it by
+    // typing the code if the link ever fails them.
+    if (code != null && code.isNotEmpty) parts.add('Event code: $code');
+    // And say plainly where the link goes, so the recipient knows what to expect
+    // before they tap. Plain punctuation, no dashes.
+    final cta = web
+        ? 'Buy your ticket online, no app needed:'
+        : 'Open it in the Lazervault app:';
+    return '${parts.join('\n')}\n\n$cta\n$url';
   }
 }

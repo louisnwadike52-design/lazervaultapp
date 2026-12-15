@@ -43,6 +43,7 @@ class EventShareSheet {
       message = svc.webMessageFor(
         idOrShareCode: key,
         title: title,
+        code: shareCode,
         whenLabel: whenLabel,
         venue: venue,
         priceLabel: priceLabel,
@@ -51,6 +52,7 @@ class EventShareSheet {
       message = svc.messageFor(
         eventId: eventId,
         title: title,
+        code: shareCode,
         whenLabel: whenLabel,
         venue: venue,
         priceLabel: priceLabel,
@@ -129,7 +131,7 @@ class _ShareSheetBody extends StatelessWidget {
               icon: Icons.public_rounded,
               title: 'Buy on the web',
               subtitle:
-                  'Anyone can buy and pay by bank transfer — no app, no account.',
+                  'Anyone can buy and pay by bank transfer. No app or account needed.',
               onTap: () => Navigator.of(context).pop('web'),
             ),
           ],
