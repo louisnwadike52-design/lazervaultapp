@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:qr_flutter/qr_flutter.dart';
+import 'package:lazervault/core/services/app_route_observer.dart';
 import 'package:lazervault/core/shared_widgets/server_refusal_sheet.dart';
 import 'package:lazervault/src/generated/ticketing.pb.dart' as tk;
 
@@ -29,11 +30,51 @@ class MyTicketsScreen extends StatefulWidget {
   State<MyTicketsScreen> createState() => _MyTicketsScreenState();
 }
 
-class _MyTicketsScreenState extends State<MyTicketsScreen> {
+class _MyTicketsScreenState extends State<MyTicketsScreen>
+    with WidgetsBindingObserver, RouteAware {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     context.read<TicketingCubit>().loadMyTickets();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final route = ModalRoute.of(context);
+    if (route is ModalRoute<void>) appRouteObserver.subscribe(this, route);
+  }
+
+  /// A pushed route (the event the buy happened on, or a ticket's QR sheet)
+  /// popped and this screen is on top again.
+  ///
+  /// initState does NOT re-run — the State was never disposed — so without this
+  /// a ticket just bought on another screen, or a refund/transfer taken on a
+  /// pushed page, is absent until a manual pull-to-refresh. This was the
+  /// "tickets don't show after purchase" report. A BACKGROUND reload keeps the
+  /// list on screen and revalidates underneath, so returning costs no spinner.
+  @override
+  void didPopNext() => _refresh();
+
+  /// Returning from the background. The in-app route stack did not change, so
+  /// didPopNext never fires for this case.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _refresh();
+  }
+
+  void _refresh() {
+    if (!mounted) return;
+    // ignore: discarded_futures
+    context.read<TicketingCubit>().loadMyTickets(background: true);
+  }
+
+  @override
+  void dispose() {
+    appRouteObserver.unsubscribe(this);
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
   }
 
   @override

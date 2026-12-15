@@ -144,6 +144,16 @@ class _BuyTicketsSheetState extends State<_BuyTicketsSheet>
         title: 'Buy tickets',
         message: '$_qty × ${_event.title}',
         successMessage: 'Tickets bought',
+        // THE REFUSAL SPEAKS TICKETING, NOT TRANSFERS. The money call runs
+        // inside onPinValidated below, so a refusal (insufficient balance, sold
+        // out, not on sale, over the per-buyer limit, your own event) is caught
+        // by the PIN sheet and shown there — it never reaches the outer catch.
+        // Without this builder the sheet fell back to the transfer-domain
+        // classifier: "insufficient balance" became "our servers are having a
+        // problem", "SOLD_OUT" became "too many attempts", and NOT_ON_SALE was
+        // shown as its raw code. ticketError turns each server code into the
+        // sentence written for it.
+        failureMessageBuilder: (e) => ticketError(e).message,
         onPinValidated: (verificationToken) async {
           // THE TOKEN GOES ON THE WIRE. It used not to, on the reasoning that
           // ticket money moves inside financial-products' own pool transfer

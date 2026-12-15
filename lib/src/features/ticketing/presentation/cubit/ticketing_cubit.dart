@@ -169,15 +169,19 @@ class TicketingCubit extends Cubit<TicketingState> {
   }
 
   /// The tickets this user holds. Appends past the first page — see loadEvents.
-  Future<void> loadMyTickets({int page = 1}) async {
+  Future<void> loadMyTickets({int page = 1, bool background = false}) async {
     if (isClosed) return;
     await _page('mytickets:$page', () async {
       final existing = (page > 1 && state is MyTicketsLoaded)
           ? (state as MyTicketsLoaded).tickets
           : const <tk.MyTicket>[];
       // No Loading state when appending: blanking a list the reader is looking
-      // at in order to fetch its tail is worse than the wait.
-      if (existing.isEmpty) emit(const TicketingLoading());
+      // at in order to fetch its tail is worse than the wait. A BACKGROUND
+      // reload — returning to a screen that is already showing the list, where
+      // a just-bought ticket should appear — keeps the current list on screen
+      // and revalidates underneath, for the same reason. The page-1 result
+      // fully replaces what is shown either way.
+      if (existing.isEmpty && !background) emit(const TicketingLoading());
       try {
         final resp = await _repo.myTickets(page: page);
         if (isClosed) return;

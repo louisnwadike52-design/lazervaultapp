@@ -33,6 +33,15 @@ const Map<String, TicketRefusal> ticketRefusals = {
     'That is more tickets than one person can hold for this event. '
     'Try a smaller number.',
   ),
+  'INSUFFICIENT_BALANCE': TicketRefusal(
+    // The buyer's chosen account is short. NOT retryable: tapping again with
+    // the same balance fails identically — the fix is to add money or pick a
+    // different account, which the sentence names. Before this code existed the
+    // short wallet arrived as Internal and read as "our servers are having a
+    // problem", offering a retry that could never work.
+    'You do not have enough in your selected account to buy these tickets. '
+    'Top up or switch to another account, then try again.',
+  ),
   'OWN_EVENT': TicketRefusal(
     // The organiser's own money would leave their wallet, enter the pool, and
     // come back to them minus a commission. Non-retryable: nothing about
