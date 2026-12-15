@@ -18,6 +18,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../widgets/buy_tickets_sheet.dart';
 import '../widgets/event_axis_field.dart' show axisLabel, axisOptions;
+import '../widgets/events_catalogue_chrome.dart' show EventsMessage;
 import '../widgets/event_flyer_viewer.dart';
 import '../widgets/event_share_sheet.dart';
 import '../widgets/ticket_money.dart';
@@ -113,14 +114,13 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
             return const Center(child: CircularProgressIndicator());
           }
           if (state is TicketingFailure) {
-            return Center(
-              child: Padding(
-                padding: EdgeInsets.all(32.w),
-                child: Text(state.message,
-                    textAlign: TextAlign.center,
-                    style: GoogleFonts.inter(
-                        fontSize: 14.sp, color: TicketingTheme.textSecondary)),
-              ),
+            return EventsMessage(
+              icon: Icons.error_outline,
+              text: state.message,
+              onRetry: state.isRetryable
+                  ? () =>
+                      context.read<TicketingCubit>().loadEvent(widget.eventId)
+                  : null,
             );
           }
           if (state is TicketPurchased) {

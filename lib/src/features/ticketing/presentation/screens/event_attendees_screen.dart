@@ -10,6 +10,7 @@ import '../cubit/ticketing_state.dart';
 import 'package:lazervault/core/shared_widgets/load_more_footer.dart'
     show ScrollEndLoader;
 import '../widgets/load_more_footer.dart';
+import '../widgets/events_catalogue_chrome.dart' show EventsMessage;
 import '../widgets/ticketing_theme.dart';
 
 /// THE ORGANISER'S DOOR LIST — one row per admission, not per order.
@@ -73,7 +74,15 @@ class _EventAttendeesScreenState extends State<EventAttendeesScreen> {
             return const Center(child: CircularProgressIndicator());
           }
           if (state is TicketingFailure) {
-            return _Message(state.message);
+            return EventsMessage(
+              icon: Icons.error_outline,
+              text: state.message,
+              onRetry: state.isRetryable
+                  ? () => context
+                      .read<TicketingCubit>()
+                      .loadAttendees(widget.eventId)
+                  : null,
+            );
           }
           if (state is! TicketAttendeesLoaded) {
             return const SizedBox.shrink();

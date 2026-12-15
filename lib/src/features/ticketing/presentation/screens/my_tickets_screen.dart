@@ -13,6 +13,7 @@ import '../cubit/ticketing_state.dart';
 import 'package:lazervault/core/shared_widgets/load_more_footer.dart'
     show ScrollEndLoader;
 import '../widgets/load_more_footer.dart';
+import '../widgets/events_catalogue_chrome.dart' show EventsMessage;
 import '../widgets/ticket_money.dart';
 import '../widgets/ticket_qr_sheet.dart';
 import '../widgets/ticketing_theme.dart';
@@ -170,7 +171,13 @@ class _MyTicketsScreenState extends State<MyTicketsScreen>
             return const Center(child: CircularProgressIndicator());
           }
           if (state is TicketingFailure) {
-            return _Centered(text: state.message);
+            return EventsMessage(
+              icon: Icons.error_outline,
+              text: state.message,
+              onRetry: state.isRetryable
+                  ? () => context.read<TicketingCubit>().loadMyTickets()
+                  : null,
+            );
           }
           if (state is! MyTicketsLoaded) return const SizedBox.shrink();
           if (state.tickets.isEmpty) {

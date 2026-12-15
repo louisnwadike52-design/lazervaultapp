@@ -17,6 +17,7 @@ import '../../data/ticketing_repository.dart';
 import '../cubit/ticketing_cubit.dart';
 import '../cubit/ticketing_state.dart';
 import '../widgets/event_analytics_card.dart';
+import '../widgets/events_catalogue_chrome.dart' show EventsMessage;
 import '../widgets/event_share_sheet.dart';
 import '../widgets/ticket_money.dart';
 import '../widgets/ticketing_theme.dart';
@@ -408,14 +409,14 @@ class _OrganiserEventScreenState extends State<OrganiserEventScreen> {
             return const Center(child: CircularProgressIndicator());
           }
           if (state is TicketingFailure) {
-            return Center(
-              child: Padding(
-                padding: EdgeInsets.all(32.w),
-                child: Text(state.message,
-                    textAlign: TextAlign.center,
-                    style: GoogleFonts.inter(
-                        fontSize: 14.sp, color: TicketingTheme.textSecondary)),
-              ),
+            return EventsMessage(
+              icon: Icons.error_outline,
+              text: state.message,
+              onRetry: state.isRetryable
+                  ? () => context
+                      .read<TicketingCubit>()
+                      .loadEarnings(widget.eventId)
+                  : null,
             );
           }
           if (state is! TicketEarningsLoaded) return const SizedBox.shrink();
