@@ -6,10 +6,13 @@ import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:qr_flutter/qr_flutter.dart';
+import 'package:lazervault/core/services/injection_container.dart';
+import 'package:lazervault/src/features/authentication/cubit/authentication_cubit.dart';
 import 'package:lazervault/src/generated/ticketing.pb.dart' as tk;
 
 import '../cubit/ticketing_cubit.dart';
 import '../cubit/ticketing_state.dart';
+import '../../data/ticketing_repository.dart';
 import 'package:lazervault/core/types/app_routes.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -35,10 +38,29 @@ class EventDetailScreen extends StatefulWidget {
 }
 
 class _EventDetailScreenState extends State<EventDetailScreen> {
+  // The signed-in user, so this screen knows whether the viewer is the ORGANISER
+  // (show Scan + Attendees + Manage) or an attendee (show My tickets). And how
+  // many tickets the viewer already holds for THIS event, for the badge.
+  String? _myUserId;
+  int _myTicketCount = 0;
+
   @override
   void initState() {
     super.initState();
     context.read<TicketingCubit>().loadEvent(widget.eventId);
+    _myUserId = serviceLocator<AuthenticationCubit>().userId;
+    _loadMyTicketCount();
+  }
+
+  Future<void> _loadMyTicketCount() async {
+    try {
+      final resp = await serviceLocator<TicketingRepository>().myTickets();
+      if (!mounted) return;
+      setState(() => _myTicketCount =
+          resp.tickets.where((t) => t.eventId == widget.eventId).length);
+    } catch (_) {
+      // The badge is best-effort; the CTA still works without a count.
+    }
   }
 
   @override
@@ -88,7 +110,15 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
             return _PurchaseDone(purchase: state.purchase);
           }
           if (state is! TicketEventDetail) return const SizedBox.shrink();
-          return _Body(detail: state);
+          final isOrganiser = _myUserId != null &&
+              _myUserId!.isNotEmpty &&
+              state.event.organiserUserId == _myUserId;
+          return _Body(
+            detail: state,
+            isOrganiser: isOrganiser,
+            myTicketCount: _myTicketCount,
+            onShare: () => _shareEvent(context, state),
+          );
         },
       ),
     );
@@ -116,8 +146,16 @@ Future<void> _shareEvent(BuildContext context, TicketEventDetail detail) {
 }
 
 class _Body extends StatelessWidget {
-  const _Body({required this.detail});
+  const _Body({
+    required this.detail,
+    required this.isOrganiser,
+    required this.myTicketCount,
+    required this.onShare,
+  });
   final TicketEventDetail detail;
+  final bool isOrganiser;
+  final int myTicketCount;
+  final VoidCallback onShare;
 
   @override
   Widget build(BuildContext context) {
@@ -263,6 +301,45 @@ class _Body extends StatelessWidget {
             SizedBox(height: 16.h),
             _OrganiserSocials(socials: e.organiserSocials),
           ],
+          // THE ACTIONS, as labelled circular buttons side by side so each is
+          // obvious — Share and My tickets for everyone; Scan and Attendees for
+          // the organiser, who manages the event and admits people at the door.
+          SizedBox(height: 22.h),
+          Center(
+            child: Wrap(
+              spacing: 20.w,
+              runSpacing: 14.h,
+              alignment: WrapAlignment.center,
+              children: [
+                _CircleCta(
+                  icon: Icons.ios_share,
+                  label: 'Share',
+                  onTap: onShare,
+                ),
+                _CircleCta(
+                  icon: Icons.confirmation_number_outlined,
+                  label: 'My tickets',
+                  badge: myTicketCount,
+                  onTap: () => Get.toNamed(AppRoutes.ticketingMyTickets),
+                ),
+                if (isOrganiser) ...[
+                  _CircleCta(
+                    icon: Icons.qr_code_scanner,
+                    label: 'Scan',
+                    onTap: () => Get.toNamed(AppRoutes.ticketingCheckIn
+                        .replaceFirst(':eventId', e.id)),
+                  ),
+                  _CircleCta(
+                    icon: Icons.people_outline,
+                    label: 'Attendees',
+                    badge: e.ticketsSold,
+                    onTap: () => Get.toNamed(AppRoutes.ticketingAttendees
+                        .replaceFirst(':eventId', e.id)),
+                  ),
+                ],
+              ],
+            ),
+          ),
           SizedBox(height: 24.h),
           Container(
             padding: EdgeInsets.all(16.w),
@@ -313,17 +390,23 @@ class _Body extends StatelessWidget {
                     borderRadius: BorderRadius.circular(12.r)),
                 elevation: 0,
               ),
-              // DISABLED WITH A REASON ON IT, never a dead button: the label
-              // says why rather than leaving the buyer tapping.
-              onPressed: (!onSale || soldOut)
-                  ? null
-                  : () => showBuyTicketsSheet(context, detail),
+              // The ORGANISER can't buy their own event — the primary action is
+              // to manage it (earnings, close/cancel, and the door scanner).
+              // Otherwise: disabled with the reason on it, never a dead button.
+              onPressed: isOrganiser
+                  ? () => Get.toNamed(
+                      AppRoutes.ticketingOrganiser.replaceFirst(':eventId', e.id))
+                  : (!onSale || soldOut)
+                      ? null
+                      : () => showBuyTicketsSheet(context, detail),
               child: Text(
-                soldOut
-                    ? 'Sold out'
-                    : !onSale
-                        ? 'Not on sale'
-                        : 'Buy tickets',
+                isOrganiser
+                    ? 'Manage event'
+                    : soldOut
+                        ? 'Sold out'
+                        : !onSale
+                            ? 'Not on sale'
+                            : 'Buy tickets',
                 style: GoogleFonts.inter(
                     fontSize: 16.sp,
                     fontWeight: FontWeight.w600,
@@ -728,6 +811,85 @@ class _TicketQrPass extends StatelessWidget {
                   fontWeight: FontWeight.w600,
                   color: Colors.white)),
         ],
+      ),
+    );
+  }
+}
+
+/// A labelled circular action button — an icon in a tinted circle with a label
+/// beneath and an optional count badge, so each action reads clearly rather than
+/// being a bare icon the user has to guess at.
+class _CircleCta extends StatelessWidget {
+  const _CircleCta({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    this.badge = 0,
+  });
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+  final int badge;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(30.r),
+      child: SizedBox(
+        width: 70.w,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Container(
+                  width: 54.w,
+                  height: 54.w,
+                  decoration: BoxDecoration(
+                    color: TicketingTheme.ticket.withValues(alpha: 0.15),
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                        color: TicketingTheme.ticket.withValues(alpha: 0.4)),
+                  ),
+                  child: Icon(icon, size: 23.sp, color: TicketingTheme.ticket),
+                ),
+                if (badge > 0)
+                  Positioned(
+                    right: -4.w,
+                    top: -4.h,
+                    child: Container(
+                      padding:
+                          EdgeInsets.symmetric(horizontal: 6.w, vertical: 2.h),
+                      constraints: BoxConstraints(minWidth: 20.w),
+                      decoration: BoxDecoration(
+                        color: TicketingTheme.cta,
+                        borderRadius: BorderRadius.circular(10.r),
+                        border:
+                            Border.all(color: TicketingTheme.bg, width: 1.5),
+                      ),
+                      child: Text(badge > 99 ? '99+' : '$badge',
+                          textAlign: TextAlign.center,
+                          style: GoogleFonts.inter(
+                              fontSize: 10.sp,
+                              fontWeight: FontWeight.w700,
+                              color: Colors.white)),
+                    ),
+                  ),
+              ],
+            ),
+            SizedBox(height: 7.h),
+            Text(label,
+                textAlign: TextAlign.center,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: GoogleFonts.inter(
+                    fontSize: 11.sp,
+                    fontWeight: FontWeight.w600,
+                    color: TicketingTheme.textSecondary)),
+          ],
+        ),
       ),
     );
   }

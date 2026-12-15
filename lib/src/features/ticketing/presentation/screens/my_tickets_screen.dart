@@ -85,9 +85,36 @@ class _MyTicketsScreenState extends State<MyTicketsScreen>
         backgroundColor: TicketingTheme.bg,
         foregroundColor: TicketingTheme.onBar,
         elevation: 0,
-        title: Text('My tickets',
-            style: GoogleFonts.inter(
-                fontSize: 18.sp, fontWeight: FontWeight.w700)),
+        title: BlocBuilder<TicketingCubit, TicketingState>(
+          buildWhen: (_, s) => s is MyTicketsLoaded,
+          builder: (context, state) {
+            final count = state is MyTicketsLoaded ? state.total : 0;
+            return Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text('My tickets',
+                    style: GoogleFonts.inter(
+                        fontSize: 18.sp, fontWeight: FontWeight.w700)),
+                if (count > 0) ...[
+                  SizedBox(width: 8.w),
+                  Container(
+                    padding:
+                        EdgeInsets.symmetric(horizontal: 8.w, vertical: 2.h),
+                    decoration: BoxDecoration(
+                      color: TicketingTheme.ticket.withValues(alpha: 0.18),
+                      borderRadius: BorderRadius.circular(10.r),
+                    ),
+                    child: Text('$count',
+                        style: GoogleFonts.inter(
+                            fontSize: 12.sp,
+                            fontWeight: FontWeight.w700,
+                            color: TicketingTheme.ticket)),
+                  ),
+                ],
+              ],
+            );
+          },
+        ),
       ),
       body: BlocConsumer<TicketingCubit, TicketingState>(
         // A REFUND OR A TRANSFER CHANGES THIS LIST, so the result is reported
@@ -279,6 +306,24 @@ class _TicketCard extends StatelessWidget {
                 ],
               ],
             ),
+            // BOUGHT TOGETHER. When several tickets came from one order, say so
+            // — each still has its own QR to admit a separate person, and the
+            // badge is what tells the holder these belong to the same purchase.
+            if (sameOrderCount > 1) ...[
+              SizedBox(height: 6.h),
+              Row(
+                children: [
+                  Icon(Icons.layers_outlined,
+                      size: 13.sp, color: TicketingTheme.ticket),
+                  SizedBox(width: 5.w),
+                  Text('One of $sameOrderCount bought together',
+                      style: GoogleFonts.inter(
+                          fontSize: 11.sp,
+                          fontWeight: FontWeight.w600,
+                          color: TicketingTheme.ticket)),
+                ],
+              ),
+            ],
             if (when.isNotEmpty || ticket.venue.isNotEmpty) ...[
               SizedBox(height: 6.h),
               Text(
