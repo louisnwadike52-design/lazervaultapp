@@ -1222,19 +1222,15 @@ class FeatureFlags {
       if (v == null) continue;
       await prefs.setString(key, v.trim());
     }
-    // auth_mode is a string enum, not a boolean — store it verbatim (normalized
-    // to a known value; anything unexpected falls back to phone_passcode, the
-    // product default).
-    final mode = remote[authMode];
-    if (mode != null) {
-      final m = mode.toLowerCase().trim();
-      await prefs.setString(
-        authMode,
-        m == authModeEmailPassword
-            ? authModeEmailPassword
-            : authModePhonePasscode,
-      );
-    }
+    // auth_mode is NOT written from this snapshot — GET /auth/config
+    // (getAuthenticationMode → setAuthenticationMode, run at boot) is the SINGLE
+    // authority for the login mode. The admin/system_settings snapshot carries a
+    // SEPARATE `auth_mode` row whose default is `email_password`, and writing it
+    // here clobbered the authoritative phone_passcode value on every poll AFTER
+    // boot — so a ticket/share deep link opened on the email+password screen even
+    // though /auth/config reports phone_passcode. Two writers for one flag, and
+    // the stale one won. Trust /auth/config; the getter defaults phone_passcode
+    // when unset, so a missing value is still the product default.
     // Everything above is now in SharedPreferences. Tell anyone rendering a
     // gated surface, so a flip reaches the screen within one poll instead of
     // at next launch. Last statement on purpose: listeners read the flags
