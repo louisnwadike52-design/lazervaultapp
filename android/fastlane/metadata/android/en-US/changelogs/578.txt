@@ -1,0 +1,7 @@
+Improvements and fixes:
+
+• Buying event tickets: if a purchase can't go through, you now see exactly why — for example not enough in your selected account — instead of a generic error, so you know what to do next.
+
+• A ticket you just bought now appears in My tickets right away, without needing to pull down to refresh.
+
+Thank you for using Lazervault.
