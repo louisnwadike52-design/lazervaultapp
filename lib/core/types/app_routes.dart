@@ -329,15 +329,13 @@ abstract class AppRoutes {
   /// `effective_login_method=email_password` (it survives logout) onto the email
   /// screen for deep links on a phone+passcode platform. Only a platform genuinely
   /// in email mode routes to [emailSignIn] here.
-  static String get loginEntry =>
-      FeatureFlags.isPhonePasscodeMode ? passcodeLogin : emailSignIn;
+  static String get loginEntry => passcodeLogin;
 
   /// Login entry for a FRESH install / no cached user. Platform-driven, same rule
   /// as [loginEntry]: phone+passcode platform → the full phone+passcode LOGIN
   /// screen ([phonePasscodeLogin], phone + passcode, NOT the lock); only a genuine
   /// email-mode platform → [emailSignIn].
-  static String get freshLoginEntry =>
-      FeatureFlags.isPhonePasscodeMode ? phonePasscodeLogin : emailSignIn;
+  static String get freshLoginEntry => phonePasscodeLogin;
 
   static const String passcodeSetup = '/auth/passcode-setup';
   static const String transactionPinSetup = '/auth/transaction-pin-setup';

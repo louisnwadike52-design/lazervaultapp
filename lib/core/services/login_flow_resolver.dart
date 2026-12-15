@@ -168,14 +168,12 @@ class LoginFlowResolver {
       return AppRoutes.passcodeLogin;
     }
 
-    // No cached passcode account. PLATFORM-DRIVEN, not the per-device resolved
-    // flow: `effective_login_method` survives logout, so a stale
-    // `email_password` must NOT send a deep link to the email screen while the
-    // platform is phone+passcode — exactly the trap described above. Only a
-    // platform genuinely in email mode routes to the email screen; a cached
-    // email account reaches it from the passcode screen's "Forgot passcode?"
-    // (email accounts recover with their password) / "Switch user".
-    if (!FeatureFlags.isPhonePasscodeMode) return AppRoutes.emailSignIn;
+    // No cached passcode account. PHONE+PASSCODE is the product, so the full
+    // phone+passcode login screen is the landing — a cached email account
+    // reaches its screen from there via "Forgot passcode?" / "Switch user". We
+    // do NOT consult isPhonePasscodeMode: `effective_login_method` /
+    // `auth_mode` survive logout, and a stale `email_password` sending a deep
+    // link to the email screen is exactly the bug this closes.
     return AppRoutes.phonePasscodeLogin;
   }
 

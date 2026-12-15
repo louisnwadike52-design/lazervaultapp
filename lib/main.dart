@@ -732,17 +732,15 @@ Future<String> _determineInitialRoute() async {
         ((storedEmail != null && storedEmail.isNotEmpty) ||
             (storedPhone != null && storedPhone.isNotEmpty) ||
             (userId != null && userId.isNotEmpty))) {
-      // PLATFORM FIRST (product directive): an explicit email preference is
-      // honoured only when the platform is actually in email mode. On a
-      // phone+passcode platform a deep link / cold start must land on the
-      // passcode screen, never email — email stays reachable from the lock's
-      // "Forgot passcode?" (password accounts) / "Switch user". This stops a
-      // stale email preference dragging event deep links onto email/password.
-      if (!FeatureFlags.isPhonePasscodeMode) {
-        print('🔐 Email-mode platform + email preference → email sign-in');
-        return AppRoutes.emailSignIn;
-      }
-      print('🔐 Phone+passcode platform → passcode screen (returning user)');
+      // PHONE+PASSCODE IS THE PRODUCT: a returning account always lands on the
+      // passcode screen, never email — and an email account reaches its screen
+      // from the lock's "Forgot passcode?" / "Switch user". We do NOT branch on
+      // isPhonePasscodeMode here: a device that once cached auth_mode=
+      // email_password kept dragging deep links onto the email screen whenever
+      // the boot config fetch was slow, which is the exact bug reported. Routing
+      // a returning user straight to passcode removes any dependence on that
+      // cached value.
+      print('🔐 Returning user → passcode screen');
       return AppRoutes.passcodeLogin;
     }
     // Symmetric branch: an explicit phone+passcode preference routes to the
@@ -871,11 +869,12 @@ Future<String> _determineInitialRoute() async {
     // email account landed on email/password, which is neither their account's
     // flow nor the platform's. With no account to have a flow, the platform
     // default is the only correct input.
-    if (FeatureFlags.isPhonePasscodeMode) {
-      print('📱 Phone+passcode flow — starting phone signup');
-      return AppRoutes.phoneEntry;
-    }
-    return AppRoutes.emailSignIn;
+    // Phone+passcode is the product, so a fresh user starts phone signup. Not
+    // branched on isPhonePasscodeMode for the same reason as the returning-user
+    // path above: a stale cached auth_mode must never send a fresh deep link to
+    // the email flow. Email sign-up stays reachable from the phone screen.
+    print('📱 Fresh user → phone signup');
+    return AppRoutes.phoneEntry;
   } catch (e) {
     print('Error determining initial route: $e');
     // On any failure, fall back to the canonical flow (default phone_passcode)
