@@ -16,6 +16,7 @@ import '../../data/ticketing_errors.dart';
 import '../../data/ticketing_repository.dart';
 import '../cubit/ticketing_cubit.dart';
 import '../cubit/ticketing_state.dart';
+import '../widgets/event_analytics_card.dart';
 import '../widgets/event_share_sheet.dart';
 import '../widgets/ticket_money.dart';
 import '../widgets/ticketing_theme.dart';
@@ -422,6 +423,9 @@ class _OrganiserEventScreenState extends State<OrganiserEventScreen> {
             e: state.earnings,
             eventId: widget.eventId,
             codeCard: _buildCodeCard(),
+            capacity: (_event != null && _event!.hasCapacity())
+                ? _event!.capacity
+                : null,
             onWithdraw: () =>
                 context.read<TicketingCubit>().withdraw(widget.eventId),
             onCloseSales: _confirmCloseSales,
@@ -443,6 +447,7 @@ class _Body extends StatelessWidget {
     required this.e,
     required this.eventId,
     required this.codeCard,
+    required this.capacity,
     required this.onWithdraw,
     required this.onCloseSales,
     required this.onCancel,
@@ -451,6 +456,7 @@ class _Body extends StatelessWidget {
   final tk.GetEventEarningsResponse e;
   final String eventId;
   final Widget codeCard;
+  final int? capacity;
   final VoidCallback onWithdraw;
   final VoidCallback onCloseSales;
   final VoidCallback onCancel;
@@ -569,6 +575,10 @@ class _Body extends StatelessWidget {
               ],
             ),
           ),
+          SizedBox(height: 16.h),
+          // The statistics, as diagrams: the sold/issued/admitted counts, a
+          // donut of where the money went, and capacity filled.
+          EventAnalyticsCard(e: e, capacity: capacity),
           SizedBox(height: 16.h),
           _DoorCard(e: e, eventId: eventId),
           SizedBox(height: 20.h),
