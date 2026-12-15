@@ -1,0 +1,9 @@
+Improvements and fixes:
+
+• Opening a shared ticket or event link now takes you to the phone + passcode sign-in, not the email screen.
+
+• After buying a ticket, you now see a scannable QR code for each ticket — show it at the door.
+
+• Event organisers: your event code and share link are now right on the event's earnings screen — tap to copy, for public and private events.
+
+Thank you for using Lazervault.
