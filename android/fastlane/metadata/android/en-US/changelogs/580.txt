@@ -4,6 +4,6 @@ Improvements and fixes:
 
 • After buying a ticket, you now see a scannable QR code for each ticket — show it at the door.
 
-• Event organisers: your event code and share link are now right on the event's earnings screen — tap to copy, for public and private events.
+• Clearer actions on an event: Share and My tickets for everyone, and — for organisers — Scan and Attendees, plus your event code and share link to copy (public or private events).
 
 Thank you for using Lazervault.
