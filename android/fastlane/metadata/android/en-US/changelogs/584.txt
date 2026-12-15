@@ -1,0 +1,7 @@
+Improvements and fixes:
+
+• Event organisers: a new Statistics view on your event — tickets sold, issued and admitted, a chart of where the money went (your earnings vs the platform fee), and how full the event is.
+
+• Ticketing screens now offer "Try again" when something fails to load, instead of a dead end.
+
+Thank you for using Lazervault.
