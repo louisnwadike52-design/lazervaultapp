@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
@@ -10,6 +11,7 @@ import 'package:lazervault/src/generated/ticketing.pb.dart' as tk;
 
 import 'package:lazervault/core/services/injection_container.dart';
 
+import '../../data/event_share_service.dart';
 import '../../data/ticketing_errors.dart';
 import '../../data/ticketing_repository.dart';
 import '../cubit/ticketing_cubit.dart';
@@ -39,10 +41,84 @@ class OrganiserEventScreen extends StatefulWidget {
 }
 
 class _OrganiserEventScreenState extends State<OrganiserEventScreen> {
+  // The event itself (title, code, visibility) — the earnings response does not
+  // carry these, so it is fetched once for the share + code card. Best-effort:
+  // the earnings still render if it fails.
+  tk.TicketEvent? _event;
+
   @override
   void initState() {
     super.initState();
     context.read<TicketingCubit>().loadEarnings(widget.eventId);
+    _loadEventMeta();
+  }
+
+  Future<void> _loadEventMeta() async {
+    try {
+      final resp = await serviceLocator<TicketingRepository>().getEvent(widget.eventId);
+      if (!mounted) return;
+      setState(() => _event = resp.event);
+    } catch (_) {
+      // The code/share card is best-effort; the earnings screen still works.
+    }
+  }
+
+  /// Opens the share sheet (web link + app deeplink), reusing the event already
+  /// fetched for the code card when it is available.
+  Future<void> _shareEvent() async {
+    var e = _event;
+    if (e == null) {
+      try {
+        final resp = await serviceLocator<TicketingRepository>().getEvent(widget.eventId);
+        if (!mounted) return;
+        e = resp.event;
+        setState(() => _event = e);
+      } catch (err) {
+        if (!mounted) return;
+        await showServerRefusal(context,
+            title: 'Could not open sharing',
+            message: ticketError(err).message,
+            tone: ServerRefusalTone.failure);
+        return;
+      }
+    }
+    if (!mounted) return;
+    await EventShareSheet.open(
+      context,
+      eventId: e.id,
+      shareCode: e.shareCode,
+      title: e.title,
+      whenLabel: e.hasEventAt()
+          ? DateFormat('EEE d MMM y, h:mm a').format(e.eventAt.toDateTime())
+          : null,
+      venue: e.venue,
+      priceLabel: ticketMoney(e.unitPriceMinor.toInt(), e.currency),
+    );
+  }
+
+  void _copyCode() {
+    final code = _event?.shareCode ?? '';
+    if (code.isEmpty) return;
+    Clipboard.setData(ClipboardData(text: code));
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      content: Text('Code $code copied',
+          style: GoogleFonts.inter(fontSize: 13.sp)),
+      backgroundColor: TicketingTheme.card,
+    ));
+  }
+
+  void _copyWebLink() {
+    final code = _event?.shareCode ?? '';
+    final key = code.isNotEmpty ? code : widget.eventId;
+    final link = EventShareService().buyUrlFor(key);
+    Clipboard.setData(ClipboardData(text: link));
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      content: Text('Web link copied',
+          style: GoogleFonts.inter(fontSize: 13.sp)),
+      backgroundColor: TicketingTheme.card,
+    ));
   }
 
   // Shows the IMPACT before cancelling (how many buyers, how much goes back),
@@ -73,6 +149,112 @@ class _OrganiserEventScreenState extends State<OrganiserEventScreen> {
     // an organiser typing an explanation into a field nobody reads is worse
     // than not asking. The admin console shows the cancellation itself.
     await context.read<TicketingCubit>().cancel(widget.eventId, '');
+  }
+
+  /// The event CODE + SHARE card. Shown for BOTH public and private events: the
+  /// organiser hands the code (or the link) to people either way — for a private
+  /// event it is the only way in, for a public one it is a shortcut. Null until
+  /// the event has loaded.
+  Widget _buildCodeCard() {
+    final e = _event;
+    if (e == null || e.shareCode.isEmpty) return const SizedBox.shrink();
+    final isPrivate = e.visibility.toLowerCase() == 'private';
+    return Container(
+      width: double.infinity,
+      margin: EdgeInsets.only(bottom: 14.h),
+      padding: EdgeInsets.all(16.w),
+      decoration: BoxDecoration(
+        color: TicketingTheme.card,
+        borderRadius: BorderRadius.circular(16.r),
+        border: Border.all(color: TicketingTheme.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Text('Event code',
+                  style: GoogleFonts.inter(
+                      fontSize: 13.sp, color: TicketingTheme.textSecondary)),
+              SizedBox(width: 8.w),
+              Container(
+                padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 2.h),
+                decoration: BoxDecoration(
+                  color: (isPrivate
+                          ? TicketingTheme.warning
+                          : TicketingTheme.success)
+                      .withValues(alpha: 0.15),
+                  borderRadius: BorderRadius.circular(6.r),
+                ),
+                child: Text(isPrivate ? 'Private' : 'Public',
+                    style: GoogleFonts.inter(
+                        fontSize: 10.sp,
+                        fontWeight: FontWeight.w600,
+                        color: isPrivate
+                            ? TicketingTheme.warning
+                            : TicketingTheme.success)),
+              ),
+            ],
+          ),
+          SizedBox(height: 8.h),
+          // The code — tap anywhere on it to copy.
+          InkWell(
+            onTap: _copyCode,
+            borderRadius: BorderRadius.circular(10.r),
+            child: Container(
+              width: double.infinity,
+              padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 12.h),
+              decoration: BoxDecoration(
+                color: TicketingTheme.border,
+                borderRadius: BorderRadius.circular(10.r),
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(e.shareCode,
+                        style: GoogleFonts.robotoMono(
+                            fontSize: 18.sp,
+                            letterSpacing: 2,
+                            fontWeight: FontWeight.w700,
+                            color: Colors.white)),
+                  ),
+                  Icon(Icons.copy_rounded,
+                      size: 18.sp, color: TicketingTheme.ticket),
+                ],
+              ),
+            ),
+          ),
+          SizedBox(height: 6.h),
+          Text(
+            isPrivate
+                ? 'Private — reachable only by this code or the link you share.'
+                : 'Anyone can find this by its code, or open the link you share.',
+            style: GoogleFonts.inter(
+                fontSize: 11.sp, color: TicketingTheme.textMuted),
+          ),
+          SizedBox(height: 12.h),
+          Row(
+            children: [
+              Expanded(
+                child: _MiniAction(
+                  icon: Icons.ios_share,
+                  label: 'Share',
+                  onTap: _shareEvent,
+                ),
+              ),
+              SizedBox(width: 10.w),
+              Expanded(
+                child: _MiniAction(
+                  icon: Icons.link_rounded,
+                  label: 'Copy link',
+                  onTap: _copyWebLink,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
   }
 
   /// Closing sales is IRREVERSIBLE — there is no reopen path on the server —
@@ -116,38 +298,8 @@ class _OrganiserEventScreenState extends State<OrganiserEventScreen> {
             tooltip: 'Share this event',
             icon: const Icon(Icons.ios_share),
             // The organiser is the one distributing the event, so sharing
-            // belongs here too. This screen holds EARNINGS, not the event, so
-            // the event is fetched first (like Edit) for the title, code, date
-            // and venue the share message carries.
-            onPressed: () async {
-              final repo = serviceLocator<TicketingRepository>();
-              try {
-                final resp = await repo.getEvent(widget.eventId);
-                if (!context.mounted) return;
-                final e = resp.event;
-                await EventShareSheet.open(
-                  context,
-                  eventId: e.id,
-                  shareCode: e.shareCode,
-                  title: e.title,
-                  whenLabel: e.hasEventAt()
-                      ? DateFormat('EEE d MMM y, h:mm a')
-                          .format(e.eventAt.toDateTime())
-                      : null,
-                  venue: e.venue,
-                  priceLabel:
-                      ticketMoney(e.unitPriceMinor.toInt(), e.currency),
-                );
-              } catch (e) {
-                if (!context.mounted) return;
-                await showServerRefusal(
-                  context,
-                  title: 'Could not open sharing',
-                  message: ticketError(e).message,
-                  tone: ServerRefusalTone.failure,
-                );
-              }
-            },
+            // belongs here too. Reuses the event fetched for the code card.
+            onPressed: _shareEvent,
           ),
           IconButton(
             tooltip: 'Edit this event',
@@ -269,6 +421,7 @@ class _OrganiserEventScreenState extends State<OrganiserEventScreen> {
           return _Body(
             e: state.earnings,
             eventId: widget.eventId,
+            codeCard: _buildCodeCard(),
             onWithdraw: () =>
                 context.read<TicketingCubit>().withdraw(widget.eventId),
             onCloseSales: _confirmCloseSales,
@@ -289,6 +442,7 @@ class _Body extends StatelessWidget {
   const _Body({
     required this.e,
     required this.eventId,
+    required this.codeCard,
     required this.onWithdraw,
     required this.onCloseSales,
     required this.onCancel,
@@ -296,6 +450,7 @@ class _Body extends StatelessWidget {
 
   final tk.GetEventEarningsResponse e;
   final String eventId;
+  final Widget codeCard;
   final VoidCallback onWithdraw;
   final VoidCallback onCloseSales;
   final VoidCallback onCancel;
@@ -324,6 +479,9 @@ class _Body extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // THE CODE + SHARE, at the top: an organiser's first job is to get
+          // people to the event, public or private.
+          codeCard,
           // OUTSTANDING LEADS. It is the figure the organiser came for — what
           // they are owed — and burying it among counts is how it stops being
           // the answer to the question they asked.
@@ -663,6 +821,41 @@ class _DoorCard extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// A small secondary action button used on the code/share card.
+class _MiniAction extends StatelessWidget {
+  const _MiniAction({required this.icon, required this.label, required this.onTap});
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(10.r),
+      child: Container(
+        padding: EdgeInsets.symmetric(vertical: 10.h),
+        decoration: BoxDecoration(
+          color: TicketingTheme.border,
+          borderRadius: BorderRadius.circular(10.r),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(icon, size: 16.sp, color: TicketingTheme.ticket),
+            SizedBox(width: 6.w),
+            Text(label,
+                style: GoogleFonts.inter(
+                    fontSize: 13.sp,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.white)),
+          ],
+        ),
       ),
     );
   }

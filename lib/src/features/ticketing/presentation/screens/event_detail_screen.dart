@@ -5,6 +5,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
+import 'package:qr_flutter/qr_flutter.dart';
 import 'package:lazervault/src/generated/ticketing.pb.dart' as tk;
 
 import '../cubit/ticketing_cubit.dart';
@@ -577,81 +578,156 @@ class _PurchaseDone extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: EdgeInsets.all(28.w),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(Icons.check_circle, size: 56.w, color: TicketingTheme.success),
-            SizedBox(height: 16.h),
+    final codes = purchase.ticketCodes;
+    final many = codes.length > 1;
+    return SingleChildScrollView(
+      padding: EdgeInsets.fromLTRB(28.w, 24.h, 28.w, 32.h),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          SizedBox(height: 8.h),
+          Icon(Icons.check_circle, size: 56.w, color: TicketingTheme.success),
+          SizedBox(height: 16.h),
+          Text(
+            // A REPLAY SAYS SO. Without this the buyer sees a second
+            // "purchased" screen for money that did not move again and
+            // reasonably concludes they were charged twice.
+            purchase.alreadyPurchased
+                ? 'You already have these tickets'
+                : 'Tickets bought',
+            textAlign: TextAlign.center,
+            style: GoogleFonts.inter(
+                fontSize: 20.sp,
+                fontWeight: FontWeight.w700,
+                color: Colors.white),
+          ),
+          SizedBox(height: 8.h),
+          Text(
+            '${purchase.quantity} × '
+            '${ticketMoney(purchase.unitPriceMinor.toInt(), purchase.currency)}'
+            '  ·  paid '
+            '${ticketMoney(purchase.buyerTotalMinor.toInt(), purchase.currency)}',
+            textAlign: TextAlign.center,
+            style: GoogleFonts.inter(
+                fontSize: 13.sp, color: TicketingTheme.textSecondary),
+          ),
+          if (codes.isNotEmpty) ...[
+            SizedBox(height: 18.h),
+            Text(many ? 'Your ${codes.length} tickets' : 'Your ticket',
+                style: GoogleFonts.inter(
+                    fontSize: 13.sp,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.white)),
+            SizedBox(height: 2.h),
             Text(
-              // A REPLAY SAYS SO. Without this the buyer sees a second
-              // "purchased" screen for money that did not move again and
-              // reasonably concludes they were charged twice.
-              purchase.alreadyPurchased
-                  ? 'You already have these tickets'
-                  : 'Tickets bought',
+              'Show the QR at the door to be scanned.',
               style: GoogleFonts.inter(
-                  fontSize: 20.sp,
-                  fontWeight: FontWeight.w700,
-                  color: Colors.white),
+                  fontSize: 11.sp, color: TicketingTheme.textMuted),
             ),
-            SizedBox(height: 8.h),
-            Text(
-              '${purchase.quantity} × '
-              '${ticketMoney(purchase.unitPriceMinor.toInt(), purchase.currency)}'
-              '  ·  paid '
-              '${ticketMoney(purchase.buyerTotalMinor.toInt(), purchase.currency)}',
-              textAlign: TextAlign.center,
-              style: GoogleFonts.inter(
-                  fontSize: 13.sp, color: TicketingTheme.textSecondary),
-            ),
-            if (purchase.ticketCodes.isNotEmpty) ...[
-              SizedBox(height: 18.h),
-              Text('Your codes',
-                  style: GoogleFonts.inter(
-                      fontSize: 12.sp, color: TicketingTheme.textMuted)),
-              SizedBox(height: 6.h),
-              Wrap(
-                alignment: WrapAlignment.center,
-                spacing: 8.w,
-                runSpacing: 8.h,
-                children: purchase.ticketCodes
-                    .map((c) => Container(
-                          padding: EdgeInsets.symmetric(
-                              horizontal: 10.w, vertical: 5.h),
-                          decoration: BoxDecoration(
-                            color: TicketingTheme.card,
-                            borderRadius: BorderRadius.circular(8.r),
-                            border: Border.all(color: TicketingTheme.border),
-                          ),
-                          child: Text(c,
-                              style: GoogleFonts.robotoMono(
-                                  fontSize: 12.sp, color: Colors.white)),
-                        ))
-                    .toList(),
-              ),
-            ],
-            SizedBox(height: 24.h),
-            SizedBox(
-              width: double.infinity,
-              height: 48.h,
-              child: ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: TicketingTheme.cta,
-                  shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12.r)),
-                  elevation: 0,
+            SizedBox(height: 14.h),
+            // ONE QR PER TICKET — a multi-ticket order gets one scannable pass
+            // each, numbered, so each person at the door scans their own.
+            for (var i = 0; i < codes.length; i++)
+              Padding(
+                padding: EdgeInsets.only(bottom: 12.h),
+                child: _TicketQrPass(
+                  code: codes[i],
+                  index: i,
+                  total: codes.length,
                 ),
-                onPressed: () => Get.back(),
-                child: Text('Done',
-                    style: GoogleFonts.inter(
-                        fontWeight: FontWeight.w600, color: Colors.white)),
               ),
-            ),
           ],
-        ),
+          SizedBox(height: 12.h),
+          SizedBox(
+            width: double.infinity,
+            height: 48.h,
+            child: ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: TicketingTheme.cta,
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12.r)),
+                elevation: 0,
+              ),
+              // Straight to My tickets — where the passes live for the door, and
+              // the obvious next step after buying.
+              onPressed: () {
+                Get.back();
+                Get.toNamed(AppRoutes.ticketingMyTickets);
+              },
+              child: Text('View my tickets',
+                  style: GoogleFonts.inter(
+                      fontWeight: FontWeight.w600, color: Colors.white)),
+            ),
+          ),
+          SizedBox(height: 10.h),
+          TextButton(
+            onPressed: () => Get.back(),
+            child: Text('Done',
+                style: GoogleFonts.inter(
+                    fontSize: 14.sp,
+                    fontWeight: FontWeight.w600,
+                    color: TicketingTheme.textSecondary)),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A single scannable pass on the purchase-success screen: the QR of the RAW
+/// code (what the door scanner reads) on white, with the code beneath.
+class _TicketQrPass extends StatelessWidget {
+  const _TicketQrPass({
+    required this.code,
+    required this.index,
+    required this.total,
+  });
+  final String code;
+  final int index;
+  final int total;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: EdgeInsets.all(14.w),
+      decoration: BoxDecoration(
+        color: TicketingTheme.card,
+        borderRadius: BorderRadius.circular(16.r),
+        border: Border.all(color: TicketingTheme.border),
+      ),
+      child: Column(
+        children: [
+          if (total > 1)
+            Padding(
+              padding: EdgeInsets.only(bottom: 8.h),
+              child: Text('Ticket ${index + 1} of $total',
+                  style: GoogleFonts.inter(
+                      fontSize: 11.sp,
+                      fontWeight: FontWeight.w600,
+                      color: TicketingTheme.textSecondary)),
+            ),
+          Container(
+            padding: EdgeInsets.all(10.w),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(12.r),
+            ),
+            child: QrImageView(
+              data: code,
+              version: QrVersions.auto,
+              size: 160.w,
+              gapless: true,
+            ),
+          ),
+          SizedBox(height: 10.h),
+          Text(code,
+              textAlign: TextAlign.center,
+              style: GoogleFonts.robotoMono(
+                  fontSize: 14.sp,
+                  letterSpacing: 2,
+                  fontWeight: FontWeight.w600,
+                  color: Colors.white)),
+        ],
       ),
     );
   }
