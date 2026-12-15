@@ -1,0 +1,9 @@
+Improvements and fixes:
+
+• Opening a shared ticket or event link now always goes to the phone + passcode sign-in.
+
+• Sharing an event now includes the event code and says whether the link opens in the app or on the web.
+
+• Events show the state alongside the venue (for example "City Gate, Abuja").
+
+Thank you for using Lazervault.
