@@ -1,0 +1,5 @@
+Improvements and fixes:
+
+• Event check-in: the scanner is now reliable at a busy gate — it no longer shows the previous person's result over the next one, no longer misses a ticket scanned right after another, and the "checked in" count now reflects everyone admitted across all your gates.
+
+Thank you for using Lazervault.
