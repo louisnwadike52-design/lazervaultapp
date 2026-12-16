@@ -19,6 +19,20 @@ import '../widgets/load_more_footer.dart';
 import '../widgets/ticket_event_card.dart';
 import '../widgets/ticketing_theme.dart';
 
+/// Whether a typed query is shaped like an event share code: exactly 7
+/// characters from the mint alphabet — digits 2–9 and A–Z minus the ambiguous
+/// I/L/O (and 0/1) — matched case-insensitively.
+///
+/// Kept in step with newEventShareCode in ticket_visibility.go. The alphabet
+/// restriction is what lets the search box try a code lookup only for genuine
+/// codes: any real word, venue or host of that length carries a letter the
+/// alphabet excludes (e.g. the host "OBIFADA" has O and I), so an ordinary
+/// search is never diverted. Top-level and pure so it can be pinned by a test.
+final RegExp _shareCodeRe = RegExp(r'^[2-9A-HJKMNP-Z]{7}$');
+
+bool isShareCodeShaped(String q) =>
+    _shareCodeRe.hasMatch(q.trim().toUpperCase());
+
 /// EVENTS — the buyer's entry point.
 ///
 /// Shows only what can actually be bought: the server's discover query excludes
@@ -105,16 +119,29 @@ class _EventsScreenState extends State<EventsScreen> {
     );
     controller.dispose();
     if (code == null || code.isEmpty || !mounted) return;
-    try {
-      final resp =
-          await serviceLocator<TicketingRepository>().getEventByCode(code);
-      if (!mounted) return;
-      Get.toNamed(
-          AppRoutes.ticketingDetail.replaceFirst(':eventId', resp.event.id));
-    } catch (_) {
-      if (!mounted) return;
+    final opened = await _resolveAndOpenCode(code);
+    if (!opened && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('No event found for the code “$code”.')));
+    }
+  }
+
+  /// Resolves a share code to its event and opens it, returning whether it
+  /// found one. ONE code-lookup path, shared by the search box and the key-icon
+  /// dialog, so the two cannot drift. The caller decides how to report a miss:
+  /// the box falls through to an ordinary search, the dialog says so.
+  Future<bool> _resolveAndOpenCode(String code) async {
+    final c = code.trim();
+    if (c.isEmpty) return false;
+    try {
+      final resp =
+          await serviceLocator<TicketingRepository>().getEventByCode(c);
+      if (!mounted) return false;
+      Get.toNamed(
+          AppRoutes.ticketingDetail.replaceFirst(':eventId', resp.event.id));
+      return true;
+    } catch (_) {
+      return false;
     }
   }
 
@@ -172,8 +199,18 @@ class _EventsScreenState extends State<EventsScreen> {
     super.dispose();
   }
 
-  void _runSearch(String q) {
-    setState(() => _query = q);
+  /// A share code pasted into the box opens that event directly — public or
+  /// private — the same lookup as the key icon, so a buyer handed a code need
+  /// not hunt for a second control. Only a code-shaped query takes that path
+  /// (see _looksLikeShareCode), and a code that resolves to nothing falls
+  /// through to an ordinary search rather than dead-ending.
+  Future<void> _runSearch(String q) async {
+    final trimmed = q.trim();
+    if (isShareCodeShaped(trimmed)) {
+      final opened = await _resolveAndOpenCode(trimmed);
+      if (!mounted || opened) return;
+    }
+    setState(() => _query = trimmed);
     _load();
   }
 
@@ -348,7 +385,7 @@ class _EventsScreenState extends State<EventsScreen> {
               decoration: InputDecoration(
                 hintText: _isHostPage
                     ? 'Search this host\u2019s events'
-                    : 'Search events, venues or hosts',
+                    : 'Search events, venues, hosts or code',
                 hintStyle: GoogleFonts.inter(
                     color: TicketingTheme.textSecondary, fontSize: 14.sp),
                 prefixIcon: const Icon(Icons.search,
