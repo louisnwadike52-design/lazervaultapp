@@ -1,0 +1,7 @@
+Improvements and fixes:
+
+• Got an event code? Type it straight into the Events search box to open the event — public or private — no need to look for a separate button.
+
+• Your event purchases and payouts are now named correctly in your transaction history.
+
+Thank you for using Lazervault.
