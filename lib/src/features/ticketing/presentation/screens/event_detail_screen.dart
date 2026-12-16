@@ -804,6 +804,21 @@ class _PurchaseDone extends StatelessWidget {
                 ),
               ),
           ],
+          // Codes come from a second read the server does after the charge; it
+          // logs and returns the purchase without them rather than failing a
+          // completed payment. On that rare path the passes are in My tickets,
+          // so point there instead of leaving a bare "bought" with nothing to show.
+          if (codes.isEmpty) ...[
+            SizedBox(height: 16.h),
+            Text(
+              'Your ticket${purchase.quantity > 1 ? 's are' : ' is'} saved. '
+              'Open “My tickets” to see your QR code'
+              '${purchase.quantity > 1 ? 's' : ''}.',
+              textAlign: TextAlign.center,
+              style: GoogleFonts.inter(
+                  fontSize: 12.sp, color: TicketingTheme.textSecondary),
+            ),
+          ],
           SizedBox(height: 12.h),
           SizedBox(
             width: double.infinity,
