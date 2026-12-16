@@ -51,6 +51,12 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
   // shows it, so the location reads accurately.
   tk.GetTicketingConfigResponse? _config;
 
+  // The event last shown on this screen, kept so the post-purchase success view
+  // can print a FULL ticket — the show's name, date and venue above each QR —
+  // without a second fetch. The purchase response carries only ids and codes;
+  // this screen already loaded the event to display it, so the pass reuses it.
+  tk.TicketEvent? _lastEvent;
+
   @override
   void initState() {
     super.initState();
@@ -79,6 +85,30 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
     } catch (_) {
       // The badge is best-effort; the CTA still works without a count.
     }
+  }
+
+  /// The success view, enriched with the event context this screen already
+  /// holds so each pass is a full ticket (show, date, venue) and not a bare
+  /// code. Everything is best-effort: a null cached event just drops the header
+  /// lines, leaving the QR and code — which are what the door actually needs.
+  Widget _purchaseDone(tk.BuyTicketsResponse purchase) {
+    final ev = _lastEvent;
+    final stLabel = (ev != null && _config != null)
+        ? axisLabel(axisOptions(_config!.states), ev.state)
+        : null;
+    final venueParts = <String>[
+      if (ev != null && ev.venue.isNotEmpty) ev.venue,
+      if (stLabel != null && stLabel.isNotEmpty) stLabel,
+    ];
+    return _PurchaseDone(
+      purchase: purchase,
+      eventTitle: ev?.title ?? '',
+      whenLabel: (ev != null && ev.hasEventAt())
+          ? DateFormat('EEE d MMM y, h:mm a')
+              .format(ev.eventAt.toDateTime().toLocal())
+          : '',
+      venueLabel: venueParts.join(', '),
+    );
   }
 
   @override
@@ -124,9 +154,13 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
             );
           }
           if (state is TicketPurchased) {
-            return _PurchaseDone(purchase: state.purchase);
+            return _purchaseDone(state.purchase);
           }
           if (state is! TicketEventDetail) return const SizedBox.shrink();
+          // Cache the event so the success view (a later rebuild, once the
+          // state is TicketPurchased and the event is gone from it) can name
+          // the show on each ticket.
+          _lastEvent = state.event;
           final isOrganiser = _myUserId != null &&
               _myUserId!.isNotEmpty &&
               state.event.organiserUserId == _myUserId;
@@ -688,17 +722,27 @@ class _PriceLine extends StatelessWidget {
   }
 }
 
-/// What the buyer sees the moment the purchase lands.
+/// What the buyer sees the moment the purchase lands: the full tickets,
+/// scannable, so there is nothing left to do before the door. Mirrors the web
+/// order page (WebTicketPass) so a ticket looks the same wherever it was bought.
 class _PurchaseDone extends StatelessWidget {
-  const _PurchaseDone({required this.purchase});
+  const _PurchaseDone({
+    required this.purchase,
+    this.eventTitle = '',
+    this.whenLabel = '',
+    this.venueLabel = '',
+  });
   final tk.BuyTicketsResponse purchase;
+  final String eventTitle;
+  final String whenLabel;
+  final String venueLabel;
 
   @override
   Widget build(BuildContext context) {
     final codes = purchase.ticketCodes;
     final many = codes.length > 1;
     return SingleChildScrollView(
-      padding: EdgeInsets.fromLTRB(28.w, 24.h, 28.w, 32.h),
+      padding: EdgeInsets.fromLTRB(20.w, 24.h, 20.w, 32.h),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
@@ -737,7 +781,10 @@ class _PurchaseDone extends StatelessWidget {
                     color: Colors.white)),
             SizedBox(height: 2.h),
             Text(
-              'Show the QR at the door to be scanned.',
+              many
+                  ? 'Each person shows their own QR at the door.'
+                  : 'Show the QR at the door to be scanned.',
+              textAlign: TextAlign.center,
               style: GoogleFonts.inter(
                   fontSize: 11.sp, color: TicketingTheme.textMuted),
             ),
@@ -746,11 +793,14 @@ class _PurchaseDone extends StatelessWidget {
             // each, numbered, so each person at the door scans their own.
             for (var i = 0; i < codes.length; i++)
               Padding(
-                padding: EdgeInsets.only(bottom: 12.h),
+                padding: EdgeInsets.only(bottom: 14.h),
                 child: _TicketQrPass(
                   code: codes[i],
                   index: i,
                   total: codes.length,
+                  eventTitle: eventTitle,
+                  whenLabel: whenLabel,
+                  venueLabel: venueLabel,
                 ),
               ),
           ],
@@ -791,22 +841,31 @@ class _PurchaseDone extends StatelessWidget {
   }
 }
 
-/// A single scannable pass on the purchase-success screen: the QR of the RAW
-/// code (what the door scanner reads) on white, with the code beneath.
+/// A single scannable ticket stub: a coloured header naming the show, the QR of
+/// the RAW code (exactly what the door scanner reads), the code with a copy
+/// action, and the date/venue beneath a perforation. The same shape as the
+/// web's WebTicketPass, so a ticket reads the same on a phone and on paper.
 class _TicketQrPass extends StatelessWidget {
   const _TicketQrPass({
     required this.code,
     required this.index,
     required this.total,
+    this.eventTitle = '',
+    this.whenLabel = '',
+    this.venueLabel = '',
   });
   final String code;
   final int index;
   final int total;
+  final String eventTitle;
+  final String whenLabel;
+  final String venueLabel;
 
   @override
   Widget build(BuildContext context) {
+    final hasFooterMeta = whenLabel.isNotEmpty || venueLabel.isNotEmpty;
     return Container(
-      padding: EdgeInsets.all(14.w),
+      clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         color: TicketingTheme.card,
         borderRadius: BorderRadius.circular(16.r),
@@ -814,38 +873,199 @@ class _TicketQrPass extends StatelessWidget {
       ),
       child: Column(
         children: [
-          if (total > 1)
-            Padding(
-              padding: EdgeInsets.only(bottom: 8.h),
-              child: Text('Ticket ${index + 1} of $total',
-                  style: GoogleFonts.inter(
-                      fontSize: 11.sp,
-                      fontWeight: FontWeight.w600,
-                      color: TicketingTheme.textSecondary)),
-            ),
+          // Branded header — the show's name, and which of the set this is.
           Container(
-            padding: EdgeInsets.all(10.w),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(12.r),
+            width: double.infinity,
+            padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 10.h),
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                colors: [TicketingTheme.cta, TicketingTheme.ticket],
+                begin: Alignment.centerLeft,
+                end: Alignment.centerRight,
+              ),
             ),
-            child: QrImageView(
-              data: code,
-              version: QrVersions.auto,
-              size: 160.w,
-              gapless: true,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text('LAZERVAULT TICKET',
+                        style: GoogleFonts.inter(
+                            fontSize: 10.sp,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 1.4,
+                            color: Colors.white)),
+                    if (total > 1)
+                      Text('${index + 1} of $total',
+                          style: GoogleFonts.inter(
+                              fontSize: 10.sp,
+                              fontWeight: FontWeight.w600,
+                              color: Colors.white)),
+                  ],
+                ),
+                if (eventTitle.isNotEmpty) ...[
+                  SizedBox(height: 4.h),
+                  Text(eventTitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: GoogleFonts.inter(
+                          fontSize: 13.sp,
+                          fontWeight: FontWeight.w700,
+                          color: Colors.white)),
+                ],
+              ],
             ),
           ),
-          SizedBox(height: 10.h),
-          Text(code,
-              textAlign: TextAlign.center,
-              style: GoogleFonts.robotoMono(
-                  fontSize: 14.sp,
-                  letterSpacing: 2,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.white)),
+          Padding(
+            padding: EdgeInsets.fromLTRB(14.w, 14.h, 14.w, 14.h),
+            child: Column(
+              children: [
+                Container(
+                  padding: EdgeInsets.all(10.w),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(12.r),
+                  ),
+                  child: QrImageView(
+                    data: code,
+                    version: QrVersions.auto,
+                    size: 160.w,
+                    gapless: true,
+                  ),
+                ),
+                SizedBox(height: 12.h),
+                Text('TICKET CODE',
+                    style: GoogleFonts.inter(
+                        fontSize: 9.5.sp,
+                        letterSpacing: 1.2,
+                        fontWeight: FontWeight.w600,
+                        color: TicketingTheme.textMuted)),
+                SizedBox(height: 4.h),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    Flexible(
+                      child: Text(code,
+                          textAlign: TextAlign.center,
+                          style: GoogleFonts.robotoMono(
+                              fontSize: 14.sp,
+                              letterSpacing: 2,
+                              fontWeight: FontWeight.w600,
+                              color: Colors.white)),
+                    ),
+                    SizedBox(width: 8.w),
+                    _CopyCodeButton(code: code),
+                  ],
+                ),
+                if (hasFooterMeta) ...[
+                  SizedBox(height: 12.h),
+                  const _DashedDivider(),
+                  SizedBox(height: 10.h),
+                  if (whenLabel.isNotEmpty)
+                    Text(whenLabel,
+                        textAlign: TextAlign.center,
+                        style: GoogleFonts.inter(
+                            fontSize: 11.5.sp, color: TicketingTheme.textBody)),
+                  if (venueLabel.isNotEmpty) ...[
+                    SizedBox(height: 2.h),
+                    Text(venueLabel,
+                        textAlign: TextAlign.center,
+                        style: GoogleFonts.inter(
+                            fontSize: 11.sp,
+                            color: TicketingTheme.textSecondary)),
+                  ],
+                ],
+              ],
+            ),
+          ),
+          // Footer — what the code is for, so nobody deletes the email/screen.
+          Container(
+            width: double.infinity,
+            padding: EdgeInsets.symmetric(vertical: 8.h, horizontal: 14.w),
+            decoration: const BoxDecoration(
+              color: Color(0x08FFFFFF),
+              border: Border(top: BorderSide(color: TicketingTheme.border)),
+            ),
+            child: Text('Show this at the door — it is scanned for entry.',
+                textAlign: TextAlign.center,
+                style: GoogleFonts.inter(
+                    fontSize: 10.sp, color: TicketingTheme.textMuted)),
+          ),
         ],
       ),
+    );
+  }
+}
+
+/// Copies the ticket code and briefly confirms, for a door that enters the
+/// code by hand when a screen will not scan.
+class _CopyCodeButton extends StatefulWidget {
+  const _CopyCodeButton({required this.code});
+  final String code;
+
+  @override
+  State<_CopyCodeButton> createState() => _CopyCodeButtonState();
+}
+
+class _CopyCodeButtonState extends State<_CopyCodeButton> {
+  bool _copied = false;
+
+  Future<void> _copy() async {
+    await Clipboard.setData(ClipboardData(text: widget.code));
+    if (!mounted) return;
+    setState(() => _copied = true);
+    Future.delayed(const Duration(milliseconds: 1500), () {
+      if (mounted) setState(() => _copied = false);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: _copy,
+      borderRadius: BorderRadius.circular(8.r),
+      child: Padding(
+        padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 4.h),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(_copied ? Icons.check : Icons.copy_outlined,
+                size: 14.sp, color: TicketingTheme.cta),
+            SizedBox(width: 3.w),
+            Text(_copied ? 'Copied' : 'Copy',
+                style: GoogleFonts.inter(
+                    fontSize: 11.sp,
+                    fontWeight: FontWeight.w600,
+                    color: TicketingTheme.cta)),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The ticket-stub perforation: a thin dashed rule that fills its width.
+class _DashedDivider extends StatelessWidget {
+  const _DashedDivider();
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, c) {
+        const dash = 5.0;
+        const gap = 4.0;
+        final count = (c.maxWidth / (dash + gap)).floor().clamp(1, 200).toInt();
+        return Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: List.generate(
+            count,
+            (_) => Container(
+                width: dash, height: 1, color: TicketingTheme.border),
+          ),
+        );
+      },
     );
   }
 }
