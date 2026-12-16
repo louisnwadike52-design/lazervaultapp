@@ -1,0 +1,5 @@
+Improvements and fixes:
+
+• Right after you buy, each ticket now shows as a full pass — the event name, date and venue, your QR code and the ticket code with a one-tap Copy — ready to scan at the door, matching the web.
+
+Thank you for using Lazervault.
