@@ -823,6 +823,19 @@ class _PurchaseDone extends StatelessWidget {
                 fontWeight: FontWeight.w700,
                 color: Colors.white),
           ),
+          // WHEN the event is — a buyer's receipt should name the date they
+          // just bought into, not only the price. Omitted before.
+          if (whenLabel.isNotEmpty) ...[
+            SizedBox(height: 6.h),
+            Text(
+              whenLabel,
+              textAlign: TextAlign.center,
+              style: GoogleFonts.inter(
+                  fontSize: 12.sp,
+                  fontWeight: FontWeight.w500,
+                  color: TicketingTheme.textSecondary),
+            ),
+          ],
           SizedBox(height: 8.h),
           Text(
             '${purchase.quantity} × '
@@ -833,6 +846,18 @@ class _PurchaseDone extends StatelessWidget {
             style: GoogleFonts.inter(
                 fontSize: 13.sp, color: TicketingTheme.textSecondary),
           ),
+          // The fee the buyer actually paid, itemised — a receipt that shows a
+          // total but hides the fee reads as a hidden charge. Only when the buyer
+          // bore a fee (fee_payer=organiser leaves this zero).
+          if (purchase.feeMinor.toInt() > 0) ...[
+            SizedBox(height: 2.h),
+            Text(
+              'includes ${ticketMoney(purchase.feeMinor.toInt(), purchase.currency)} service fee',
+              textAlign: TextAlign.center,
+              style: GoogleFonts.inter(
+                  fontSize: 11.sp, color: TicketingTheme.textMuted),
+            ),
+          ],
           if (codes.isNotEmpty) ...[
             SizedBox(height: 18.h),
             Text(many ? 'Your ${codes.length} tickets' : 'Your ticket',

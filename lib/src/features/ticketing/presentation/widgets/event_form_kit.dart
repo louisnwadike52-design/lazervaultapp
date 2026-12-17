@@ -427,8 +427,10 @@ class EventStepProgress extends StatelessWidget {
                     gradient: LinearGradient(
                       colors: onLast
                           ? [Colors.green, Colors.green.shade700]
+                          // Brand purple, not the off-theme indigo it used to be:
+                          // the filled-CTA purple into the deep brand purple.
                           : const [
-                              Color(0xFF6366F1),
+                              TicketingTheme.cta,
                               Color.fromARGB(255, 78, 3, 208),
                             ],
                       begin: Alignment.centerLeft,
@@ -452,7 +454,7 @@ class EventStepProgress extends StatelessWidget {
                 margin: EdgeInsets.symmetric(horizontal: 4.w),
                 decoration: BoxDecoration(
                   color: current == i
-                      ? const Color(0xFF6366F1)
+                      ? TicketingTheme.cta
                       : Colors.white.withValues(alpha: 0.3),
                   borderRadius: BorderRadius.circular(4.r),
                 ),
