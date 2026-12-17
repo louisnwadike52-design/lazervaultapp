@@ -1,0 +1,7 @@
+Events & tickets improvements:
+• Organisers can now buy a ticket for their own event
+• Private events stay private — share by link or full event code; public events show in the list
+• Clearer purchase receipt: the event date and any service fee are itemised
+• Smoother, on-brand event-creation flow
+
+Plus general reliability and bug fixes.
