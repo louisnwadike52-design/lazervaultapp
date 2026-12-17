@@ -447,41 +447,102 @@ class _Body extends StatelessWidget {
             ),
           ),
           SizedBox(height: 20.h),
-          SizedBox(
-            width: double.infinity,
-            height: 52.h,
-            child: ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: TicketingTheme.cta,
-                disabledBackgroundColor: TicketingTheme.border,
-                shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12.r)),
-                elevation: 0,
-              ),
-              // The ORGANISER can't buy their own event — the primary action is
-              // to manage it (earnings, close/cancel, and the door scanner).
-              // Otherwise: disabled with the reason on it, never a dead button.
-              onPressed: isOrganiser
-                  ? () => Get.toNamed(
-                      AppRoutes.ticketingOrganiser.replaceFirst(':eventId', e.id))
-                  : (!onSale || soldOut)
-                      ? null
-                      : () => showBuyTicketsSheet(context, detail),
-              child: Text(
-                isOrganiser
-                    ? 'Manage event'
-                    : soldOut
-                        ? 'Sold out'
-                        : !onSale
-                            ? 'Not on sale'
-                            : 'Buy tickets',
-                style: GoogleFonts.inter(
-                    fontSize: 16.sp,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.white),
+          // The ORGANISER gets BOTH: manage (primary) AND buy a ticket into
+          // their own event (secondary). Self-purchase is allowed by the backend
+          // — an organiser may want to attend or gift a seat — so the UI must
+          // offer it, not hide it. A plain buyer gets the single buy button.
+          // Never a dead button: when not on sale, buy is disabled with the
+          // reason on it.
+          if (isOrganiser)
+            Row(
+              children: [
+                // Manage (primary, filled) and Buy a ticket (secondary, outlined)
+                // side by side — equal width via Expanded.
+                Expanded(
+                  child: SizedBox(
+                    height: 52.h,
+                    child: ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: TicketingTheme.cta,
+                        shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12.r)),
+                        elevation: 0,
+                        padding: EdgeInsets.symmetric(horizontal: 8.w),
+                      ),
+                      onPressed: () => Get.toNamed(AppRoutes.ticketingOrganiser
+                          .replaceFirst(':eventId', e.id)),
+                      child: Text('Manage event',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: GoogleFonts.inter(
+                              fontSize: 15.sp,
+                              fontWeight: FontWeight.w600,
+                              color: Colors.white)),
+                    ),
+                  ),
+                ),
+                SizedBox(width: 10.w),
+                Expanded(
+                  child: SizedBox(
+                    height: 52.h,
+                    child: OutlinedButton(
+                      style: OutlinedButton.styleFrom(
+                        side: BorderSide(color: TicketingTheme.cta, width: 1.5),
+                        shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12.r)),
+                        padding: EdgeInsets.symmetric(horizontal: 8.w),
+                      ),
+                      onPressed: (!onSale || soldOut)
+                          ? null
+                          : () => showBuyTicketsSheet(context, detail),
+                      child: Text(
+                        soldOut
+                            ? 'Sold out'
+                            : !onSale
+                                ? 'Not on sale'
+                                : 'Buy a ticket',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: GoogleFonts.inter(
+                            fontSize: 15.sp,
+                            fontWeight: FontWeight.w600,
+                            color: (!onSale || soldOut)
+                                ? TicketingTheme.textSecondary
+                                : TicketingTheme.cta),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            )
+          else
+            SizedBox(
+              width: double.infinity,
+              height: 52.h,
+              child: ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: TicketingTheme.cta,
+                  disabledBackgroundColor: TicketingTheme.border,
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12.r)),
+                  elevation: 0,
+                ),
+                onPressed: (!onSale || soldOut)
+                    ? null
+                    : () => showBuyTicketsSheet(context, detail),
+                child: Text(
+                  soldOut
+                      ? 'Sold out'
+                      : !onSale
+                          ? 'Not on sale'
+                          : 'Buy tickets',
+                  style: GoogleFonts.inter(
+                      fontSize: 16.sp,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.white),
+                ),
               ),
             ),
-          ),
         ],
       ),
     );
