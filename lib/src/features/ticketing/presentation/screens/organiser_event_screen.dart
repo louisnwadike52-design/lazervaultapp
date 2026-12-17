@@ -5,7 +5,6 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
-import 'package:share_plus/share_plus.dart';
 import 'package:lazervault/core/shared_widgets/server_refusal_sheet.dart';
 import 'package:lazervault/core/types/app_routes.dart';
 import 'package:lazervault/src/generated/ticketing.pb.dart' as tk;
@@ -425,33 +424,6 @@ class _OrganiserEventScreenState extends State<OrganiserEventScreen> {
             e: state.earnings,
             eventId: widget.eventId,
             codeCard: _buildCodeCard(),
-            // Named on the share block web buyers are handed ("<event> ticket
-            // payments"). The earnings response carries no title, so it comes
-            // from the separately-fetched event; a fallback keeps the block
-            // sensible if that fetch has not landed.
-            eventTitle: _event?.title ?? 'Event',
-            // TODO(ticket-account): WIRING POINT. The dedicated ticket virtual
-            // account web buyers transfer into is NOT yet on the generated
-            // proto — `GetEventEarningsResponse` has no `ticket_account` field
-            // in lib/src/generated/ticketing.pb.dart — so this is null today
-            // and the card renders nothing (see _TicketSalesAccountCard).
-            //
-            // Once ticketing.proto is regenerated with:
-            //   message TicketAccount { bool available = 1; string account_number = 2;
-            //     string bank_name = 3; string account_name = 4; string reason = 5; }
-            //   // on GetEventEarningsResponse: TicketAccount ticket_account = N;
-            // replace the `null` below with:
-            //
-            //   ticketAccount: state.earnings.hasTicketAccount()
-            //       ? TicketSalesAccount(
-            //           available: state.earnings.ticketAccount.available,
-            //           accountNumber: state.earnings.ticketAccount.accountNumber,
-            //           bankName: state.earnings.ticketAccount.bankName,
-            //           accountName: state.earnings.ticketAccount.accountName,
-            //           reason: state.earnings.ticketAccount.reason,
-            //         )
-            //       : null,
-            ticketAccount: null,
             capacity: (_event != null && _event!.hasCapacity())
                 ? _event!.capacity
                 : null,
@@ -476,8 +448,6 @@ class _Body extends StatelessWidget {
     required this.e,
     required this.eventId,
     required this.codeCard,
-    required this.eventTitle,
-    required this.ticketAccount,
     required this.capacity,
     required this.onWithdraw,
     required this.onCloseSales,
@@ -487,15 +457,6 @@ class _Body extends StatelessWidget {
   final tk.GetEventEarningsResponse e;
   final String eventId;
   final Widget codeCard;
-
-  /// The event's title, used only to label the shareable payment block.
-  final String eventTitle;
-
-  /// The dedicated bank account web buyers transfer into for this event. Null
-  /// when the server has not supplied it (the proto does not yet carry it) — the
-  /// card renders nothing in that case.
-  final TicketSalesAccount? ticketAccount;
-
   final int? capacity;
   final VoidCallback onWithdraw;
   final VoidCallback onCloseSales;
@@ -528,15 +489,6 @@ class _Body extends StatelessWidget {
           // THE CODE + SHARE, at the top: an organiser's first job is to get
           // people to the event, public or private.
           codeCard,
-          // THE TICKET SALES ACCOUNT, right above the money it feeds: the
-          // dedicated bank account web buyers transfer into. Placed before
-          // "Owed to you" so its subtitle's "withdraw it below" points at the
-          // withdraw button directly under it. Renders nothing while the model
-          // is null (the server does not supply it yet).
-          _TicketSalesAccountCard(
-            account: ticketAccount,
-            eventTitle: eventTitle,
-          ),
           // OUTSTANDING LEADS. It is the figure the organiser came for — what
           // they are owed — and burying it among counts is how it stops being
           // the answer to the question they asked.
@@ -915,281 +867,6 @@ class _MiniAction extends StatelessWidget {
                     color: Colors.white)),
           ],
         ),
-      ),
-    );
-  }
-}
-
-/// A SNAPSHOT of the dedicated bank account web ticket buyers transfer into to
-/// pay for this event.
-///
-/// Defined LOCALLY and passed in, NOT read from the proto, deliberately: the
-/// `GetEventEarningsResponse` message does not yet carry a `ticket_account`
-/// field, so building against the generated Dart would not compile. The card
-/// below renders from this model and nothing else; the one place that turns the
-/// server's response into it is the TODO wiring point in [OrganiserEventScreen]
-/// (search `TODO(ticket-account)`), to be filled once the proto is regenerated.
-class TicketSalesAccount {
-  const TicketSalesAccount({
-    required this.available,
-    this.accountNumber = '',
-    this.bankName = '',
-    this.accountName = '',
-    this.reason = '',
-  });
-
-  /// True once the account exists and can receive money. When false the card
-  /// shows [reason] in a muted state instead of the account numbers.
-  final bool available;
-
-  final String accountNumber;
-  final String bankName;
-  final String accountName;
-
-  /// Why the account is not available yet — shown verbatim when [available] is
-  /// false. The usual cause is unfinished identity (BVN) verification.
-  final String reason;
-}
-
-/// THE TICKET SALES ACCOUNT CARD — the dedicated bank account web buyers
-/// transfer into, shown so an organiser can read it and hand it on.
-///
-/// Fed entirely from the passed-in [TicketSalesAccount]. It renders NOTHING
-/// when that model is null, which is the state today: the server's earnings
-/// response does not yet carry the account, so the card stays dark until the
-/// proto is regenerated and the wiring point in [OrganiserEventScreen] supplies
-/// a non-null model. This keeps the widget complete and correctly styled,
-/// ready to light up the moment it is fed.
-class _TicketSalesAccountCard extends StatefulWidget {
-  const _TicketSalesAccountCard({
-    required this.account,
-    required this.eventTitle,
-  });
-
-  final TicketSalesAccount? account;
-  final String eventTitle;
-
-  @override
-  State<_TicketSalesAccountCard> createState() =>
-      _TicketSalesAccountCardState();
-}
-
-class _TicketSalesAccountCardState extends State<_TicketSalesAccountCard> {
-  // Mirrors the _CopyCodeButton pattern on event_detail_screen: a brief
-  // "Copied" confirmation so the tap is not a button that gives no sign.
-  bool _copied = false;
-
-  Future<void> _copyNumber(String number) async {
-    await Clipboard.setData(ClipboardData(text: number));
-    if (!mounted) return;
-    setState(() => _copied = true);
-    Future.delayed(const Duration(milliseconds: 1500), () {
-      if (mounted) setState(() => _copied = false);
-    });
-  }
-
-  /// The formatted block an organiser shares with a web buyer. Kept identical
-  /// to the clipboard fallback, so Share and a failed-Share-copied-instead
-  /// hand over exactly the same text.
-  String _shareBlock(TicketSalesAccount a) =>
-      '${widget.eventTitle} ticket payments\n'
-      'Account: ${a.accountNumber}\n'
-      'Bank: ${a.bankName}\n'
-      'Name: ${a.accountName}';
-
-  Future<void> _share(TicketSalesAccount a, BuildContext anchorContext) async {
-    // The popover rect must come from the tapped widget, or on iPad the share
-    // sheet points somewhere else entirely — and SharePlus throws without one.
-    Rect? origin;
-    final box = anchorContext.findRenderObject() as RenderBox?;
-    if (box != null && box.hasSize) {
-      origin = box.localToGlobal(Offset.zero) & box.size;
-    }
-    try {
-      await SharePlus.instance.share(ShareParams(
-        text: _shareBlock(a),
-        subject: '${widget.eventTitle} ticket payments',
-        sharePositionOrigin: origin,
-      ));
-    } catch (_) {
-      // Never leave the organiser tapping a button that gives no sign either
-      // way — fall back to the clipboard, which is what they wanted the text
-      // for in the first place.
-      await Clipboard.setData(ClipboardData(text: _shareBlock(a)));
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text('Account details copied',
-            style: GoogleFonts.inter(fontSize: 13.sp)),
-        backgroundColor: TicketingTheme.card,
-      ));
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final a = widget.account;
-    // NOTHING TO SHOW until the server supplies the account. See the class doc
-    // and the TODO(ticket-account) wiring point in OrganiserEventScreen.
-    if (a == null) return const SizedBox.shrink();
-
-    return Container(
-      width: double.infinity,
-      // Matches the code card's own bottom margin, so the card collapses
-      // cleanly to zero height (via SizedBox.shrink above) when there is no
-      // account to show.
-      margin: EdgeInsets.only(bottom: 14.h),
-      padding: EdgeInsets.all(16.w),
-      decoration: BoxDecoration(
-        color: TicketingTheme.card,
-        borderRadius: BorderRadius.circular(16.r),
-        border: Border.all(color: TicketingTheme.border),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(Icons.account_balance_outlined,
-                  size: 16.sp, color: TicketingTheme.ticket),
-              SizedBox(width: 8.w),
-              Text('Ticket sales account',
-                  style: GoogleFonts.inter(
-                      fontSize: 14.sp,
-                      fontWeight: FontWeight.w700,
-                      color: Colors.white)),
-            ],
-          ),
-          SizedBox(height: 6.h),
-          Text(
-            'Web buyers transfer here. Money lands in your ticket earnings — '
-            'withdraw it below.',
-            style: GoogleFonts.inter(
-                fontSize: 11.sp, color: TicketingTheme.textMuted),
-          ),
-          SizedBox(height: 12.h),
-          if (a.available) ..._available(a) else _unavailable(a),
-        ],
-      ),
-    );
-  }
-
-  List<Widget> _available(TicketSalesAccount a) => [
-        // THE ACCOUNT NUMBER, large and monospace like the event code box, with
-        // a Copy affordance beside it.
-        Container(
-          width: double.infinity,
-          padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 12.h),
-          decoration: BoxDecoration(
-            color: TicketingTheme.border,
-            borderRadius: BorderRadius.circular(10.r),
-          ),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(a.accountNumber,
-                    style: GoogleFonts.robotoMono(
-                        fontSize: 20.sp,
-                        letterSpacing: 2,
-                        fontWeight: FontWeight.w700,
-                        color: Colors.white)),
-              ),
-              InkWell(
-                onTap: () => _copyNumber(a.accountNumber),
-                borderRadius: BorderRadius.circular(8.r),
-                child: Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 4.h),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(_copied ? Icons.check : Icons.copy_outlined,
-                          size: 16.sp, color: TicketingTheme.cta),
-                      SizedBox(width: 3.w),
-                      Text(_copied ? 'Copied' : 'Copy',
-                          style: GoogleFonts.inter(
-                              fontSize: 11.sp,
-                              fontWeight: FontWeight.w600,
-                              color: TicketingTheme.cta)),
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-        SizedBox(height: 10.h),
-        _detailRow('Bank', a.bankName),
-        _detailRow('Account name', a.accountName),
-        SizedBox(height: 12.h),
-        // The Builder gives a context UNDER the button so the share sheet's
-        // origin rect is the button itself (iPad), not the whole card.
-        Builder(
-          builder: (anchorContext) => SizedBox(
-            width: double.infinity,
-            height: 44.h,
-            child: OutlinedButton.icon(
-              style: OutlinedButton.styleFrom(
-                side: const BorderSide(color: TicketingTheme.border),
-                shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12.r)),
-              ),
-              onPressed: () => _share(a, anchorContext),
-              icon: Icon(Icons.ios_share,
-                  size: 16.sp, color: TicketingTheme.ticket),
-              label: Text('Share account details',
-                  style: GoogleFonts.inter(
-                      fontSize: 14.sp,
-                      fontWeight: FontWeight.w600,
-                      color: Colors.white)),
-            ),
-          ),
-        ),
-      ];
-
-  Widget _unavailable(TicketSalesAccount a) => Container(
-        width: double.infinity,
-        padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.h),
-        decoration: BoxDecoration(
-          color: TicketingTheme.border.withValues(alpha: 0.25),
-          borderRadius: BorderRadius.circular(12.r),
-        ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Icon(Icons.hourglass_empty,
-                size: 18, color: TicketingTheme.textSecondary),
-            SizedBox(width: 10.w),
-            Expanded(
-              child: Text(
-                a.reason.isNotEmpty
-                    ? a.reason
-                    : 'Your ticket sales account is being set up. Finish '
-                        "identity (BVN) verification and it'll appear here.",
-                style: GoogleFonts.inter(
-                    fontSize: 12.sp, color: TicketingTheme.textSecondary),
-              ),
-            ),
-          ],
-        ),
-      );
-
-  Widget _detailRow(String label, String value) {
-    return Padding(
-      padding: EdgeInsets.symmetric(vertical: 4.h),
-      child: Row(
-        children: [
-          Text(label,
-              style: GoogleFonts.inter(
-                  fontSize: 12.sp, color: TicketingTheme.textSecondary)),
-          SizedBox(width: 12.w),
-          Expanded(
-            child: Text(value,
-                textAlign: TextAlign.right,
-                style: GoogleFonts.inter(
-                    fontSize: 13.sp,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.white)),
-          ),
-        ],
       ),
     );
   }
