@@ -68,20 +68,6 @@ final $typed_data.Uint8List ticketAdmissionStatusDescriptor = $convert.base64Dec
     'VDSUZJRUQQABIiCh5USUNLRVRfQURNSVNTSU9OX1NUQVRVU19JU1NVRUQQARIgChxUSUNLRVRf'
     'QURNSVNTSU9OX1NUQVRVU19VU0VEEAI=');
 
-@$core.Deprecated('Use ticketTaxonomyOptionDescriptor instead')
-const TicketTaxonomyOption$json = {
-  '1': 'TicketTaxonomyOption',
-  '2': [
-    {'1': 'slug', '3': 1, '4': 1, '5': 9, '10': 'slug'},
-    {'1': 'label', '3': 2, '4': 1, '5': 9, '10': 'label'},
-  ],
-};
-
-/// Descriptor for `TicketTaxonomyOption`. Decode as a `google.protobuf.DescriptorProto`.
-final $typed_data.Uint8List ticketTaxonomyOptionDescriptor = $convert.base64Decode(
-    'ChRUaWNrZXRUYXhvbm9teU9wdGlvbhISCgRzbHVnGAEgASgJUgRzbHVnEhQKBWxhYmVsGAIgAS'
-    'gJUgVsYWJlbA==');
-
 @$core.Deprecated('Use ticketEventDescriptor instead')
 const TicketEvent$json = {
   '1': 'TicketEvent',
@@ -198,6 +184,14 @@ const TicketEvent$json = {
     {'1': 'state', '3': 29, '4': 1, '5': 9, '10': 'state'},
     {'1': 'visibility', '3': 30, '4': 1, '5': 9, '10': 'visibility'},
     {'1': 'share_code', '3': 31, '4': 1, '5': 9, '10': 'shareCode'},
+    {
+      '1': 'sponsors',
+      '3': 32,
+      '4': 3,
+      '5': 11,
+      '6': '.pb.TicketSponsor',
+      '10': 'sponsors'
+    },
   ],
   '3': [TicketEvent_OrganiserSocialsEntry$json],
   '8': [
@@ -242,9 +236,37 @@ final $typed_data.Uint8List ticketEventDescriptor = $convert.base64Decode(
     'F0ZWRfYXQYGCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wUgljcmVhdGVkQXQSHAoJ'
     'cmVtYWluaW5nGBkgASgFUglyZW1haW5pbmcSGgoIY2F0ZWdvcnkYHCABKAlSCGNhdGVnb3J5Eh'
     'QKBXN0YXRlGB0gASgJUgVzdGF0ZRIeCgp2aXNpYmlsaXR5GB4gASgJUgp2aXNpYmlsaXR5Eh0K'
-    'CnNoYXJlX2NvZGUYHyABKAlSCXNoYXJlQ29kZRpDChVPcmdhbmlzZXJTb2NpYWxzRW50cnkSEA'
-    'oDa2V5GAEgASgJUgNrZXkSFAoFdmFsdWUYAiABKAlSBXZhbHVlOgI4AUILCglfY2FwYWNpdHlK'
-    'BAgKEAs=');
+    'CnNoYXJlX2NvZGUYHyABKAlSCXNoYXJlQ29kZRItCghzcG9uc29ycxggIAMoCzIRLnBiLlRpY2'
+    'tldFNwb25zb3JSCHNwb25zb3JzGkMKFU9yZ2FuaXNlclNvY2lhbHNFbnRyeRIQCgNrZXkYASAB'
+    'KAlSA2tleRIUCgV2YWx1ZRgCIAEoCVIFdmFsdWU6AjgBQgsKCV9jYXBhY2l0eUoECAoQCw==');
+
+@$core.Deprecated('Use ticketSponsorDescriptor instead')
+const TicketSponsor$json = {
+  '1': 'TicketSponsor',
+  '2': [
+    {'1': 'name', '3': 1, '4': 1, '5': 9, '10': 'name'},
+    {'1': 'tier', '3': 2, '4': 1, '5': 9, '10': 'tier'},
+  ],
+};
+
+/// Descriptor for `TicketSponsor`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List ticketSponsorDescriptor = $convert.base64Decode(
+    'Cg1UaWNrZXRTcG9uc29yEhIKBG5hbWUYASABKAlSBG5hbWUSEgoEdGllchgCIAEoCVIEdGllcg'
+    '==');
+
+@$core.Deprecated('Use ticketTaxonomyOptionDescriptor instead')
+const TicketTaxonomyOption$json = {
+  '1': 'TicketTaxonomyOption',
+  '2': [
+    {'1': 'slug', '3': 1, '4': 1, '5': 9, '10': 'slug'},
+    {'1': 'label', '3': 2, '4': 1, '5': 9, '10': 'label'},
+  ],
+};
+
+/// Descriptor for `TicketTaxonomyOption`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List ticketTaxonomyOptionDescriptor = $convert.base64Decode(
+    'ChRUaWNrZXRUYXhvbm9teU9wdGlvbhISCgRzbHVnGAEgASgJUgRzbHVnEhQKBWxhYmVsGAIgAS'
+    'gJUgVsYWJlbA==');
 
 @$core.Deprecated('Use listTicketEventsRequestDescriptor instead')
 const ListTicketEventsRequest$json = {
@@ -554,6 +576,14 @@ const CreateTicketEventRequest$json = {
     {'1': 'category', '3': 16, '4': 1, '5': 9, '10': 'category'},
     {'1': 'state', '3': 17, '4': 1, '5': 9, '10': 'state'},
     {'1': 'visibility', '3': 18, '4': 1, '5': 9, '10': 'visibility'},
+    {
+      '1': 'sponsors',
+      '3': 19,
+      '4': 3,
+      '5': 11,
+      '6': '.pb.TicketSponsor',
+      '10': 'sponsors'
+    },
   ],
   '3': [CreateTicketEventRequest_OrganiserSocialsEntry$json],
   '8': [
@@ -589,8 +619,9 @@ final $typed_data.Uint8List createTicketEventRequestDescriptor = $convert.base64
     'ChFvcmdhbmlzZXJfc29jaWFscxgPIAMoCzIyLnBiLkNyZWF0ZVRpY2tldEV2ZW50UmVxdWVzdC'
     '5PcmdhbmlzZXJTb2NpYWxzRW50cnlSEG9yZ2FuaXNlclNvY2lhbHMSGgoIY2F0ZWdvcnkYECAB'
     'KAlSCGNhdGVnb3J5EhQKBXN0YXRlGBEgASgJUgVzdGF0ZRIeCgp2aXNpYmlsaXR5GBIgASgJUg'
-    'p2aXNpYmlsaXR5GkMKFU9yZ2FuaXNlclNvY2lhbHNFbnRyeRIQCgNrZXkYASABKAlSA2tleRIU'
-    'CgV2YWx1ZRgCIAEoCVIFdmFsdWU6AjgBQgsKCV9jYXBhY2l0eUoECAkQCg==');
+    'p2aXNpYmlsaXR5Ei0KCHNwb25zb3JzGBMgAygLMhEucGIuVGlja2V0U3BvbnNvclIIc3BvbnNv'
+    'cnMaQwoVT3JnYW5pc2VyU29jaWFsc0VudHJ5EhAKA2tleRgBIAEoCVIDa2V5EhQKBXZhbHVlGA'
+    'IgASgJUgV2YWx1ZToCOAFCCwoJX2NhcGFjaXR5SgQICRAK');
 
 @$core.Deprecated('Use createTicketEventResponseDescriptor instead')
 const CreateTicketEventResponse$json = {
@@ -749,6 +780,15 @@ const UpdateTicketEventRequest$json = {
       '5': 8,
       '10': 'updateVisibility'
     },
+    {
+      '1': 'sponsors',
+      '3': 34,
+      '4': 3,
+      '5': 11,
+      '6': '.pb.TicketSponsor',
+      '10': 'sponsors'
+    },
+    {'1': 'update_sponsors', '3': 35, '4': 1, '5': 8, '10': 'updateSponsors'},
   ],
   '3': [UpdateTicketEventRequest_OrganiserSocialsEntry$json],
   '8': [
@@ -796,8 +836,10 @@ final $typed_data.Uint8List updateTicketEventRequestDescriptor = $convert.base64
     'dGVfY2F0ZWdvcnkYHSABKAhSDnVwZGF0ZUNhdGVnb3J5EhQKBXN0YXRlGB4gASgJUgVzdGF0ZR'
     'IhCgx1cGRhdGVfc3RhdGUYHyABKAhSC3VwZGF0ZVN0YXRlEh4KCnZpc2liaWxpdHkYICABKAlS'
     'CnZpc2liaWxpdHkSKwoRdXBkYXRlX3Zpc2liaWxpdHkYISABKAhSEHVwZGF0ZVZpc2liaWxpdH'
-    'kaQwoVT3JnYW5pc2VyU29jaWFsc0VudHJ5EhAKA2tleRgBIAEoCVIDa2V5EhQKBXZhbHVlGAIg'
-    'ASgJUgV2YWx1ZToCOAFCCwoJX2NhcGFjaXR5SgQIDhAP');
+    'kSLQoIc3BvbnNvcnMYIiADKAsyES5wYi5UaWNrZXRTcG9uc29yUghzcG9uc29ycxInCg91cGRh'
+    'dGVfc3BvbnNvcnMYIyABKAhSDnVwZGF0ZVNwb25zb3JzGkMKFU9yZ2FuaXNlclNvY2lhbHNFbn'
+    'RyeRIQCgNrZXkYASABKAlSA2tleRIUCgV2YWx1ZRgCIAEoCVIFdmFsdWU6AjgBQgsKCV9jYXBh'
+    'Y2l0eUoECA4QDw==');
 
 @$core.Deprecated('Use updateTicketEventResponseDescriptor instead')
 const UpdateTicketEventResponse$json = {

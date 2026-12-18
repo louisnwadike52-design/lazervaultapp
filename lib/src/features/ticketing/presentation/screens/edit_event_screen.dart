@@ -8,7 +8,9 @@ import 'package:intl/intl.dart';
 import 'package:lazervault/src/generated/ticketing.pb.dart' as tk;
 
 import '../cubit/ticketing_cubit.dart';
+import '../cubit/create_event_form_cubit.dart' show SponsorDraft;
 import '../widgets/organiser_socials_field.dart';
+import '../widgets/event_sponsors_field.dart';
 import '../cubit/ticketing_state.dart';
 import '../widgets/event_axis_field.dart';
 import '../widgets/event_form_kit.dart';
@@ -53,6 +55,9 @@ class _EditEventScreenState extends State<EditEventScreen> {
   late final Map<String, TextEditingController> _socials;
   bool _socialsOpen = false;
 
+  late final List<SponsorDraft> _sponsors;
+  bool _sponsorsOpen = false;
+
   DateTime? _eventAt;
   DateTime? _salesCloseAt;
   String? _error;
@@ -93,6 +98,10 @@ class _EditEventScreenState extends State<EditEventScreen> {
     // Opened when there is already something in it, so an organiser editing a
     // host that HAS handles can see them without hunting for the disclosure.
     _socialsOpen = e.organiserSocials.isNotEmpty;
+    _sponsors = [
+      for (final s in e.sponsors) SponsorDraft(tier: s.tier)..name.text = s.name,
+    ];
+    _sponsorsOpen = e.sponsors.isNotEmpty;
     _eventAt = e.hasEventAt() ? e.eventAt.toDateTime() : null;
     _salesCloseAt = e.hasSalesCloseAt() ? e.salesCloseAt.toDateTime() : null;
     // Empty on a row created before these existed, which must read as "not
@@ -120,6 +129,9 @@ class _EditEventScreenState extends State<EditEventScreen> {
     _organiserName.dispose();
     for (final c in _socials.values) {
       c.dispose();
+    }
+    for (final s in _sponsors) {
+      s.name.dispose();
     }
     super.dispose();
   }
@@ -213,7 +225,29 @@ class _EditEventScreenState extends State<EditEventScreen> {
           (_category ?? '') == widget.event.category ? null : (_category ?? ''),
       state:
           (_stateSlug ?? '') == widget.event.state ? null : (_stateSlug ?? ''),
+      sponsors: _sponsorsChanged() ? _sponsorsNow() : null,
     );
+  }
+
+  List<tk.TicketSponsor> _sponsorsNow() => [
+        for (final s in _sponsors)
+          if (s.name.text.trim().isNotEmpty)
+            tk.TicketSponsor(name: s.name.text.trim(), tier: s.tier),
+      ];
+
+  /// Whether the sponsors differ from what the event carries. Compared as a
+  /// list because the update REPLACES the stored set — the same reasoning as
+  /// [_socialsChanged].
+  bool _sponsorsChanged() {
+    final now = _sponsorsNow();
+    final before = widget.event.sponsors;
+    if (now.length != before.length) return true;
+    for (var i = 0; i < now.length; i++) {
+      if (now[i].name != before[i].name || now[i].tier != before[i].tier) {
+        return true;
+      }
+    }
+    return false;
   }
 
   Map<String, String> _socialsNow() => {
@@ -354,6 +388,18 @@ class _EditEventScreenState extends State<EditEventScreen> {
                   controllers: _socials,
                   open: _socialsOpen,
                   onToggle: () => setState(() => _socialsOpen = !_socialsOpen),
+                  onChanged: () => setState(() {}),
+                ),
+                EventSponsorsField(
+                  sponsors: _sponsors,
+                  open: _sponsorsOpen,
+                  onToggle: () =>
+                      setState(() => _sponsorsOpen = !_sponsorsOpen),
+                  onAdd: () => setState(() => _sponsors.add(SponsorDraft())),
+                  onRemove: (i) =>
+                      setState(() => _sponsors.removeAt(i).name.dispose()),
+                  onTierChanged: (i, tier) =>
+                      setState(() => _sponsors[i].tier = tier),
                   onChanged: () => setState(() {}),
                 ),
                 _field(_description, 'Description', maxLines: 3),

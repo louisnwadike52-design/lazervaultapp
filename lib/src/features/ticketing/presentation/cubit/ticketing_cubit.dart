@@ -262,6 +262,9 @@ class TicketingCubit extends Cubit<TicketingState> {
 
     /// "public" (default) or "private". Empty leaves the server default.
     String visibility = '',
+
+    /// Optional sponsors (name + tier). Empty = none.
+    List<tk.TicketSponsor> sponsors = const [],
   }) async {
     if (isClosed) return;
     emit(const TicketingLoading());
@@ -283,6 +286,7 @@ class TicketingCubit extends Cubit<TicketingState> {
         state: state,
         visibility: visibility,
         organiserSocials: organiserSocials,
+        sponsors: sponsors,
       );
       if (isClosed) return;
       emit(TicketEventDrafted(
@@ -355,6 +359,9 @@ class TicketingCubit extends Cubit<TicketingState> {
     /// is exactly when somebody will notice.
     String? category,
     String? state,
+
+    /// Sponsors. Non-null replaces the stored list; null leaves it.
+    List<tk.TicketSponsor>? sponsors,
   }) async {
     if (isClosed) return;
     emit(const TicketingLoading());
@@ -374,6 +381,7 @@ class TicketingCubit extends Cubit<TicketingState> {
         organiserSocials: organiserSocials,
         category: category,
         state: state,
+        sponsors: sponsors,
       );
       if (isClosed) return;
       emit(TicketEventSaved(event));

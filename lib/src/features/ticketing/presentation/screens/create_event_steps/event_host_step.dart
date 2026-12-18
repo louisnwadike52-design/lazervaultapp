@@ -5,6 +5,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../cubit/create_event_form_cubit.dart';
 import '../../widgets/event_form_kit.dart';
 import '../../widgets/organiser_socials_field.dart';
+import '../../widgets/event_sponsors_field.dart';
 import 'step_scaffold.dart';
 
 /// STEP TWO — the public host, and its handles.
@@ -60,6 +61,15 @@ class EventHostStep extends StatelessWidget {
             controllers: form.socials,
             open: form.socialsOpen,
             onToggle: form.toggleSocials,
+            onChanged: form.fieldChanged,
+          ),
+          EventSponsorsField(
+            sponsors: form.sponsors,
+            open: form.sponsorsOpen,
+            onToggle: () => form.setSponsorsOpen(!form.sponsorsOpen),
+            onAdd: form.addSponsor,
+            onRemove: form.removeSponsor,
+            onTierChanged: form.setSponsorTier,
             onChanged: form.fieldChanged,
           ),
           StepFooter(step: 1, onContinue: onContinue),

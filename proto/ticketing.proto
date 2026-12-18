@@ -162,6 +162,16 @@ message TicketEvent {
   // by link or share_code; empty visibility = public.
   string visibility = 30; // "public" | "private"
   string share_code = 31;
+
+  // Optional event sponsors (name + tier). Display-only; move no money.
+  repeated TicketSponsor sponsors = 32;
+}
+
+// TicketSponsor is one sponsor credited on an event: a display name and a tier
+// (title | gold | silver | bronze | partner).
+message TicketSponsor {
+  string name = 1;
+  string tier = 2;
 }
 
 // ── READS ─────────────────────────────────────────────────────────────────
@@ -295,6 +305,9 @@ message CreateTicketEventRequest {
 
   // "public" (default) | "private". Number 18 matches the service.
   string visibility = 18;
+
+  // Optional sponsors (name + tier). Omitted = none.
+  repeated TicketSponsor sponsors = 19;
 }
 message CreateTicketEventResponse {
   TicketEvent event = 1;
@@ -375,6 +388,10 @@ message UpdateTicketEventRequest {
   // Visibility edit (public/private). Numbers 32/33 match the service.
   string visibility = 32; // "public" | "private"
   bool update_visibility = 33;
+
+  // Replace sponsors only when update_sponsors is true (empty list clears them).
+  repeated TicketSponsor sponsors = 34;
+  bool update_sponsors = 35;
 }
 message UpdateTicketEventResponse {
   TicketEvent event = 1;

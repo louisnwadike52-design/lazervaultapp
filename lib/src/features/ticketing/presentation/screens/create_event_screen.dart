@@ -156,6 +156,7 @@ class _CreateEventBodyState extends State<_CreateEventBody> {
           category: form.category ?? '',
           state: form.stateSlug ?? '',
           visibility: form.visibility,
+          sponsors: form.sponsorList,
         );
     setState(() => _step = _totalSteps - 1);
   }

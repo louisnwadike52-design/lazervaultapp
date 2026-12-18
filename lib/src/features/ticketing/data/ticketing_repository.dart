@@ -165,6 +165,7 @@ class TicketingRepository {
     String category = '',
     String state = '',
     String visibility = '',
+    List<tk.TicketSponsor> sponsors = const [],
   }) async {
     final req = tk.CreateTicketEventRequest(
       title: title,
@@ -211,6 +212,13 @@ class TicketingRepository {
     // (public), so an older flow that never sends this stays discoverable.
     final vis = visibility.trim();
     if (vis.isNotEmpty) req.visibility = vis;
+    // Blank-named sponsors are dropped (the cubit already does this; belt and
+    // braces so a direct caller can't send one). The server validates tiers.
+    for (final s in sponsors) {
+      if (s.name.trim().isNotEmpty) {
+        req.sponsors.add(tk.TicketSponsor(name: s.name.trim(), tier: s.tier));
+      }
+    }
     return _client.createTicketEvent(req,
         options: await _callOptions.withAuth());
   }
@@ -248,6 +256,10 @@ class TicketingRepository {
     /// than defaulted to ''.
     String? category,
     String? state,
+
+    /// Sponsors. Non-null REPLACES the stored list (an empty list clears it),
+    /// the same replace-not-merge rule as organiserSocials; null leaves it.
+    List<tk.TicketSponsor>? sponsors,
   }) async {
     final req = tk.UpdateTicketEventRequest(eventId: eventId);
     if (title != null) {
@@ -302,6 +314,16 @@ class TicketingRepository {
     if (state != null) {
       req.updateState = true;
       req.state = state.trim();
+    }
+    if (sponsors != null) {
+      // REPLACES the stored list. Blank-named rows are dropped; the server
+      // validates the tiers.
+      req.updateSponsors = true;
+      for (final s in sponsors) {
+        if (s.name.trim().isNotEmpty) {
+          req.sponsors.add(tk.TicketSponsor(name: s.name.trim(), tier: s.tier));
+        }
+      }
     }
     if (feePayer != null) {
       req.feePayer = feePayer;

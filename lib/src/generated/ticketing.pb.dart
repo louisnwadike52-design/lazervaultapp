@@ -27,82 +27,6 @@ export 'ticketing.pbenum.dart';
 /// The money counters are carried on the event rather than summed from
 /// purchases on every read: an organiser dashboard that SUMs a growing table on
 /// each refresh is the query that falls over on the night it matters.
-/// ONE OPTION ON A BROWSE AXIS — a category, or a Nigerian state.
-///
-/// slug|label rather than a bare string, and that pairing is the whole point:
-/// the SLUG is what an event stores and what a filter matches on, the LABEL is
-/// what a person reads. Re-wording a label ("Concerts" -> "Live music") must
-/// not orphan every event filed under it, which is exactly what happens when
-/// the stored value and the displayed value are the same string.
-class TicketTaxonomyOption extends $pb.GeneratedMessage {
-  factory TicketTaxonomyOption({
-    $core.String? slug,
-    $core.String? label,
-  }) {
-    final result = create();
-    if (slug != null) result.slug = slug;
-    if (label != null) result.label = label;
-    return result;
-  }
-
-  TicketTaxonomyOption._();
-
-  factory TicketTaxonomyOption.fromBuffer($core.List<$core.int> data,
-          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromBuffer(data, registry);
-  factory TicketTaxonomyOption.fromJson($core.String json,
-          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
-      create()..mergeFromJson(json, registry);
-
-  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
-      _omitMessageNames ? '' : 'TicketTaxonomyOption',
-      package: const $pb.PackageName(_omitMessageNames ? '' : 'pb'),
-      createEmptyInstance: create)
-    ..aOS(1, _omitFieldNames ? '' : 'slug')
-    ..aOS(2, _omitFieldNames ? '' : 'label')
-    ..hasRequiredFields = false;
-
-  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  TicketTaxonomyOption clone() =>
-      TicketTaxonomyOption()..mergeFromMessage(this);
-  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
-  TicketTaxonomyOption copyWith(void Function(TicketTaxonomyOption) updates) =>
-      super.copyWith((message) => updates(message as TicketTaxonomyOption))
-          as TicketTaxonomyOption;
-
-  @$core.override
-  $pb.BuilderInfo get info_ => _i;
-
-  @$core.pragma('dart2js:noInline')
-  static TicketTaxonomyOption create() => TicketTaxonomyOption._();
-  @$core.override
-  TicketTaxonomyOption createEmptyInstance() => create();
-  static $pb.PbList<TicketTaxonomyOption> createRepeated() =>
-      $pb.PbList<TicketTaxonomyOption>();
-  @$core.pragma('dart2js:noInline')
-  static TicketTaxonomyOption getDefault() => _defaultInstance ??=
-      $pb.GeneratedMessage.$_defaultFor<TicketTaxonomyOption>(create);
-  static TicketTaxonomyOption? _defaultInstance;
-
-  @$pb.TagNumber(1)
-  $core.String get slug => $_getSZ(0);
-  @$pb.TagNumber(1)
-  set slug($core.String value) => $_setString(0, value);
-  @$pb.TagNumber(1)
-  $core.bool hasSlug() => $_has(0);
-  @$pb.TagNumber(1)
-  void clearSlug() => $_clearField(1);
-
-  @$pb.TagNumber(2)
-  $core.String get label => $_getSZ(1);
-  @$pb.TagNumber(2)
-  set label($core.String value) => $_setString(1, value);
-  @$pb.TagNumber(2)
-  $core.bool hasLabel() => $_has(1);
-  @$pb.TagNumber(2)
-  void clearLabel() => $_clearField(2);
-}
-
 class TicketEvent extends $pb.GeneratedMessage {
   factory TicketEvent({
     $core.String? id,
@@ -136,6 +60,7 @@ class TicketEvent extends $pb.GeneratedMessage {
     $core.String? state,
     $core.String? visibility,
     $core.String? shareCode,
+    $core.Iterable<TicketSponsor>? sponsors,
   }) {
     final result = create();
     if (id != null) result.id = id;
@@ -170,6 +95,7 @@ class TicketEvent extends $pb.GeneratedMessage {
     if (state != null) result.state = state;
     if (visibility != null) result.visibility = visibility;
     if (shareCode != null) result.shareCode = shareCode;
+    if (sponsors != null) result.sponsors.addAll(sponsors);
     return result;
   }
 
@@ -234,6 +160,9 @@ class TicketEvent extends $pb.GeneratedMessage {
     ..aOS(29, _omitFieldNames ? '' : 'state')
     ..aOS(30, _omitFieldNames ? '' : 'visibility')
     ..aOS(31, _omitFieldNames ? '' : 'shareCode')
+    ..pc<TicketSponsor>(
+        32, _omitFieldNames ? '' : 'sponsors', $pb.PbFieldType.PM,
+        subBuilder: TicketSponsor.create)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -517,9 +446,8 @@ class TicketEvent extends $pb.GeneratedMessage {
   @$pb.TagNumber(27)
   $pb.PbMap<$core.String, $core.String> get organiserSocials => $_getMap(25);
 
-  /// Browse axes. Stored as SLUGS; the labels come from the config so a
-  /// re-word never orphans an event. Empty means the organiser did not
-  /// choose one, which is allowed.
+  /// The two browse axes, as SLUGS. See the service proto for why a slug
+  /// rather than the operator's label is what a stored event holds.
   @$pb.TagNumber(28)
   $core.String get category => $_getSZ(26);
   @$pb.TagNumber(28)
@@ -538,10 +466,11 @@ class TicketEvent extends $pb.GeneratedMessage {
   @$pb.TagNumber(29)
   void clearState() => $_clearField(29);
 
-  /// Public/private + a shareable event code. Field numbers 30/31 MUST match
-  /// financial-products' copy — the proxy maps by number and a drift is silently
-  /// dropped. A private event is hidden from the discover list and reached only
-  /// by link or share_code; empty visibility = public.
+  /// Discovery visibility + shareable code. A "private" event is kept OUT of
+  /// ListTicketEvents and reachable only by its link or share_code. Same tags as
+  /// the service proto so the app's generated fields survive this gateway hop —
+  /// without these, the gateway drops them and every "private" event is created
+  /// public and no code lookup works.
   @$pb.TagNumber(30)
   $core.String get visibility => $_getSZ(28);
   @$pb.TagNumber(30)
@@ -559,6 +488,150 @@ class TicketEvent extends $pb.GeneratedMessage {
   $core.bool hasShareCode() => $_has(29);
   @$pb.TagNumber(31)
   void clearShareCode() => $_clearField(31);
+
+  /// Optional event sponsors (name + tier). Display-only; move no money.
+  @$pb.TagNumber(32)
+  $pb.PbList<TicketSponsor> get sponsors => $_getList(30);
+}
+
+/// TicketSponsor is one sponsor credited on an event: a display name and a tier
+/// (title | gold | silver | bronze | partner).
+class TicketSponsor extends $pb.GeneratedMessage {
+  factory TicketSponsor({
+    $core.String? name,
+    $core.String? tier,
+  }) {
+    final result = create();
+    if (name != null) result.name = name;
+    if (tier != null) result.tier = tier;
+    return result;
+  }
+
+  TicketSponsor._();
+
+  factory TicketSponsor.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromBuffer(data, registry);
+  factory TicketSponsor.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'TicketSponsor',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'pb'),
+      createEmptyInstance: create)
+    ..aOS(1, _omitFieldNames ? '' : 'name')
+    ..aOS(2, _omitFieldNames ? '' : 'tier')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  TicketSponsor clone() => TicketSponsor()..mergeFromMessage(this);
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  TicketSponsor copyWith(void Function(TicketSponsor) updates) =>
+      super.copyWith((message) => updates(message as TicketSponsor))
+          as TicketSponsor;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  static TicketSponsor create() => TicketSponsor._();
+  @$core.override
+  TicketSponsor createEmptyInstance() => create();
+  static $pb.PbList<TicketSponsor> createRepeated() =>
+      $pb.PbList<TicketSponsor>();
+  @$core.pragma('dart2js:noInline')
+  static TicketSponsor getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<TicketSponsor>(create);
+  static TicketSponsor? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.String get name => $_getSZ(0);
+  @$pb.TagNumber(1)
+  set name($core.String value) => $_setString(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasName() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearName() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $core.String get tier => $_getSZ(1);
+  @$pb.TagNumber(2)
+  set tier($core.String value) => $_setString(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasTier() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearTier() => $_clearField(2);
+}
+
+/// TicketTaxonomyOption is one choice on either axis, as the app renders it.
+class TicketTaxonomyOption extends $pb.GeneratedMessage {
+  factory TicketTaxonomyOption({
+    $core.String? slug,
+    $core.String? label,
+  }) {
+    final result = create();
+    if (slug != null) result.slug = slug;
+    if (label != null) result.label = label;
+    return result;
+  }
+
+  TicketTaxonomyOption._();
+
+  factory TicketTaxonomyOption.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromBuffer(data, registry);
+  factory TicketTaxonomyOption.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'TicketTaxonomyOption',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'pb'),
+      createEmptyInstance: create)
+    ..aOS(1, _omitFieldNames ? '' : 'slug')
+    ..aOS(2, _omitFieldNames ? '' : 'label')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  TicketTaxonomyOption clone() =>
+      TicketTaxonomyOption()..mergeFromMessage(this);
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  TicketTaxonomyOption copyWith(void Function(TicketTaxonomyOption) updates) =>
+      super.copyWith((message) => updates(message as TicketTaxonomyOption))
+          as TicketTaxonomyOption;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  static TicketTaxonomyOption create() => TicketTaxonomyOption._();
+  @$core.override
+  TicketTaxonomyOption createEmptyInstance() => create();
+  static $pb.PbList<TicketTaxonomyOption> createRepeated() =>
+      $pb.PbList<TicketTaxonomyOption>();
+  @$core.pragma('dart2js:noInline')
+  static TicketTaxonomyOption getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<TicketTaxonomyOption>(create);
+  static TicketTaxonomyOption? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.String get slug => $_getSZ(0);
+  @$pb.TagNumber(1)
+  set slug($core.String value) => $_setString(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasSlug() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearSlug() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $core.String get label => $_getSZ(1);
+  @$pb.TagNumber(2)
+  set label($core.String value) => $_setString(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasLabel() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearLabel() => $_clearField(2);
 }
 
 /// Paging is page/size, not limit/offset, matching this service's other read
@@ -672,7 +745,8 @@ class ListTicketEventsRequest extends $pb.GeneratedMessage {
   @$pb.TagNumber(4)
   void clearOrganiser() => $_clearField(4);
 
-  /// Filter by browse axis. Empty means "any".
+  /// Browse filters, and they COMBINE — "comedy in Lagos" is one query.
+  /// Exact slug match; a label is accepted and resolved server-side.
   @$pb.TagNumber(5)
   $core.String get category => $_getSZ(4);
   @$pb.TagNumber(5)
@@ -841,8 +915,9 @@ class GetTicketEventRequest extends $pb.GeneratedMessage {
   @$pb.TagNumber(1)
   void clearEventId() => $_clearField(1);
 
-  /// Look up by SHARE CODE instead of id (landing code search / private link).
-  /// Exactly one of event_id / share_code is set. Number 2 matches the service.
+  /// A PRIVATE event's link / "open by code" resolves here. Exactly one of
+  /// event_id / share_code is set; share_code is matched case-insensitively and
+  /// returns the event regardless of visibility. Same tag as the service proto.
   @$pb.TagNumber(2)
   $core.String get shareCode => $_getSZ(1);
   @$pb.TagNumber(2)
@@ -1506,6 +1581,7 @@ class CreateTicketEventRequest extends $pb.GeneratedMessage {
     $core.String? category,
     $core.String? state,
     $core.String? visibility,
+    $core.Iterable<TicketSponsor>? sponsors,
   }) {
     final result = create();
     if (organiserUserId != null) result.organiserUserId = organiserUserId;
@@ -1526,6 +1602,7 @@ class CreateTicketEventRequest extends $pb.GeneratedMessage {
     if (category != null) result.category = category;
     if (state != null) result.state = state;
     if (visibility != null) result.visibility = visibility;
+    if (sponsors != null) result.sponsors.addAll(sponsors);
     return result;
   }
 
@@ -1571,6 +1648,9 @@ class CreateTicketEventRequest extends $pb.GeneratedMessage {
     ..aOS(16, _omitFieldNames ? '' : 'category')
     ..aOS(17, _omitFieldNames ? '' : 'state')
     ..aOS(18, _omitFieldNames ? '' : 'visibility')
+    ..pc<TicketSponsor>(
+        19, _omitFieldNames ? '' : 'sponsors', $pb.PbFieldType.PM,
+        subBuilder: TicketSponsor.create)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -1727,7 +1807,7 @@ class CreateTicketEventRequest extends $pb.GeneratedMessage {
   @$pb.TagNumber(15)
   $pb.PbMap<$core.String, $core.String> get organiserSocials => $_getMap(13);
 
-  /// Browse axes, as slugs from GetTicketingConfig.
+  /// Slug or label; an unknown value is refused rather than guessed.
   @$pb.TagNumber(16)
   $core.String get category => $_getSZ(14);
   @$pb.TagNumber(16)
@@ -1746,7 +1826,9 @@ class CreateTicketEventRequest extends $pb.GeneratedMessage {
   @$pb.TagNumber(17)
   void clearState() => $_clearField(17);
 
-  /// "public" (default) | "private". Number 18 matches the service.
+  /// Discovery visibility: "private" creates the event with a share_code and
+  /// keeps it out of the discover catalogue. Empty defaults to public. Same tag
+  /// as the service proto so the app's choice is not dropped at the gateway.
   @$pb.TagNumber(18)
   $core.String get visibility => $_getSZ(16);
   @$pb.TagNumber(18)
@@ -1755,6 +1837,10 @@ class CreateTicketEventRequest extends $pb.GeneratedMessage {
   $core.bool hasVisibility() => $_has(16);
   @$pb.TagNumber(18)
   void clearVisibility() => $_clearField(18);
+
+  /// Optional sponsors (name + tier). Omitted = none.
+  @$pb.TagNumber(19)
+  $pb.PbList<TicketSponsor> get sponsors => $_getList(17);
 }
 
 class CreateTicketEventResponse extends $pb.GeneratedMessage {
@@ -1892,6 +1978,8 @@ class UpdateTicketEventRequest extends $pb.GeneratedMessage {
     $core.bool? updateState,
     $core.String? visibility,
     $core.bool? updateVisibility,
+    $core.Iterable<TicketSponsor>? sponsors,
+    $core.bool? updateSponsors,
   }) {
     final result = create();
     if (eventId != null) result.eventId = eventId;
@@ -1930,6 +2018,8 @@ class UpdateTicketEventRequest extends $pb.GeneratedMessage {
     if (updateState != null) result.updateState = updateState;
     if (visibility != null) result.visibility = visibility;
     if (updateVisibility != null) result.updateVisibility = updateVisibility;
+    if (sponsors != null) result.sponsors.addAll(sponsors);
+    if (updateSponsors != null) result.updateSponsors = updateSponsors;
     return result;
   }
 
@@ -1990,6 +2080,10 @@ class UpdateTicketEventRequest extends $pb.GeneratedMessage {
     ..aOB(31, _omitFieldNames ? '' : 'updateState')
     ..aOS(32, _omitFieldNames ? '' : 'visibility')
     ..aOB(33, _omitFieldNames ? '' : 'updateVisibility')
+    ..pc<TicketSponsor>(
+        34, _omitFieldNames ? '' : 'sponsors', $pb.PbFieldType.PM,
+        subBuilder: TicketSponsor.create)
+    ..aOB(35, _omitFieldNames ? '' : 'updateSponsors')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -2258,16 +2352,8 @@ class UpdateTicketEventRequest extends $pb.GeneratedMessage {
   @$pb.TagNumber(27)
   void clearUpdateOrganiserSocials() => $_clearField(27);
 
-  /// Browse axes. The update_* flags are what let an organiser CLEAR an
-  /// axis: without them an empty string is indistinguishable from "not
-  /// supplied", so a cleared category would silently keep its old value.
-  ///
-  /// FIELD NUMBERS MATCH financial-products-service EXACTLY — category 28,
-  /// update_category 29, state 30, update_state 31. They were briefly written
-  /// in a different order here, which puts a STRING on the wire where the
-  /// server expects a BOOL: the app's `state` would have been read as
-  /// `update_category`. Nothing would error; an organiser editing a category
-  /// would silently change a different field.
+  /// Descriptive, so editable after sale — they carry no money and appear
+  /// on no purchase row. See the service proto.
   @$pb.TagNumber(28)
   $core.String get category => $_getSZ(26);
   @$pb.TagNumber(28)
@@ -2304,7 +2390,9 @@ class UpdateTicketEventRequest extends $pb.GeneratedMessage {
   @$pb.TagNumber(31)
   void clearUpdateState() => $_clearField(31);
 
-  /// Visibility edit (public/private). Numbers 32/33 match the service.
+  /// Change discovery visibility ("public" | "private"). update_visibility gates
+  /// it so an unset field is not read as "make public". Same tags as the service
+  /// proto. Without these the app cannot change an event's visibility.
   @$pb.TagNumber(32)
   $core.String get visibility => $_getSZ(30);
   @$pb.TagNumber(32)
@@ -2322,6 +2410,19 @@ class UpdateTicketEventRequest extends $pb.GeneratedMessage {
   $core.bool hasUpdateVisibility() => $_has(31);
   @$pb.TagNumber(33)
   void clearUpdateVisibility() => $_clearField(33);
+
+  /// Replace sponsors only when update_sponsors is true (empty list clears them).
+  @$pb.TagNumber(34)
+  $pb.PbList<TicketSponsor> get sponsors => $_getList(32);
+
+  @$pb.TagNumber(35)
+  $core.bool get updateSponsors => $_getBF(33);
+  @$pb.TagNumber(35)
+  set updateSponsors($core.bool value) => $_setBool(33, value);
+  @$pb.TagNumber(35)
+  $core.bool hasUpdateSponsors() => $_has(33);
+  @$pb.TagNumber(35)
+  void clearUpdateSponsors() => $_clearField(35);
 }
 
 class UpdateTicketEventResponse extends $pb.GeneratedMessage {
@@ -4864,9 +4965,8 @@ class GetTicketingConfigResponse extends $pb.GeneratedMessage {
   @$pb.TagNumber(9)
   void clearBuyPinRequired() => $_clearField(9);
 
-  /// The browse axes an organiser may choose from, and a reader may filter
-  /// by. Served from settings rather than compiled in, so adding a
-  /// category does not need an app release.
+  /// The browse axes, on the config the app already fetches — no new RPC,
+  /// and therefore no new four-layer chain to forget a link of.
   @$pb.TagNumber(10)
   $pb.PbList<TicketTaxonomyOption> get categories => $_getList(9);
 

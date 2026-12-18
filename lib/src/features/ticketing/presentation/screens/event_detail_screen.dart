@@ -369,6 +369,10 @@ class _Body extends StatelessWidget {
             SizedBox(height: 16.h),
             _OrganiserSocials(socials: e.organiserSocials),
           ],
+          if (e.sponsors.isNotEmpty) ...[
+            SizedBox(height: 16.h),
+            _EventSponsors(sponsors: e.sponsors),
+          ],
           // THE ACTIONS, as labelled circular buttons side by side so each is
           // obvious — Share and My tickets for everyone; Scan and Attendees for
           // the organiser, who manages the event and admits people at the door.
@@ -1246,6 +1250,68 @@ class _CircleCta extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// The sponsors credited on an event, shown as name + tier chips. Display-only
+/// — the list is purely informational and moves no money.
+class _EventSponsors extends StatelessWidget {
+  const _EventSponsors({required this.sponsors});
+  final List<tk.TicketSponsor> sponsors;
+
+  static const Map<String, String> _tierLabel = {
+    'title': 'Title sponsor',
+    'gold': 'Gold',
+    'silver': 'Silver',
+    'bronze': 'Bronze',
+    'partner': 'Partner',
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('SPONSORS',
+            style: GoogleFonts.inter(
+                fontSize: 11.sp,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 0.5,
+                color: TicketingTheme.textSecondary)),
+        SizedBox(height: 8.h),
+        Wrap(
+          spacing: 8.w,
+          runSpacing: 8.h,
+          children: [
+            for (final s in sponsors)
+              Container(
+                padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 7.h),
+                decoration: BoxDecoration(
+                  color: TicketingTheme.card,
+                  borderRadius: BorderRadius.circular(999.r),
+                  border: Border.all(
+                      color: TicketingTheme.ticket.withValues(alpha: 0.25)),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(s.name,
+                        style: GoogleFonts.inter(
+                            fontSize: 13.sp,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.white)),
+                    SizedBox(width: 6.w),
+                    Text(_tierLabel[s.tier] ?? s.tier,
+                        style: GoogleFonts.inter(
+                            fontSize: 11.sp,
+                            color: TicketingTheme.textSecondary)),
+                  ],
+                ),
+              ),
+          ],
+        ),
+      ],
     );
   }
 }

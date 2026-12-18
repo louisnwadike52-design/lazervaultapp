@@ -54,6 +54,12 @@ class CreateEventFormCubit extends Cubit<CreateEventFormState> {
   final Map<String, TextEditingController> socials =
       buildOrganiserSocialControllers();
 
+  /// OPTIONAL SPONSORS, as editable rows (name + tier). Dynamic — the organiser
+  /// adds and removes rows — unlike the fixed social-platform set above. Rows
+  /// with a blank name are dropped on submit; see [sponsorList].
+  final List<SponsorDraft> sponsors = [];
+  bool sponsorsOpen = false;
+
   // ── WHAT THEY CHOSE ──────────────────────────────────────────────────────
 
   /// The browse axes, as SLUGS.
@@ -302,6 +308,37 @@ class CreateEventFormCubit extends Cubit<CreateEventFormState> {
           if (e.value.text.trim().isNotEmpty) e.key: e.value.text.trim(),
       };
 
+  /// The sponsors as proto, blank-named rows dropped. The server validates the
+  /// tier against its fixed set; here we only carry what the organiser chose.
+  List<tk.TicketSponsor> get sponsorList => [
+        for (final s in sponsors)
+          if (s.name.text.trim().isNotEmpty)
+            tk.TicketSponsor(name: s.name.text.trim(), tier: s.tier),
+      ];
+
+  void addSponsor() {
+    sponsors.add(SponsorDraft());
+    sponsorsOpen = true;
+    _touch();
+  }
+
+  void removeSponsor(int index) {
+    if (index < 0 || index >= sponsors.length) return;
+    sponsors.removeAt(index).name.dispose();
+    _touch();
+  }
+
+  void setSponsorTier(int index, String tier) {
+    if (index < 0 || index >= sponsors.length) return;
+    sponsors[index].tier = tier;
+    _touch();
+  }
+
+  void setSponsorsOpen(bool open) {
+    sponsorsOpen = open;
+    _touch();
+  }
+
   // ── VALIDATION, PER STEP AND PER FIELD ───────────────────────────────────
   //
   // Returns the problems on ONE step, keyed by field, so each message can sit
@@ -459,8 +496,20 @@ class CreateEventFormCubit extends Cubit<CreateEventFormState> {
     for (final c in socials.values) {
       c.dispose();
     }
+    for (final s in sponsors) {
+      s.name.dispose();
+    }
     return super.close();
   }
+}
+
+/// One sponsor row being edited: a name field and a tier slug. The default tier
+/// is "gold" so a freshly-added row shows a real selection rather than a blank
+/// dropdown; the server accepts any of its five tiers.
+class SponsorDraft {
+  SponsorDraft({this.tier = 'gold'});
+  final TextEditingController name = TextEditingController();
+  String tier;
 }
 
 /// "Something changed."
