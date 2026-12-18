@@ -251,6 +251,10 @@ message MyTicket {
   string currency = 10;
   int64 unit_price_minor = 11;
   TicketEventStatus event_status = 12;
+
+  // The event's sponsors (name + tier), carried on the held ticket so a buyer's
+  // ticket and receipt can credit them. Display-only.
+  repeated TicketSponsor sponsors = 13;
 }
 
 message ListMyTicketsRequest {

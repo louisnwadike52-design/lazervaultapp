@@ -444,6 +444,14 @@ const MyTicket$json = {
       '6': '.pb.TicketEventStatus',
       '10': 'eventStatus'
     },
+    {
+      '1': 'sponsors',
+      '3': 13,
+      '4': 3,
+      '5': 11,
+      '6': '.pb.TicketSponsor',
+      '10': 'sponsors'
+    },
   ],
 };
 
@@ -457,7 +465,8 @@ final $typed_data.Uint8List myTicketDescriptor = $convert.base64Decode(
     'ggASgJUgV2ZW51ZRI1CghldmVudF9hdBgJIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3Rh'
     'bXBSB2V2ZW50QXQSGgoIY3VycmVuY3kYCiABKAlSCGN1cnJlbmN5EigKEHVuaXRfcHJpY2VfbW'
     'lub3IYCyABKANSDnVuaXRQcmljZU1pbm9yEjgKDGV2ZW50X3N0YXR1cxgMIAEoDjIVLnBiLlRp'
-    'Y2tldEV2ZW50U3RhdHVzUgtldmVudFN0YXR1cw==');
+    'Y2tldEV2ZW50U3RhdHVzUgtldmVudFN0YXR1cxItCghzcG9uc29ycxgNIAMoCzIRLnBiLlRpY2'
+    'tldFNwb25zb3JSCHNwb25zb3Jz');
 
 @$core.Deprecated('Use listMyTicketsRequestDescriptor instead')
 const ListMyTicketsRequest$json = {

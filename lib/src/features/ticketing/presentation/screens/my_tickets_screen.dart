@@ -338,6 +338,16 @@ class _TicketCard extends StatelessWidget {
                   style: GoogleFonts.inter(
                       fontSize: 12.sp, color: TicketingTheme.textSecondary)),
             ],
+            if (ticket.sponsors.isNotEmpty) ...[
+              SizedBox(height: 4.h),
+              Text(
+                'Sponsors: ${ticket.sponsors.map((s) => s.name).join(', ')}',
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: GoogleFonts.inter(
+                    fontSize: 11.sp, color: TicketingTheme.textSecondary),
+              ),
+            ],
             SizedBox(height: 16.h),
             Center(
               child: Column(

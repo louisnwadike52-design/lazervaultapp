@@ -108,6 +108,7 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
               .format(ev.eventAt.toDateTime().toLocal())
           : '',
       venueLabel: venueParts.join(', '),
+      sponsorNames: ev?.sponsors.map((s) => s.name).toList() ?? const <String>[],
     );
   }
 
@@ -796,11 +797,13 @@ class _PurchaseDone extends StatelessWidget {
     this.eventTitle = '',
     this.whenLabel = '',
     this.venueLabel = '',
+    this.sponsorNames = const <String>[],
   });
   final tk.BuyTicketsResponse purchase;
   final String eventTitle;
   final String whenLabel;
   final String venueLabel;
+  final List<String> sponsorNames;
 
   @override
   Widget build(BuildContext context) {
@@ -850,6 +853,15 @@ class _PurchaseDone extends StatelessWidget {
             style: GoogleFonts.inter(
                 fontSize: 13.sp, color: TicketingTheme.textSecondary),
           ),
+          if (sponsorNames.isNotEmpty) ...[
+            SizedBox(height: 6.h),
+            Text(
+              'Sponsors: ${sponsorNames.join(', ')}',
+              textAlign: TextAlign.center,
+              style: GoogleFonts.inter(
+                  fontSize: 11.sp, color: TicketingTheme.textSecondary),
+            ),
+          ],
           // The fee the buyer actually paid, itemised — a receipt that shows a
           // total but hides the fee reads as a hidden charge. Only when the buyer
           // bore a fee (fee_payer=organiser leaves this zero).

@@ -87,6 +87,8 @@ class TicketReceiptFields {
     if (venue.isNotEmpty) out.add(MapEntry('Venue', venue));
     final when = _date(metadata, 'ticket_event_at');
     if (when != null) out.add(MapEntry('Event date', _when.format(when)));
+    final sponsors = _str(metadata, 'ticket_sponsors');
+    if (sponsors.isNotEmpty) out.add(MapEntry('Sponsors', sponsors));
 
     if (event == 'payout') {
       // THE ORGANISER'S DOCUMENT answers "which event is this money from, and

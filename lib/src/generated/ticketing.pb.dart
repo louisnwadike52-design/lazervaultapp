@@ -1185,6 +1185,7 @@ class MyTicket extends $pb.GeneratedMessage {
     $core.String? currency,
     $fixnum.Int64? unitPriceMinor,
     TicketEventStatus? eventStatus,
+    $core.Iterable<TicketSponsor>? sponsors,
   }) {
     final result = create();
     if (ticketId != null) result.ticketId = ticketId;
@@ -1199,6 +1200,7 @@ class MyTicket extends $pb.GeneratedMessage {
     if (currency != null) result.currency = currency;
     if (unitPriceMinor != null) result.unitPriceMinor = unitPriceMinor;
     if (eventStatus != null) result.eventStatus = eventStatus;
+    if (sponsors != null) result.sponsors.addAll(sponsors);
     return result;
   }
 
@@ -1238,6 +1240,9 @@ class MyTicket extends $pb.GeneratedMessage {
         defaultOrMaker: TicketEventStatus.TICKET_EVENT_STATUS_UNSPECIFIED,
         valueOf: TicketEventStatus.valueOf,
         enumValues: TicketEventStatus.values)
+    ..pc<TicketSponsor>(
+        13, _omitFieldNames ? '' : 'sponsors', $pb.PbFieldType.PM,
+        subBuilder: TicketSponsor.create)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -1370,6 +1375,11 @@ class MyTicket extends $pb.GeneratedMessage {
   $core.bool hasEventStatus() => $_has(11);
   @$pb.TagNumber(12)
   void clearEventStatus() => $_clearField(12);
+
+  /// The event's sponsors (name + tier), carried on the held ticket so a buyer's
+  /// ticket and receipt can credit them. Display-only.
+  @$pb.TagNumber(13)
+  $pb.PbList<TicketSponsor> get sponsors => $_getList(12);
 }
 
 class ListMyTicketsRequest extends $pb.GeneratedMessage {
