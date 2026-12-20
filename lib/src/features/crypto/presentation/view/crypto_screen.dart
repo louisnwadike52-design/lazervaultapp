@@ -702,22 +702,17 @@ class _CryptoScreenState extends State<CryptoScreen>
                 ));
             break;
           case 'Sell':
-            final state = cryptoCubit.state;
-            if (state is CryptosLoaded && state.holdings.isNotEmpty) {
-              Get.to(() => BlocProvider.value(
-                    value: cryptoCubit,
-                    child: const UserHoldingsScreen(),
-                  ));
-            } else {
-              Get.snackbar(
-                'No Holdings',
-                "You don't have any crypto holdings to sell yet. Buy some crypto first!",
-                backgroundColor: const Color(0xFF1F1F1F),
-                colorText: Colors.white,
-                snackPosition: SnackPosition.TOP,
-                duration: const Duration(seconds: 3),
-              );
-            }
+            // Always open UserHoldingsScreen — it renders its own recoverable
+            // empty state (_buildEmptyState: "Buy or receive … first; Sell
+            // unlocks once you have a balance") with a path forward, exactly
+            // like the Send case below. The previous snackbar-and-stay was a
+            // dead-end: a fleeting toast, then nothing, with no way to act on
+            // it. The screen needs only CryptoCubit (the sell sheet it opens
+            // fetches its own swap cubit), same as the has-holdings path did.
+            Get.to(() => BlocProvider.value(
+                  value: cryptoCubit,
+                  child: const UserHoldingsScreen(),
+                ));
             break;
           case 'Send':
             // Always open SendCryptoScreen — it handles its own empty
