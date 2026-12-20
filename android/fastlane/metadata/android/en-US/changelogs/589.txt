@@ -1,0 +1,5 @@
+Crypto improvements:
+• Tapping Sell when you have no crypto now takes you to your holdings with clear next steps (Buy or Receive), instead of a message that quickly disappears
+• Your crypto send receipt now shows the approximate naira value at the time you sent it
+
+Plus general reliability and bug fixes.
