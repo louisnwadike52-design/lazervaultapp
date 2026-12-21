@@ -62,6 +62,22 @@ class PaymentMethodBreakdown {
   /// The coin's ticker as a customer reads it. "usdt" looks like a typo.
   String get assetLabel => (asset ?? '').toUpperCase();
 
+  /// The effective sale rate, in kobo per whole coin — the figure that lets a
+  /// customer check the receipt's coin leg against its naira leg, the same rate
+  /// the buy/sell receipts already print. The spread is embedded in it by
+  /// design (there is no separate fee to itemise), so this is the only money
+  /// transparency the breakdown was missing.
+  ///
+  /// Null when the quantity is missing or unparseable, so the line is omitted
+  /// rather than shown as a divide-by-zero or a fabricated figure. Approximate:
+  /// the quantity is parsed to a double for display only — the stored legs stay
+  /// exact.
+  int? get effectiveRateMinor {
+    final amt = double.tryParse(assetAmount ?? '');
+    if (amt == null || amt <= 0 || cryptoMinor <= 0) return null;
+    return (cryptoMinor / amt).round();
+  }
+
   /// Reads a breakdown out of a transaction's metadata, or null when this was
   /// not a crypto-funded payment.
   ///
@@ -124,14 +140,21 @@ List<({String label, String value, String? note})> breakdownRows(
   final coin = b.assetLabel.isEmpty ? 'Crypto' : b.assetLabel;
 
   if (b.cryptoMinor > 0) {
+    // The quantity and the effective rate belong with the leg they describe,
+    // not in a footnote. Rate uses the app's '=' convention (as the buy/sell
+    // receipts do) and the passed `money` formatter, so it is ₦ on screen and
+    // ASCII-safe on the PDF. Each part is omitted when its figure is missing.
+    final soldNote = b.assetAmount == null ? null : '${b.assetAmount} $coin sold';
+    final rateMinor = b.effectiveRateMinor;
+    final rateNote = rateMinor == null ? null : '1 $coin = ${money(rateMinor)}';
+    final note = [soldNote, rateNote].whereType<String>().join('  ·  ');
     rows.add((
       // PRIMARY is whichever actually led. With crypto selected the coin is
       // spent first, so it is the primary method and the wallet is what
       // finished the job.
       label: b.isSplit ? 'Primary payment method' : 'Payment method',
       value: '$coin — ${money(b.cryptoMinor)}',
-      // The quantity belongs with the leg it describes, not in a footnote.
-      note: b.assetAmount == null ? null : '${b.assetAmount} $coin sold',
+      note: note.isEmpty ? null : note,
     ));
   }
   if (b.fiatMinor > 0) {
