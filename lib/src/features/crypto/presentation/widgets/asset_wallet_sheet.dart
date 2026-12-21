@@ -283,6 +283,23 @@ class _AssetWalletSheetState extends State<AssetWalletSheet> {
     );
   }
 
+  // The destination tag is marked "(required)" and a mistyped or omitted tag on
+  // a deposit is typically unrecoverable or held for review — so it gets the
+  // same tap-to-copy affordance as the address, not just manual selection.
+  Future<void> _copyTag() async {
+    if (_destinationTag.isEmpty) return;
+    await Clipboard.setData(ClipboardData(text: _destinationTag));
+    if (!mounted) return;
+    Get.snackbar(
+      'Copied',
+      'Destination tag copied to clipboard',
+      snackPosition: SnackPosition.BOTTOM,
+      backgroundColor: const Color(0xCC10B981),
+      colorText: Colors.white,
+      duration: const Duration(seconds: 2),
+    );
+  }
+
   /// Human name of the network the sheet is showing, e.g. "Tron (TRC20)".
   ///
   /// Shared and displayed text must always carry this: an address is only
@@ -1221,9 +1238,33 @@ class _AssetWalletSheetState extends State<AssetWalletSheet> {
             ),
           ),
           SizedBox(height: 4.h),
-          SelectableText(
-            _destinationTag,
-            style: GoogleFonts.robotoMono(color: Colors.white, fontSize: 13.sp),
+          Row(
+            children: [
+              Expanded(
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: _copyTag,
+                  child: SelectableText(
+                    _destinationTag,
+                    style: GoogleFonts.robotoMono(
+                        color: Colors.white, fontSize: 13.sp),
+                  ),
+                ),
+              ),
+              SizedBox(width: 4.w),
+              IconButton(
+                onPressed: _copyTag,
+                tooltip: 'Copy destination tag',
+                splashRadius: 22.r,
+                padding: EdgeInsets.all(6.w),
+                constraints: BoxConstraints(minWidth: 36.w, minHeight: 36.w),
+                icon: Icon(
+                  Icons.copy_rounded,
+                  color: Colors.white.withValues(alpha: 0.92),
+                  size: 20.sp,
+                ),
+              ),
+            ],
           ),
         ]),
       );
