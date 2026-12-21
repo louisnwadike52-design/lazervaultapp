@@ -56,7 +56,17 @@ mixin BillStatusAutoRefresh<T extends StatefulWidget>
   bool get isBillStatusTerminal;
 
   /// How long to keep trying before handing over to the reconciler.
-  Duration get maxDuration => const Duration(minutes: 3);
+  ///
+  /// SIX MINUTES, not three, because a crypto-funded bill parks
+  /// `awaiting_crypto_funding` while the coin is SOLD and the proceeds settle
+  /// before the ordinary purchase even runs — the same reason the transfer
+  /// receipt extends its crypto ceiling to ~6 min. The old 3-min ceiling
+  /// expired mid-conversion and froze the receipt on a non-terminal state. A
+  /// normal bill is unaffected: polling stops the instant the status is
+  /// terminal, so a bill that settles in seconds still stops in seconds; the
+  /// ceiling only matters for one that genuinely has not finished, and the
+  /// reconciler owns it past this point either way.
+  Duration get maxDuration => const Duration(minutes: 6);
 
   /// Back-off schedule. Front-loaded because most bills settle in seconds,
   /// then widened so a genuinely queued purchase costs very little.
