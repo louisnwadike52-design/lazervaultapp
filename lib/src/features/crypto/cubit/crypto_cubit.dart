@@ -45,7 +45,49 @@ class CryptoCubit extends Cubit<CryptoState> {
   static DateTime? _cachedAt;
   static String _cachedUserId = '';
 
+  // ── In-flight transaction auto-refresh ──────────────────────────────────
+  // A buy/sell/swap is not terminal the instant it is submitted — the Quidax
+  // order fills a minute or so later — but the transactions LIST only
+  // re-fetched on pull-to-refresh, so a completed buy kept showing "Processing"
+  // next to a receipt that had polled itself to "Completed". This is the
+  // receipt's bounded poll applied to the list: refresh while any row is
+  // non-terminal, back off, and STOP the moment everything settles or the
+  // ceiling is reached (the reconciler owns it past that). One poll here keeps
+  // every surface that reads this cubit — the landing recent-tx section and the
+  // full history screen — in step, with no per-screen machinery.
+  Timer? _txPoll;
+  int _txPollTick = 0;
+  DateTime? _txPollStartedAt;
+
+  static const List<Duration> _txPollBackoff = [
+    Duration(seconds: 4),
+    Duration(seconds: 6),
+    Duration(seconds: 9),
+    Duration(seconds: 15),
+    Duration(seconds: 25),
+  ];
+  static const Duration _txPollCeiling = Duration(minutes: 6);
+
+  // Raw statuses backend progress will still MOVE, so they are worth polling.
+  // Terminal (completed/success/failed/reversed/refunded) and human-gated
+  // (manual_review) states are not — a poll cannot change them. Mirrors the
+  // non-terminal arm of mapBackendCryptoTxStatus.
+  static const Set<String> _nonTerminalTxStatuses = {
+    'quote_pending',
+    'submitting',
+    'swap_pending',
+    'pending',
+    'processing',
+    'submission_unknown',
+  };
+
   CryptoCubit({required this.repository}) : super(CryptoInitial());
+
+  @override
+  Future<void> close() {
+    _txPoll?.cancel();
+    return super.close();
+  }
 
   /// Capture the freshest loaded snapshot for the SWR cache. Cheap: BLoC calls
   /// this on every state transition; we only stash the loaded variant.
@@ -57,7 +99,46 @@ class CryptoCubit extends Cubit<CryptoState> {
       _cachedSnapshot = next;
       _cachedAt = DateTime.now();
       _cachedUserId = sessionPageUserId();
+      // Keep the list live while a trade is still settling. Starts a poll only
+      // when one is not already running; the poll reschedules itself and stops
+      // itself once everything is terminal.
+      if (_txPoll == null) _scheduleTxPoll();
     }
+  }
+
+  bool _hasInFlightTx(CryptoState s) =>
+      s is CryptosLoaded &&
+      s.transactions.any(
+        (t) => _nonTerminalTxStatuses.contains(t.status.trim().toLowerCase()),
+      );
+
+  /// Schedule the next in-flight refresh, or stop when nothing is in flight or
+  /// the ceiling is past. Cancels any pending tick first, so it is safe to call
+  /// repeatedly; the poll re-enters this after each [refreshTransactions].
+  void _scheduleTxPoll() {
+    _txPoll?.cancel();
+    if (isClosed || !_hasInFlightTx(state)) {
+      _txPoll = null;
+      _txPollTick = 0;
+      _txPollStartedAt = null;
+      return;
+    }
+    _txPollStartedAt ??= DateTime.now();
+    if (DateTime.now().difference(_txPollStartedAt!) > _txPollCeiling) {
+      // Hand over to the reconciler; a receipt the user opens still polls on its
+      // own, and the next pull-to-refresh re-reads the list.
+      _txPoll = null;
+      return;
+    }
+    final i =
+        _txPollTick < _txPollBackoff.length ? _txPollTick : _txPollBackoff.length - 1;
+    _txPoll = Timer(_txPollBackoff[i], () async {
+      if (isClosed) return;
+      _txPollTick++;
+      await refreshTransactions();
+      if (isClosed) return;
+      _scheduleTxPoll();
+    });
   }
 
   /// Clears the cross-instance snapshot cache. Call on logout / account switch
