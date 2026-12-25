@@ -1,10 +1,13 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 
 import 'package:lazervault/core/types/unified_transaction.dart';
+import 'package:lazervault/core/utils/currency_formatter.dart';
 import 'package:lazervault/src/core/grpc/crypto_grpc_client.dart';
+import 'package:lazervault/src/features/crypto/cubit/crypto_config_cubit.dart';
 import 'package:lazervault/src/features/widgets/unified_transaction_receipt.dart';
 import 'package:lazervault/src/features/funds_transfer/services/transfer_websocket_service.dart';
 
@@ -95,6 +98,18 @@ class _SendCryptoReceiptScreenState extends State<SendCryptoReceiptScreen> {
   // withdrawal status endpoint. Empty until the first status fetch returns.
   String _feeDecimal = '';
   String _totalDecimal = '';
+
+  // Send-with-Auto-Buy funding breakdown, from the status endpoint. For a send
+  // that bought its own shortfall from the user's naira, the receipt must tell
+  // that story — otherwise a ₦-funded send reads exactly like a plain send.
+  // Inert (all false/zero/empty) for an ordinary send.
+  bool _isSendAutobuy = false;
+  String _sabSubStatus = ''; // "topping_up" | "sending" | ""
+  String _sabFiatCurrency = 'NGN';
+  int _sabBuyCostMinor = 0; // naira actually spent on the coin, kobo
+  int _sabMarginMinor = 0; // platform buy margin, kobo
+  int _sabBoughtMinor = 0; // coin bought + delivered, coin minor units
+  String _sabBuyRate = ''; // execution rate coin -> naira
 
   // Receipt fields — snapshot-seeded (normal path) or backend-hydrated
   // (lookup path: p2p bubble / history tap).
@@ -266,6 +281,22 @@ class _SendCryptoReceiptScreenState extends State<SendCryptoReceiptScreen> {
           _totalDecimal = resp.totalDecimal;
         });
       }
+      // Capture the auto-buy funding breakdown + phase. The buy-leg figures
+      // (cost, margin, rate) land once the shortfall is bought, so this keeps
+      // refreshing as the intent advances topping_up -> sending -> done.
+      if (mounted && resp.isSendAutobuy) {
+        setState(() {
+          _isSendAutobuy = true;
+          _sabSubStatus = resp.sabSubStatus;
+          if (resp.fiatCurrency.isNotEmpty) {
+            _sabFiatCurrency = resp.fiatCurrency.toUpperCase();
+          }
+          _sabBuyCostMinor = resp.buyCostMinor.toInt();
+          _sabMarginMinor = resp.marginMinor.toInt();
+          _sabBoughtMinor = resp.boughtMinor.toInt();
+          _sabBuyRate = resp.buyRateDecimal;
+        });
+      }
       final norm = _normalize(resp.status);
       if (norm == 'done') {
         if (!mounted) return;
@@ -314,6 +345,53 @@ class _SendCryptoReceiptScreenState extends State<SendCryptoReceiptScreen> {
     return r;
   }
 
+  /// The "Funded by top-up" section of the receipt (Gap 1), plus the in-flight
+  /// phase line (Gap 2). Rendered as receipt rows — the same metadata-driven
+  /// layout the fee/custody rows use — so a ₦-funded send no longer reads as a
+  /// plain send. All rows are skipped for an ordinary send (_isSendAutobuy
+  /// false) and each figure is omitted until it is known, so nothing shows a
+  /// confident zero while the shortfall is still being bought.
+  void _appendSendAutobuyRows(Map<String, dynamic> metadata, String sym) {
+    if (!_isSendAutobuy) return;
+
+    // Phase, only while in flight. Terminal receipts (and history lookups) carry
+    // an empty sub-status and show the plain completed/failed state instead.
+    switch (_sabSubStatus) {
+      case 'topping_up':
+        metadata['Status'] = 'Topping up — buying the shortfall first';
+        break;
+      case 'sending':
+        metadata['Status'] = 'Sending — delivering to the recipient';
+        break;
+    }
+
+    metadata['Funded by'] = 'Top-up from your $_sabFiatCurrency balance';
+    if (_sabBoughtMinor > 0) {
+      int decimals;
+      try {
+        decimals =
+            GetIt.I<CryptoConfigCubit>().config.decimalsFor(sym.toLowerCase());
+      } catch (_) {
+        decimals = 8;
+      }
+      final boughtMajor = _sabBoughtMinor / math.pow(10, decimals);
+      metadata['Coin bought'] = '${_fmtCrypto(boughtMajor)} $sym';
+    }
+    if (_sabBuyCostMinor > 0) {
+      metadata['Naira spent'] = CurrencySymbols.formatAmountWithCurrency(
+          _sabBuyCostMinor / 100.0, _sabFiatCurrency);
+    }
+    if (_sabMarginMinor > 0) {
+      metadata['Platform fee'] = CurrencySymbols.formatAmountWithCurrency(
+          _sabMarginMinor / 100.0, _sabFiatCurrency);
+    }
+    final rate = double.tryParse(_sabBuyRate) ?? 0;
+    if (rate > 0) {
+      metadata['Rate'] =
+          '${CurrencySymbols.formatAmountWithCurrency(rate, _sabFiatCurrency)} / $sym';
+    }
+  }
+
   /// Trim a crypto amount to a clean, full-precision string (no trailing zeros).
   static String _fmtCrypto(double v) {
     var s = v.toStringAsFixed(8);
@@ -349,6 +427,7 @@ class _SendCryptoReceiptScreenState extends State<SendCryptoReceiptScreen> {
         metadata['Total sent'] = '${_fmtCrypto(totalVal)} $sym';
       }
     }
+    _appendSendAutobuyRows(metadata, sym);
     metadata['Network fee'] = 'Deducted by the network';
     metadata['Custody'] = 'Managed by licensed partner';
 

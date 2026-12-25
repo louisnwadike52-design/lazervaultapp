@@ -1952,6 +1952,18 @@ message GetCryptoWithdrawalStatusResponse {
   string recipient_user_id     = 18;
   string recipient_username    = 19;
   string sender_user_id        = 20;
+
+  // Send-with-Auto-Buy receipt enrichment (fields 21-29). Set ONLY when the
+  // polled transaction_id resolves to a send-autobuy intent; purely additive.
+  bool   is_send_autobuy         = 21;
+  string sab_sub_status          = 22; // "topping_up" | "sending" | ""
+  string fiat_currency           = 23;
+  int64  fiat_reserved_minor     = 24;
+  int64  buy_cost_minor          = 25;
+  int64  margin_minor            = 26;
+  int64  bought_minor            = 27;
+  int64  held_from_balance_minor = 28;
+  string buy_rate_decimal        = 29;
 }
 
 message GetUserCryptoWithdrawalsRequest {

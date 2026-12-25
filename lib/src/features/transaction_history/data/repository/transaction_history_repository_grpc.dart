@@ -22,6 +22,8 @@ import 'package:lazervault/src/features/funds/data/datasources/payments_transfer
 import 'package:lazervault/src/features/transaction_history/data/datasources/transaction_history_cache_datasource.dart';
 import 'package:lazervault/src/features/transaction_history/data/repository/transaction_classifier.dart'
     as classifier;
+import 'package:lazervault/src/features/transaction_history/data/repository/crypto_row_presentation.dart'
+    as crypto;
 import 'package:lazervault/src/features/transaction_history/domain/repository/transaction_history_repository.dart';
 import '../../../../../core/utils/brand_bank.dart';
 import 'package:lazervault/core/utilities/bank_logo_manifest.dart';
@@ -1065,50 +1067,26 @@ class TransactionHistoryRepositoryGrpc implements TransactionHistoryRepository {
     }
 
     // Zero-amount crypto rows (crypto_convert swap / crypto_send) carry their
-    // real story in metadata — the fiat amount is honestly 0, so build a
-    // crypto-denominated presentation from the metadata legs instead of
-    // rendering "+₦0.00". Backend amounts arrive at full ledger precision
-    // ("1.7000000000000000000"); trim for display everywhere.
-    final catLower = protoTx.category.toLowerCase();
-    final opValue = (metadata['op']?.toString() ?? '').toLowerCase();
-    final isCryptoSwap =
-        catLower.contains('crypto_convert') || opValue == 'convert';
-    final isCryptoSend = !isCryptoSwap &&
-        (catLower.contains('crypto_send') || opValue == 'send');
-    String? amountDisplayOverride;
-    String? assetSymbol;
-    String? descriptionOverride;
+    // real story in metadata — the fiat amount is honestly 0, so the row is
+    // presented from the metadata legs instead of rendering "₦0.00". The key
+    // spellings differ per op and the fiat valuation rules are fiddly, so both
+    // live in crypto_row_presentation.dart with their own tests.
+    final cryptoRow = crypto.describeCryptoRow(
+      category: protoTx.category,
+      metadata: metadata,
+    );
+    final isCryptoSwap = cryptoRow.isSwap;
+    final isCryptoSend = cryptoRow.isSend;
+    final String? amountDisplayOverride = cryptoRow.amountDisplayOverride;
+    final String? fiatEstimateDisplay = cryptoRow.fiatEstimateDisplay;
+    final String? assetSymbol = cryptoRow.assetSymbol;
+    final String? descriptionOverride = cryptoRow.descriptionOverride;
     if (isCryptoSwap) {
       flow = TransactionFlow.neutral;
-      final fromCcy =
-          (metadata['from_currency']?.toString() ?? '').toUpperCase();
-      final toCcy = (metadata['to_currency']?.toString() ?? '').toUpperCase();
-      final fromAmt =
-          _trimCryptoAmount(metadata['from_amount']?.toString() ?? '');
-      final toAmt = _trimCryptoAmount(metadata['to_amount']?.toString() ?? '');
-      if (fromCcy.isNotEmpty &&
-          toCcy.isNotEmpty &&
-          fromAmt.isNotEmpty &&
-          toAmt.isNotEmpty) {
-        amountDisplayOverride = '$fromAmt $fromCcy → $toAmt $toCcy';
-        descriptionOverride = 'Converted $fromAmt $fromCcy to $toAmt $toCcy';
-        metadata['from_amount'] = fromAmt;
-        metadata['to_amount'] = toAmt;
-      }
-      if (toCcy.isNotEmpty) assetSymbol = toCcy;
-    } else if (isCryptoSend) {
-      final ccy = (metadata['currency']?.toString() ?? '').toUpperCase();
-      final amt = _trimCryptoAmount(metadata['amount']?.toString() ?? '');
-      if (ccy.isNotEmpty && amt.isNotEmpty) {
-        amountDisplayOverride = '$amt $ccy';
-        metadata['amount'] = amt;
-        final recipient = metadata['recipient']?.toString() ?? '';
-        if (recipient.isNotEmpty) {
-          descriptionOverride = 'Sent $amt $ccy to $recipient';
-        }
-      }
-      if (ccy.isNotEmpty) assetSymbol = ccy;
     }
+    // Full-precision ledger amounts are written back trimmed so the receipt
+    // and the exported PDF read the same figures as the row.
+    metadata.addAll(cryptoRow.trimmedAmounts);
 
     // Counterparty name — DIRECTION-AWARE. For an OUTGOING (debit) transfer the
     // counterparty to display is the RECEIVER; for an INCOMING (credit) transfer
@@ -1166,10 +1144,7 @@ class TransactionHistoryRepositoryGrpc implements TransactionHistoryRepository {
     // address) — surface it as the counterparty so the receipt shows "To".
     if (isCryptoSend &&
         (counterpartyName == null || counterpartyName.isEmpty)) {
-      final recipient = metadata['recipient']?.toString();
-      if (recipient != null && recipient.isNotEmpty) {
-        counterpartyName = recipient;
-      }
+      counterpartyName = cryptoRow.counterparty ?? counterpartyName;
     }
 
     // Fallback: try to parse account number from description. Never for
@@ -1336,6 +1311,15 @@ class TransactionHistoryRepositoryGrpc implements TransactionHistoryRepository {
       }
     }
 
+    // SEND-WITH-AUTO-BUY: the shortfall buy is a fiat debit that otherwise reads
+    // as a surprise stand-alone "Crypto buy" sitting beside the send the user
+    // actually made. crypto-service tags that buy's metadata (funds_send) so it
+    // can be named for what it is — the top-up that funded the send — and read
+    // as one action. Done last so it wins over the generic crypto-buy title.
+    if ((metadata['funds_send']?.toString() ?? '') == 'true') {
+      title = 'Top-up for send';
+    }
+
     // Currency belongs to the TRANSACTION, not to whichever account happens to
     // be selected while browsing history: a GBP row read while an NGN account
     // was active rendered "₦" in front of a £ amount, on screen AND on the
@@ -1410,6 +1394,7 @@ class TransactionHistoryRepositoryGrpc implements TransactionHistoryRepository {
       counterpartyName: counterpartyName,
       counterpartyAccount: counterpartyAccount,
       amountDisplayOverride: amountDisplayOverride,
+      fiatEstimateDisplay: fiatEstimateDisplay,
       assetSymbol: assetSymbol,
       // Wallet balance either side of this movement.
       //
@@ -1430,14 +1415,6 @@ class TransactionHistoryRepositoryGrpc implements TransactionHistoryRepository {
   /// Trims a full-precision ledger amount string ("1.7000000000000000000")
   /// to its human form ("1.7") without float round-tripping, so 18-decimal
   /// crypto precision can never be corrupted by double parsing.
-  String _trimCryptoAmount(String raw) {
-    var s = raw.trim();
-    if (s.isEmpty || !s.contains('.')) return s;
-    s = s.replaceAll(RegExp(r'0+$'), '');
-    if (s.endsWith('.')) s = s.substring(0, s.length - 1);
-    return s.isEmpty ? '0' : s;
-  }
-
   // Transaction classification (domain/title/type) lives in
   // `transaction_classifier.dart` as pure, unit-testable functions. These thin
   // wrappers keep the call sites in this file unchanged.

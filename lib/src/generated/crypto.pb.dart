@@ -21540,6 +21540,15 @@ class GetCryptoWithdrawalStatusResponse extends $pb.GeneratedMessage {
     $core.String? recipientUserId,
     $core.String? recipientUsername,
     $core.String? senderUserId,
+    $core.bool? isSendAutobuy,
+    $core.String? sabSubStatus,
+    $core.String? fiatCurrency,
+    $fixnum.Int64? fiatReservedMinor,
+    $fixnum.Int64? buyCostMinor,
+    $fixnum.Int64? marginMinor,
+    $fixnum.Int64? boughtMinor,
+    $fixnum.Int64? heldFromBalanceMinor,
+    $core.String? buyRateDecimal,
   }) {
     final result = create();
     if (transactionId != null) result.transactionId = transactionId;
@@ -21562,6 +21571,15 @@ class GetCryptoWithdrawalStatusResponse extends $pb.GeneratedMessage {
     if (recipientUserId != null) result.recipientUserId = recipientUserId;
     if (recipientUsername != null) result.recipientUsername = recipientUsername;
     if (senderUserId != null) result.senderUserId = senderUserId;
+    if (isSendAutobuy != null) result.isSendAutobuy = isSendAutobuy;
+    if (sabSubStatus != null) result.sabSubStatus = sabSubStatus;
+    if (fiatCurrency != null) result.fiatCurrency = fiatCurrency;
+    if (fiatReservedMinor != null) result.fiatReservedMinor = fiatReservedMinor;
+    if (buyCostMinor != null) result.buyCostMinor = buyCostMinor;
+    if (marginMinor != null) result.marginMinor = marginMinor;
+    if (boughtMinor != null) result.boughtMinor = boughtMinor;
+    if (heldFromBalanceMinor != null) result.heldFromBalanceMinor = heldFromBalanceMinor;
+    if (buyRateDecimal != null) result.buyRateDecimal = buyRateDecimal;
     return result;
   }
 
@@ -21599,6 +21617,15 @@ class GetCryptoWithdrawalStatusResponse extends $pb.GeneratedMessage {
     ..aOS(18, _omitFieldNames ? '' : 'recipientUserId')
     ..aOS(19, _omitFieldNames ? '' : 'recipientUsername')
     ..aOS(20, _omitFieldNames ? '' : 'senderUserId')
+    ..aOB(21, _omitFieldNames ? '' : 'isSendAutobuy')
+    ..aOS(22, _omitFieldNames ? '' : 'sabSubStatus')
+    ..aOS(23, _omitFieldNames ? '' : 'fiatCurrency')
+    ..aInt64(24, _omitFieldNames ? '' : 'fiatReservedMinor')
+    ..aInt64(25, _omitFieldNames ? '' : 'buyCostMinor')
+    ..aInt64(26, _omitFieldNames ? '' : 'marginMinor')
+    ..aInt64(27, _omitFieldNames ? '' : 'boughtMinor')
+    ..aInt64(28, _omitFieldNames ? '' : 'heldFromBalanceMinor')
+    ..aOS(29, _omitFieldNames ? '' : 'buyRateDecimal')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -21808,6 +21835,87 @@ class GetCryptoWithdrawalStatusResponse extends $pb.GeneratedMessage {
   $core.bool hasSenderUserId() => $_has(19);
   @$pb.TagNumber(20)
   void clearSenderUserId() => $_clearField(20);
+
+  @$pb.TagNumber(21)
+  $core.bool get isSendAutobuy => $_getBF(20);
+  @$pb.TagNumber(21)
+  set isSendAutobuy($core.bool value) => $_setBool(20, value);
+  @$pb.TagNumber(21)
+  $core.bool hasIsSendAutobuy() => $_has(20);
+  @$pb.TagNumber(21)
+  void clearIsSendAutobuy() => $_clearField(21);
+
+  @$pb.TagNumber(22)
+  $core.String get sabSubStatus => $_getSZ(21);
+  @$pb.TagNumber(22)
+  set sabSubStatus($core.String value) => $_setString(21, value);
+  @$pb.TagNumber(22)
+  $core.bool hasSabSubStatus() => $_has(21);
+  @$pb.TagNumber(22)
+  void clearSabSubStatus() => $_clearField(22);
+
+  @$pb.TagNumber(23)
+  $core.String get fiatCurrency => $_getSZ(22);
+  @$pb.TagNumber(23)
+  set fiatCurrency($core.String value) => $_setString(22, value);
+  @$pb.TagNumber(23)
+  $core.bool hasFiatCurrency() => $_has(22);
+  @$pb.TagNumber(23)
+  void clearFiatCurrency() => $_clearField(23);
+
+  @$pb.TagNumber(24)
+  $fixnum.Int64 get fiatReservedMinor => $_getI64(23);
+  @$pb.TagNumber(24)
+  set fiatReservedMinor($fixnum.Int64 value) => $_setInt64(23, value);
+  @$pb.TagNumber(24)
+  $core.bool hasFiatReservedMinor() => $_has(23);
+  @$pb.TagNumber(24)
+  void clearFiatReservedMinor() => $_clearField(24);
+
+  @$pb.TagNumber(25)
+  $fixnum.Int64 get buyCostMinor => $_getI64(24);
+  @$pb.TagNumber(25)
+  set buyCostMinor($fixnum.Int64 value) => $_setInt64(24, value);
+  @$pb.TagNumber(25)
+  $core.bool hasBuyCostMinor() => $_has(24);
+  @$pb.TagNumber(25)
+  void clearBuyCostMinor() => $_clearField(25);
+
+  @$pb.TagNumber(26)
+  $fixnum.Int64 get marginMinor => $_getI64(25);
+  @$pb.TagNumber(26)
+  set marginMinor($fixnum.Int64 value) => $_setInt64(25, value);
+  @$pb.TagNumber(26)
+  $core.bool hasMarginMinor() => $_has(25);
+  @$pb.TagNumber(26)
+  void clearMarginMinor() => $_clearField(26);
+
+  @$pb.TagNumber(27)
+  $fixnum.Int64 get boughtMinor => $_getI64(26);
+  @$pb.TagNumber(27)
+  set boughtMinor($fixnum.Int64 value) => $_setInt64(26, value);
+  @$pb.TagNumber(27)
+  $core.bool hasBoughtMinor() => $_has(26);
+  @$pb.TagNumber(27)
+  void clearBoughtMinor() => $_clearField(27);
+
+  @$pb.TagNumber(28)
+  $fixnum.Int64 get heldFromBalanceMinor => $_getI64(27);
+  @$pb.TagNumber(28)
+  set heldFromBalanceMinor($fixnum.Int64 value) => $_setInt64(27, value);
+  @$pb.TagNumber(28)
+  $core.bool hasHeldFromBalanceMinor() => $_has(27);
+  @$pb.TagNumber(28)
+  void clearHeldFromBalanceMinor() => $_clearField(28);
+
+  @$pb.TagNumber(29)
+  $core.String get buyRateDecimal => $_getSZ(28);
+  @$pb.TagNumber(29)
+  set buyRateDecimal($core.String value) => $_setString(28, value);
+  @$pb.TagNumber(29)
+  $core.bool hasBuyRateDecimal() => $_has(28);
+  @$pb.TagNumber(29)
+  void clearBuyRateDecimal() => $_clearField(29);
 }
 
 class GetUserCryptoWithdrawalsRequest extends $pb.GeneratedMessage {
