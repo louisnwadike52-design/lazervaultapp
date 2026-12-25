@@ -214,6 +214,13 @@ class CryptoWithdrawCubit extends Cubit<CryptoWithdrawState> {
     // + fee guard, daily cap, ambiguous-provider guidance).
     if (s.contains('you can send up to') ||
         s.contains('daily crypto limit') ||
+        // Send-with-auto-buy: the server writes complete, naira-specific
+        // sentences ("not enough naira to top up…", "outside the current auto
+        // top-up limits", "this would pass your daily auto top-up limit",
+        // "could not start the top-up…"). Pass them through verbatim so a NAIRA
+        // shortfall is never shown as an insufficient-CRYPTO message.
+        s.contains('top up') ||
+        s.contains('top-up') ||
         s.contains('choose the network') ||
         s.contains('not a supported network') ||
         s.contains('currently disabled') ||

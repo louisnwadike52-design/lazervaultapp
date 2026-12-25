@@ -18,6 +18,7 @@ import 'package:lazervault/core/utils/currency_formatter.dart';
 import 'package:lazervault/core/types/unified_transaction.dart';
 import 'package:lazervault/src/core/grpc/crypto_grpc_client.dart';
 import 'package:lazervault/src/features/crypto/presentation/widgets/top_up_before_send_sheet.dart';
+import 'package:lazervault/src/features/crypto/presentation/widgets/send_autobuy_breakdown.dart';
 import 'package:lazervault/src/features/crypto/cubit/crypto_config_cubit.dart';
 import 'package:lazervault/src/features/crypto/cubit/crypto_cubit.dart';
 import 'package:lazervault/src/features/crypto/cubit/crypto_state.dart';
@@ -1100,23 +1101,33 @@ class _SendCryptoScreenState extends State<SendCryptoScreen>
     );
   }
 
-  /// Disclosure rows for the naira top-up on the one-PIN auto-buy path, shown
-  /// in the review sheet before the single PIN. Empty when the held balance
-  /// already covers the send. The cost is INDICATIVE (unit price × shortfall);
-  /// the binding figure is the exchange's at execution, so it is labelled approx.
+  /// The naira-top-up breakdown on the one-PIN auto-buy path, shown in the review
+  /// sheet before the single PIN. Empty when the held balance already covers the
+  /// send. SendAutobuyBreakdown fetches a live buy quote and shows the rate,
+  /// buy cost, platform fee and all-in naira total so the customer sees — and
+  /// consents to — the naira spend; it falls back to an indicative figure and
+  /// never blocks the send if the quote cannot be fetched.
   List<Widget> _buildTopUpReviewRows(double amount, String symbol) {
     final held = _selected?.quantity ?? 0;
     final shortfall = amount - held;
     if (shortfall <= 0) return const [];
-    final price = _priceOf;
-    final buyValue = price > 0
-        ? '${shortfall.toStringAsFixed(6)} $symbol'
-            '  ·  ≈ ${CurrencySymbols.currentSymbol}'
-            '${(shortfall * price).toStringAsFixed(2)}'
-        : '${shortfall.toStringAsFixed(6)} $symbol';
+    final accountId = _resolveAccountId();
+    if (accountId == null) return const [];
+    int decimals;
+    try {
+      decimals = GetIt.I<CryptoConfigCubit>().config.decimalsFor(symbol.toLowerCase());
+    } catch (_) {
+      decimals = 6;
+    }
     return [
-      _reviewRow('You hold', '${held.toStringAsFixed(6)} $symbol'),
-      _reviewRow('Buy to cover (approx)', buyValue),
+      SendAutobuyBreakdown(
+        accountId: accountId,
+        symbol: symbol,
+        heldCoin: held,
+        shortfallCoin: shortfall,
+        decimals: decimals,
+        indicativeUnitPrice: _priceOf,
+      ),
     ];
   }
 
