@@ -1,0 +1,5 @@
+Clearer receipts when a send is topped up from your Naira.
+
+If a crypto send is larger than your balance, we top up the difference from your Naira — and now the receipt lays out the rate, the amount bought and the fee, with the all-in Naira total, and shows "Topping up" while it runs. Your history shows the top-up and the send as one action.
+
+Plus reliability and performance improvements.
