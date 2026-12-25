@@ -1786,7 +1786,12 @@ class FeatureFlags {
         if (digests.contains(d)) return true;
       }
     }
-    return gateAvailable(cryptoSendAutobuyPrefix, defaultOn: false);
+    // ACTIVE BY DEFAULT for all users (operator decision). The server is the
+    // real gate (crypto.sendfund.enabled + per-send consent + caps); this only
+    // decides whether the app OFFERS the one-PIN top-up, so default-on is safe —
+    // a short send still goes nowhere without the user's confirmation and PIN,
+    // and the server refuses auto-fund it has not enabled.
+    return gateAvailable(cryptoSendAutobuyPrefix, defaultOn: true);
   }
 
   // ---------------------------------------------------------------------
