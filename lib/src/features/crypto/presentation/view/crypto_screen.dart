@@ -1253,6 +1253,7 @@ class _CryptoScreenState extends State<CryptoScreen>
       timestamp: txn.timestamp,
       fee: txn.fees,
       counterCurrency: txn.counterCurrency,
+      isSendTopup: txn.isSendTopup,
       // See the view-all screen: a swap names both sides.
       fromCrypto: historyType == CryptoTransactionType.swap
           ? txn.counterCurrency.toUpperCase()

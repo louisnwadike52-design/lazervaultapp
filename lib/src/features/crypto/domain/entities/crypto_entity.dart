@@ -381,6 +381,11 @@ class CryptoTransaction extends Equatable {
   /// deposit). Used to match a deposit to its deposit-routing outcome.
   final String reference;
 
+  /// true when this BUY row funded a Send-with-Auto-Buy (the backend flags it).
+  /// The crypto history tab relabels it "Top-up for send" so it reads as part
+  /// of the one send action, matching the central transaction history.
+  final bool isSendTopup;
+
   const CryptoTransaction({
     required this.id,
     required this.cryptoId,
@@ -395,6 +400,7 @@ class CryptoTransaction extends Equatable {
     required this.status,
     this.counterCurrency = '',
     this.reference = '',
+    this.isSendTopup = false,
   });
 
   @override
@@ -411,5 +417,6 @@ class CryptoTransaction extends Equatable {
         timestamp,
         status,
         reference,
+        isSendTopup,
       ];
 }

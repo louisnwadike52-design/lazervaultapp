@@ -2459,6 +2459,7 @@ class CryptoTransaction extends $pb.GeneratedMessage {
     $core.double? fee,
     $core.double? exchangeRate,
     $core.String? reference,
+    $core.bool? isSendTopup,
   }) {
     final result = create();
     if (id != null) result.id = id;
@@ -2473,6 +2474,7 @@ class CryptoTransaction extends $pb.GeneratedMessage {
     if (fee != null) result.fee = fee;
     if (exchangeRate != null) result.exchangeRate = exchangeRate;
     if (reference != null) result.reference = reference;
+    if (isSendTopup != null) result.isSendTopup = isSendTopup;
     return result;
   }
 
@@ -2503,6 +2505,7 @@ class CryptoTransaction extends $pb.GeneratedMessage {
     ..a<$core.double>(
         11, _omitFieldNames ? '' : 'exchangeRate', $pb.PbFieldType.OD)
     ..aOS(12, _omitFieldNames ? '' : 'reference')
+    ..aOB(13, _omitFieldNames ? '' : 'isSendTopup')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -2639,6 +2642,15 @@ class CryptoTransaction extends $pb.GeneratedMessage {
   $core.bool hasReference() => $_has(11);
   @$pb.TagNumber(12)
   void clearReference() => $_clearField(12);
+
+  @$pb.TagNumber(13)
+  $core.bool get isSendTopup => $_getBF(12);
+  @$pb.TagNumber(13)
+  set isSendTopup($core.bool value) => $_setBool(12, value);
+  @$pb.TagNumber(13)
+  $core.bool hasIsSendTopup() => $_has(12);
+  @$pb.TagNumber(13)
+  void clearIsSendTopup() => $_clearField(13);
 }
 
 class GetCryptoTransactionsResponse extends $pb.GeneratedMessage {

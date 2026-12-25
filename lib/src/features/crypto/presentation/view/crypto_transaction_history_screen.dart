@@ -68,6 +68,7 @@ class _CryptoTransactionHistoryScreenState
                 fee: t.fees,
                 counterCurrency: t.counterCurrency,
                 reference: t.reference,
+                isSendTopup: t.isSendTopup,
                 // A swap's title is "Swap X → Y". cryptoSymbol is the asset
                 // RECEIVED; counterCurrency is the one given up. Both empty
                 // for a buy/sell, where the title names one asset.
@@ -712,6 +713,9 @@ class _CryptoTransactionHistoryScreenState
   String _getTransactionTitle(CryptoTransactionHistory transaction) {
     switch (transaction.type) {
       case CryptoTransactionType.buy:
+        // A buy that funded a one-step send reads as "Top-up for send", not a
+        // surprise stand-alone purchase — matching the central history.
+        if (transaction.isSendTopup) return 'Top-up for send';
         return 'Buy ${transaction.cryptoSymbol}';
       case CryptoTransactionType.sell:
         return 'Sell ${transaction.cryptoSymbol}';

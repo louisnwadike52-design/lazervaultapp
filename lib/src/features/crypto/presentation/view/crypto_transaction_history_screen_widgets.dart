@@ -19,6 +19,10 @@ class CryptoTransactionHistory {
   final String counterCurrency;
   final String reference;
 
+  /// true when this BUY funded a Send-with-Auto-Buy — relabel it "Top-up for
+  /// send" so it reads as part of the one send, not a stand-alone purchase.
+  final bool isSendTopup;
+
   const CryptoTransactionHistory({
     required this.id,
     required this.type,
@@ -33,6 +37,7 @@ class CryptoTransactionHistory {
     this.toCrypto,
     this.counterCurrency = '',
     this.reference = '',
+    this.isSendTopup = false,
   });
 
   /// True when [gbpAmount] is NOT money in the user's own currency.

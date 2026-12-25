@@ -258,6 +258,9 @@ message CryptoTransaction {
   // key on this exact string — so a deposit's receipt can show whether it was
   // auto-sold and where the money went. Additive, backward-compatible.
   string reference = 12;
+  // true when this row is the shortfall BUY that funded a Send-with-Auto-Buy;
+  // lets the crypto history tab relabel it "Top-up for send". Additive.
+  bool is_send_topup = 13;
 }
 
 message GetCryptoTransactionsResponse {
