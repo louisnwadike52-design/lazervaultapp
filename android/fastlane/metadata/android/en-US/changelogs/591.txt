@@ -1,0 +1,5 @@
+Send crypto in one step — even when you're a little short.
+
+If you try to send more than your crypto balance, we can buy the difference from your Naira and send it together, with one PIN. You'll always see the rate, fee and Naira cost before you confirm, and nothing happens without you approving it.
+
+Plus reliability and bug fixes.
