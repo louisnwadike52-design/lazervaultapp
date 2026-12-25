@@ -244,6 +244,7 @@ class CryptoGrpcClient {
     String transactionPin = '',
     String recipientUserId = '', // user-to-user send (internal by default)
     String recipientUsername = '',
+    bool autoFund = false, // consent to buy the shortfall from naira (one PIN)
   }) async {
     final options = await _callOptionsHelper.withAuth();
     final request = WithdrawRequest()
@@ -259,7 +260,8 @@ class CryptoGrpcClient {
       ..clientIntentId = clientIntentId
       ..transactionPin = transactionPin
       ..recipientUserId = recipientUserId
-      ..recipientUsername = recipientUsername;
+      ..recipientUsername = recipientUsername
+      ..autoFund = autoFund;
     return await _client.withdraw(request, options: options);
   }
 

@@ -21117,6 +21117,7 @@ class WithdrawRequest extends $pb.GeneratedMessage {
     $core.String? transactionPin,
     $core.String? recipientUserId,
     $core.String? recipientUsername,
+    $core.bool? autoFund,
   }) {
     final result = create();
     if (accountId != null) result.accountId = accountId;
@@ -21132,6 +21133,7 @@ class WithdrawRequest extends $pb.GeneratedMessage {
     if (transactionPin != null) result.transactionPin = transactionPin;
     if (recipientUserId != null) result.recipientUserId = recipientUserId;
     if (recipientUsername != null) result.recipientUsername = recipientUsername;
+    if (autoFund != null) result.autoFund = autoFund;
     return result;
   }
 
@@ -21161,6 +21163,7 @@ class WithdrawRequest extends $pb.GeneratedMessage {
     ..aOS(11, _omitFieldNames ? '' : 'transactionPin')
     ..aOS(12, _omitFieldNames ? '' : 'recipientUserId')
     ..aOS(13, _omitFieldNames ? '' : 'recipientUsername')
+    ..aOB(14, _omitFieldNames ? '' : 'autoFund')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -21320,6 +21323,18 @@ class WithdrawRequest extends $pb.GeneratedMessage {
   $core.bool hasRecipientUsername() => $_has(12);
   @$pb.TagNumber(13)
   void clearRecipientUsername() => $_clearField(13);
+
+  /// Send-with-auto-buy consent: buy the shortfall from naira under this send's
+  /// PIN when the held balance is short. Honoured only when the server feature
+  /// (crypto.sendfund.*) is on for the user.
+  @$pb.TagNumber(14)
+  $core.bool get autoFund => $_getBF(13);
+  @$pb.TagNumber(14)
+  set autoFund($core.bool value) => $_setBool(13, value);
+  @$pb.TagNumber(14)
+  $core.bool hasAutoFund() => $_has(13);
+  @$pb.TagNumber(14)
+  void clearAutoFund() => $_clearField(14);
 }
 
 class WithdrawResponse extends $pb.GeneratedMessage {

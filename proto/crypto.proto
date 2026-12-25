@@ -1905,6 +1905,12 @@ message WithdrawRequest {
   // Denormalized recipient display name for admin profiling (authoritative link
   // is recipient_user_id).
   string recipient_username    = 13;
+  // Send-with-auto-buy consent: buy the shortfall from naira under this send's
+  // PIN when the held balance is short. Set only after the app has shown the
+  // user the funding cost. Honoured only when the server feature
+  // (crypto.sendfund.*) is on for the user. (Generated Dart hand-synced — the
+  // repo's .proto drifts behind the committed Dart; see app-proto-drift note.)
+  bool   auto_fund             = 14;
 }
 
 message WithdrawResponse {
