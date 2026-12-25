@@ -106,9 +106,10 @@ class _SendCryptoReceiptScreenState extends State<SendCryptoReceiptScreen> {
   bool _isSendAutobuy = false;
   String _sabSubStatus = ''; // "topping_up" | "sending" | ""
   String _sabFiatCurrency = 'NGN';
-  int _sabBuyCostMinor = 0; // naira actually spent on the coin, kobo
-  int _sabMarginMinor = 0; // platform buy margin, kobo
+  int _sabBuyCostMinor = 0; // base naira cost of the coin (excl. margin), kobo
+  int _sabMarginMinor = 0; // platform buy margin, kobo (ON TOP of the base cost)
   int _sabBoughtMinor = 0; // coin bought + delivered, coin minor units
+  int _sabHeldFromBalanceMinor = 0; // coin that came from the existing balance
   String _sabBuyRate = ''; // execution rate coin -> naira
 
   // Receipt fields — snapshot-seeded (normal path) or backend-hydrated
@@ -294,6 +295,7 @@ class _SendCryptoReceiptScreenState extends State<SendCryptoReceiptScreen> {
           _sabBuyCostMinor = resp.buyCostMinor.toInt();
           _sabMarginMinor = resp.marginMinor.toInt();
           _sabBoughtMinor = resp.boughtMinor.toInt();
+          _sabHeldFromBalanceMinor = resp.heldFromBalanceMinor.toInt();
           _sabBuyRate = resp.buyRateDecimal;
         });
       }
@@ -366,29 +368,46 @@ class _SendCryptoReceiptScreenState extends State<SendCryptoReceiptScreen> {
     }
 
     metadata['Funded by'] = 'Top-up from your $_sabFiatCurrency balance';
+
+    // Coin side: what was sent = what came from the existing balance + what was
+    // bought. Mirrors the pre-PIN review's "You hold" / "Buy to cover" lines.
+    int decimals;
+    try {
+      decimals =
+          GetIt.I<CryptoConfigCubit>().config.decimalsFor(sym.toLowerCase());
+    } catch (_) {
+      decimals = 8;
+    }
+    if (_sabHeldFromBalanceMinor > 0) {
+      metadata['From your balance'] =
+          '${_fmtCrypto(_sabHeldFromBalanceMinor / math.pow(10, decimals))} $sym';
+    }
     if (_sabBoughtMinor > 0) {
-      int decimals;
-      try {
-        decimals =
-            GetIt.I<CryptoConfigCubit>().config.decimalsFor(sym.toLowerCase());
-      } catch (_) {
-        decimals = 8;
-      }
-      final boughtMajor = _sabBoughtMinor / math.pow(10, decimals);
-      metadata['Coin bought'] = '${_fmtCrypto(boughtMajor)} $sym';
+      metadata['Coin bought'] =
+          '${_fmtCrypto(_sabBoughtMinor / math.pow(10, decimals))} $sym';
+    }
+
+    // Naira side — the SAME breakdown and vocabulary as the pre-PIN review, so
+    // the receipt reconciles against what the customer agreed to. Buy cost is
+    // the base coin price; Platform fee is the margin ON TOP; "From your naira"
+    // is base + margin = the amount the wallet was ACTUALLY debited (the
+    // canonical BuyCharged figure), never the base alone.
+    final rate = double.tryParse(_sabBuyRate) ?? 0;
+    if (rate > 0) {
+      metadata['Rate'] =
+          '${CurrencySymbols.formatAmountWithCurrency(rate, _sabFiatCurrency)} / $sym';
     }
     if (_sabBuyCostMinor > 0) {
-      metadata['Naira spent'] = CurrencySymbols.formatAmountWithCurrency(
+      metadata['Buy cost'] = CurrencySymbols.formatAmountWithCurrency(
           _sabBuyCostMinor / 100.0, _sabFiatCurrency);
     }
     if (_sabMarginMinor > 0) {
       metadata['Platform fee'] = CurrencySymbols.formatAmountWithCurrency(
           _sabMarginMinor / 100.0, _sabFiatCurrency);
     }
-    final rate = double.tryParse(_sabBuyRate) ?? 0;
-    if (rate > 0) {
-      metadata['Rate'] =
-          '${CurrencySymbols.formatAmountWithCurrency(rate, _sabFiatCurrency)} / $sym';
+    if (_sabBuyCostMinor > 0) {
+      metadata['From your naira'] = CurrencySymbols.formatAmountWithCurrency(
+          (_sabBuyCostMinor + _sabMarginMinor) / 100.0, _sabFiatCurrency);
     }
   }
 

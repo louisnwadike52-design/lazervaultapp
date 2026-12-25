@@ -1872,9 +1872,29 @@ class _SendCryptoScreenState extends State<SendCryptoScreen>
   /// PIN. The fee was even displayed on the confirm sheet; nothing added it up.
   double _totalDebitCrypto() => _cryptoAmount + _effectiveSendFee();
 
+  /// Whether one-PIN auto top-up is available for this user — the same gate
+  /// _onSend uses to decide autoFund. Read here so the over-balance hint matches
+  /// what the flow will actually do (top up) rather than contradicting it.
+  bool _sendAutobuyAvailable() {
+    try {
+      final auth = context.read<AuthenticationCubit>();
+      return FeatureFlags.cryptoSendAutobuyAvailable(
+        email: auth.currentProfile?.user.email,
+        userId: auth.currentProfile?.user.id,
+      );
+    } catch (_) {
+      return false;
+    }
+  }
+
   Widget _buildAmountCard() {
     final h = _selected;
     final over = h != null && _totalDebitCrypto() > h.quantity;
+    // A short balance is not a dead end when auto top-up is on: the review sheet
+    // names the cost and the single PIN buys the shortfall. So the over-balance
+    // line is an informational top-up hint (amber), not a red error that says
+    // "you can't" on a send that will succeed.
+    final topUpWillCover = over && _cryptoAmount > 0 && _sendAutobuyAvailable();
     final canToggle = _priceOf > 0;
     final sym = h?.cryptoSymbol.toUpperCase() ?? '';
     final fiatCode = CurrencySymbols.currentCurrency.toUpperCase();
@@ -2063,23 +2083,35 @@ class _SendCryptoScreenState extends State<SendCryptoScreen>
           Padding(
             padding: EdgeInsets.only(top: 8.h, left: 4.w),
             child: Row(children: [
-              Icon(Icons.error_outline,
-                  size: 13.sp, color: const Color(0xFFEF4444)),
+              Icon(topUpWillCover ? Icons.auto_awesome : Icons.error_outline,
+                  size: 13.sp,
+                  color: topUpWillCover
+                      ? const Color(0xFFF59E0B)
+                      : const Color(0xFFEF4444)),
               SizedBox(width: 4.w),
-              // Name the FEE when it is what tips the send over. "Exceeds your
-              // balance" on an amount that plainly does not exceed it reads as
-              // a bug in our arithmetic, and the user has no way to discover
-              // that the chain fee is charged on top.
+              // With auto top-up on, say what WILL happen (we buy the shortfall
+              // from naira and send, one PIN) instead of a red "you can't".
+              // Otherwise name the FEE when it is what tips the send over —
+              // "Exceeds your balance" on an amount that plainly does not
+              // exceed it reads as a bug in our arithmetic, and the user has no
+              // way to discover that the chain fee is charged on top.
               Expanded(
                 child: Text(
-                  _effectiveSendFee() > 0 && _cryptoAmount <= h.quantity
-                      ? 'Amount plus the '
-                          '${_trimNum(_effectiveSendFee())} '
-                          '${h.cryptoSymbol.toUpperCase()} network fee '
-                          'exceeds your balance'
-                      : 'Exceeds your ${h.cryptoSymbol.toUpperCase()} balance',
+                  topUpWillCover
+                      ? "You're a little short — we'll top up the difference from "
+                          'your ${CurrencySymbols.currentCurrency.toUpperCase()} '
+                          'balance and send it, with one PIN.'
+                      : (_effectiveSendFee() > 0 && _cryptoAmount <= h.quantity
+                          ? 'Amount plus the '
+                              '${_trimNum(_effectiveSendFee())} '
+                              '${h.cryptoSymbol.toUpperCase()} network fee '
+                              'exceeds your balance'
+                          : 'Exceeds your ${h.cryptoSymbol.toUpperCase()} balance'),
                   style: GoogleFonts.inter(
-                      fontSize: 12.sp, color: const Color(0xFFEF4444)),
+                      fontSize: 12.sp,
+                      color: topUpWillCover
+                          ? const Color(0xFFF59E0B)
+                          : const Color(0xFFEF4444)),
                 ),
               ),
             ]),

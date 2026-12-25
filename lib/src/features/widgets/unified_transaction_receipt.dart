@@ -1078,6 +1078,15 @@ class _UnifiedTransactionReceiptState extends State<UnifiedTransactionReceipt>
       // sat directly above the reference they SHOULD quote, inviting them to
       // read out the wrong one to support.
       'alias_ref',
+      // SEND-WITH-AUTO-BUY linking keys. crypto-service stamps these on the
+      // top-up buy and the send so the two ledger rows can be paired and the
+      // buy relabelled "Top-up for send"; they are internal joins, never
+      // customer-facing. A legacy crypto_send row without `op` takes the
+      // generic metadata loop, where `funded_by_topup` would otherwise print
+      // raw as "Funded by topup  true" (the humanizer only drops bare-UUID
+      // values, so send_autobuy_intent_id is already suppressed, but funds_send
+      // and funded_by_topup are not).
+      'funds_send', 'funded_by_topup', 'send_autobuy_intent_id',
     };
     // Swap/send legs are already rendered as first-class rows above (From/To/
     // Currency + the To counterparty), so the raw metadata keys would repeat
