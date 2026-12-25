@@ -90,6 +90,7 @@ class CryptoWithdrawCubit extends Cubit<CryptoWithdrawState> {
     String recipientUserId = '',
     String recipientUsername = '',
     String? clientIntentId,
+    bool autoFund = false,
   }) async {
     emit(const CryptoWithdrawSubmitting());
 
@@ -118,6 +119,7 @@ class CryptoWithdrawCubit extends Cubit<CryptoWithdrawState> {
         transactionPin: transactionPin,
         recipientUserId: recipientUserId,
         recipientUsername: recipientUsername,
+        autoFund: autoFund,
       );
 
       final terminalDone = _isTerminalDone(resp.status);

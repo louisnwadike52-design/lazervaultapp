@@ -2,6 +2,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:lazervault/core/types/app_routes.dart';
+import 'package:lazervault/core/config/feature_flags.dart';
+import 'package:lazervault/src/features/authentication/cubit/authentication_cubit.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -634,35 +636,53 @@ class _SendCryptoScreenState extends State<SendCryptoScreen>
       _releaseSend();
       return;
     }
+    // SHORT, NOT STUCK. The naira to buy the difference is usually sitting in
+    // the wallet. Two ways to handle it:
+    //   • ONE-PIN auto top-up (when enabled for this user): carry consent to the
+    //     single send below; the BACKEND buys the shortfall from naira and sends
+    //     once the coin is delivered — no client-side buy, no second PIN. The
+    //     review sheet shows the top-up cost first.
+    //   • Legacy two-PIN top-up: buy on the client with its own PIN, wait for the
+    //     coin to land, then resume the send.
+    // The two paths are mutually exclusive and must never both run.
+    var autoFund = false;
     if (amount > _selected!.quantity) {
-      // SHORT, NOT STUCK. The naira to buy the difference is usually sitting
-      // in the wallet, and this used to be a dead-end toast — the one place
-      // the flow told a customer what was wrong and nothing about fixing it.
-      //
-      // The purchase is a SEPARATE authorisation with its own PIN, and the
-      // send only resumes once the coin has actually landed. If anything goes
-      // wrong the customer is left holding either their naira or their
-      // crypto; there is no in-between state for a worker to clean up.
-      final bought = await _offerTopUp(amount);
-      if (!mounted) return;
-      if (!bought) {
-        _releaseSend();
-        return;
-      }
-      // Re-read the holding rather than assuming the fill. The sheet only
-      // returns true once the asset is there, but the amount delivered is the
-      // exchange's, not ours, and a send over the new balance must still be
-      // refused rather than attempted.
-      await _refreshHoldings();
-      if (!mounted) {
-        _releaseSend();
-        return;
-      }
-      if (amount > _selected!.quantity) {
-        _toast('Your ${_selected!.cryptoSymbol.toUpperCase()} is still '
-            'settling. Try the send again in a moment.');
-        _releaseSend();
-        return;
+      final auth = context.read<AuthenticationCubit>();
+      final sendAutobuyOn = FeatureFlags.cryptoSendAutobuyAvailable(
+        email: auth.currentProfile?.user.email,
+        userId: auth.currentProfile?.user.id,
+      );
+      if (sendAutobuyOn) {
+        // One action, one PIN. The server refuses auto-fund for a user it has
+        // not enabled, in which case the send falls back to the normal
+        // insufficient-balance validation — so forcing this true gains nothing.
+        autoFund = true;
+      } else {
+        // The purchase is a SEPARATE authorisation with its own PIN, and the
+        // send only resumes once the coin has actually landed. If anything goes
+        // wrong the customer is left holding either their naira or their
+        // crypto; there is no in-between state for a worker to clean up.
+        final bought = await _offerTopUp(amount);
+        if (!mounted) return;
+        if (!bought) {
+          _releaseSend();
+          return;
+        }
+        // Re-read the holding rather than assuming the fill. The sheet only
+        // returns true once the asset is there, but the amount delivered is the
+        // exchange's, not ours, and a send over the new balance must still be
+        // refused rather than attempted.
+        await _refreshHoldings();
+        if (!mounted) {
+          _releaseSend();
+          return;
+        }
+        if (amount > _selected!.quantity) {
+          _toast('Your ${_selected!.cryptoSymbol.toUpperCase()} is still '
+              'settling. Try the send again in a moment.');
+          _releaseSend();
+          return;
+        }
       }
     }
     // Quidax minimum: the crypto amount must clear Quidax's floor (from
@@ -900,6 +920,11 @@ class _SendCryptoScreenState extends State<SendCryptoScreen>
           // MUST be the same id the PIN sheet minted the token against — the
           // saga validates token↔client_intent_id as a pair.
           clientIntentId: intentId,
+          // One-PIN auto top-up consent: when the held balance is short, the
+          // backend buys the shortfall from naira and sends on delivery. Only
+          // ever true after the review sheet showed the top-up cost; the server
+          // still refuses it unless the feature is enabled for the user.
+          autoFund: autoFund,
         );
       },
     );
@@ -979,6 +1004,13 @@ class _SendCryptoScreenState extends State<SendCryptoScreen>
                           '${_fiatAmount.toStringAsFixed(2)}'
                       : '${amount.toStringAsFixed(6)} $symbol',
                 ),
+                // TOP-UP DISCLOSURE. Reaching this sheet with the amount still
+                // over the holding means the one-PIN auto top-up path (the
+                // two-PIN path refreshes to a covering balance before here). The
+                // customer is about to spend naira to buy the shortfall, so the
+                // cost is shown BEFORE the single PIN — the exact figure is the
+                // market's at execution, hence "approx".
+                ..._buildTopUpReviewRows(amount, symbol),
                 _reviewRow(_isInternal ? 'To (Lazervault)' : 'To', recipient),
                 // Show the network for external sends AND advanced on-network
                 // user-to-user sends (the default internal transfer has none).
@@ -1066,6 +1098,26 @@ class _SendCryptoScreenState extends State<SendCryptoScreen>
         );
       },
     );
+  }
+
+  /// Disclosure rows for the naira top-up on the one-PIN auto-buy path, shown
+  /// in the review sheet before the single PIN. Empty when the held balance
+  /// already covers the send. The cost is INDICATIVE (unit price × shortfall);
+  /// the binding figure is the exchange's at execution, so it is labelled approx.
+  List<Widget> _buildTopUpReviewRows(double amount, String symbol) {
+    final held = _selected?.quantity ?? 0;
+    final shortfall = amount - held;
+    if (shortfall <= 0) return const [];
+    final price = _priceOf;
+    final buyValue = price > 0
+        ? '${shortfall.toStringAsFixed(6)} $symbol'
+            '  ·  ≈ ${CurrencySymbols.currentSymbol}'
+            '${(shortfall * price).toStringAsFixed(2)}'
+        : '${shortfall.toStringAsFixed(6)} $symbol';
+    return [
+      _reviewRow('You hold', '${held.toStringAsFixed(6)} $symbol'),
+      _reviewRow('Buy to cover (approx)', buyValue),
+    ];
   }
 
   Widget _reviewRow(String label, String value) {

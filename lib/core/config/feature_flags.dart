@@ -1762,6 +1762,33 @@ class FeatureFlags {
     return gateAvailable(cryptoPayPrefix, defaultOn: false);
   }
 
+  static const String cryptoSendAutobuyPrefix = 'feature_cryptosendautobuy';
+
+  /// Whether a SHORT crypto send may offer the one-PIN "buy the shortfall and
+  /// send" flow (the backend tops up from naira). The CLIENT half of the gate
+  /// and only a courtesy: the server refuses auto-fund for a user it has not
+  /// enabled (crypto.sendfund.*), so a tampered app gains nothing by forcing it
+  /// true — a forced send simply falls back to the normal insufficient-balance
+  /// refusal. Mirrors payWithCryptoAvailable exactly (digest whitelist that
+  /// overrides the switch; default OFF).
+  static bool cryptoSendAutobuyAvailable({String? email, String? userId}) {
+    final digests =
+        (_prefs?.getString('${cryptoSendAutobuyPrefix}_whitelist') ?? '')
+            .split(RegExp(r'[,\s]+'))
+            .map((e) => e.trim().toLowerCase())
+            .where((e) => e.length == 64 && _isHex(e))
+            .toSet();
+    if (digests.isNotEmpty) {
+      for (final raw in [userId, email]) {
+        final v = (raw ?? '').trim().toLowerCase();
+        if (v.isEmpty) continue;
+        final d = sha256.convert(utf8.encode(v)).toString();
+        if (digests.contains(d)) return true;
+      }
+    }
+    return gateAvailable(cryptoSendAutobuyPrefix, defaultOn: false);
+  }
+
   // ---------------------------------------------------------------------
   // CRYPTO DEPOSIT ROUTING — "sell an arriving deposit, send the naira to my
   // bank".
