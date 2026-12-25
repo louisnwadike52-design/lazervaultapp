@@ -1,0 +1,4 @@
+Send with auto top-up (pilot):
+• If you try to send a little more crypto than you hold, we can buy the shortfall from your naira and send it — all with one PIN. You'll see the rate, fee and naira cost before you confirm.
+
+Plus reliability and bug fixes.
