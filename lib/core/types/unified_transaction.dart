@@ -77,6 +77,18 @@ class UnifiedTransaction extends Equatable {
   /// the receipt formats [amount] with [currency] as before.
   final String? amountDisplayOverride;
 
+  /// What a crypto-only row was worth in fiat at the moment it moved, already
+  /// formatted ("₦43,206.50"). A send, swap or receive moves no naira, so the
+  /// ledger amount is 0 and the history LIST would otherwise print "₦0.00"
+  /// against a real transfer.
+  ///
+  /// Deliberately separate from [amountDisplayOverride]: this is an ESTIMATE,
+  /// priced from the ticker at the time, so it belongs in a dense list column
+  /// but not as the hero of a receipt. The receipt keeps the crypto amount as
+  /// its headline — that is the thing that actually left — and shows this
+  /// figure as its own clearly-labelled row.
+  final String? fiatEstimateDisplay;
+
   /// For crypto receipts: the asset's real logo URL (CoinGecko/Quidax image).
   /// When set (with [assetSymbol]), the receipt hero renders the actual asset
   /// logo (with an initials fallback) instead of the generic service icon, so
@@ -121,6 +133,7 @@ class UnifiedTransaction extends Equatable {
     this.counterpartyName,
     this.counterpartyAccount,
     this.amountDisplayOverride,
+    this.fiatEstimateDisplay,
     this.assetImageUrl,
     this.assetSymbol,
     this.balanceBefore,
@@ -166,6 +179,7 @@ class UnifiedTransaction extends Equatable {
         counterpartyName,
         counterpartyAccount,
         amountDisplayOverride,
+        fiatEstimateDisplay,
         assetImageUrl,
         assetSymbol,
         balanceBefore,
@@ -189,6 +203,7 @@ class UnifiedTransaction extends Equatable {
       'counterpartyName': counterpartyName,
       'counterpartyAccount': counterpartyAccount,
       'amountDisplayOverride': amountDisplayOverride,
+      'fiatEstimateDisplay': fiatEstimateDisplay,
       'assetImageUrl': assetImageUrl,
       'assetSymbol': assetSymbol,
       'balanceBefore': balanceBefore,
@@ -220,6 +235,7 @@ class UnifiedTransaction extends Equatable {
       counterpartyName: json['counterpartyName'] as String?,
       counterpartyAccount: json['counterpartyAccount'] as String?,
       amountDisplayOverride: json['amountDisplayOverride'] as String?,
+      fiatEstimateDisplay: json['fiatEstimateDisplay'] as String?,
       assetImageUrl: json['assetImageUrl'] as String?,
       assetSymbol: json['assetSymbol'] as String?,
       balanceBefore: (json['balanceBefore'] as num?)?.toDouble(),
@@ -318,6 +334,7 @@ class UnifiedTransaction extends Equatable {
     String? counterpartyName,
     String? counterpartyAccount,
     String? amountDisplayOverride,
+    String? fiatEstimateDisplay,
     String? assetImageUrl,
     String? assetSymbol,
   }) {
@@ -337,6 +354,7 @@ class UnifiedTransaction extends Equatable {
       counterpartyAccount: counterpartyAccount ?? this.counterpartyAccount,
       amountDisplayOverride:
           amountDisplayOverride ?? this.amountDisplayOverride,
+      fiatEstimateDisplay: fiatEstimateDisplay ?? this.fiatEstimateDisplay,
       assetImageUrl: assetImageUrl ?? this.assetImageUrl,
       assetSymbol: assetSymbol ?? this.assetSymbol,
     );

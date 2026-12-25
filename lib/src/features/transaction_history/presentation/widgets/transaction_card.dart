@@ -234,6 +234,14 @@ class TransactionCard extends StatelessWidget {
     // Crypto-denominated rows (swap/send) pre-format their display \u2014 never
     // "\u20A60.00". A swap's full legs are too wide for this trailing column, so
     // show the received leg; the subtitle carries the full conversion.
+    // A crypto-only row (send/swap/receive) moves no naira, so its ledger
+    // amount is 0. Prefer what it was WORTH when it moved, so this column
+    // reads in the same currency as every other row in the list; fall back to
+    // the crypto amount when the asset could not be priced. Never "₦0.00".
+    final estimate = transaction.fiatEstimateDisplay;
+    if (estimate != null && estimate.isNotEmpty) {
+      return '${transaction.flow.prefix}$estimate';
+    }
     final override = transaction.amountDisplayOverride;
     if (override != null && override.isNotEmpty) {
       final compact = override.contains('\u2192')
