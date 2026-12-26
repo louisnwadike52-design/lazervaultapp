@@ -6,6 +6,9 @@ import 'package:get_it/get_it.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:lazervault/src/features/authentication/cubit/authentication_cubit.dart';
+import 'package:lazervault/src/features/crypto_pay/domain/pay_source.dart';
+import 'package:lazervault/src/features/crypto_pay/presentation/confirm_crypto_payment.dart';
+import 'package:lazervault/src/features/crypto_pay/presentation/pay_with_crypto_selector.dart';
 import 'package:lazervault/src/features/authentication/cubit/authentication_state.dart';
 import 'package:uuid/uuid.dart';
 
@@ -58,6 +61,10 @@ class _CableTVPaymentConfirmationScreenState
 
   final _currencyFormat = NumberFormat('#,##0', 'en_NG');
   bool _isProcessing = false;
+
+  /// Fiat (wallet) or crypto. Defaults to wallet so the existing flow is
+  /// unchanged unless the customer explicitly picks crypto.
+  PaySource _paySource = PaySource.wallet;
 
   // Save-as-beneficiary state
   bool _saveBeneficiary = false;
@@ -274,7 +281,10 @@ class _CableTVPaymentConfirmationScreenState
       return;
     }
 
-    if (!_hasSufficientBalance(_selectedAccount!, package.amount)) {
+    // Skip the fiat-balance gate when paying with crypto — the crypto holding,
+    // not the naira wallet, funds it (validated in the conversion sheet).
+    if (!_paySource.isCrypto &&
+        !_hasSufficientBalance(_selectedAccount!, package.amount)) {
       Get.snackbar(
         'Insufficient Balance',
         'Your account balance (₦${_selectedAccount!.availableBalance.toStringAsFixed(2)}) '
@@ -288,6 +298,21 @@ class _CableTVPaymentConfirmationScreenState
     }
 
     setState(() => _isProcessing = true);
+
+    // Paying with crypto: confirm the conversion (and enforce the ₦ minimum)
+    // before the PIN. A null result means the customer backed out — stop.
+    if (_paySource.isCrypto) {
+      final chosen = await confirmCryptoPayment(
+        context,
+        source: _paySource,
+        totalMinor: (package.amount * 100).round(),
+      );
+      if (chosen == null || !mounted) {
+        setState(() => _isProcessing = false);
+        return;
+      }
+      if (chosen != _paySource) setState(() => _paySource = chosen);
+    }
 
     final transactionId = const Uuid().v4();
     final idempotencyKey = const Uuid().v4();
@@ -345,6 +370,8 @@ class _CableTVPaymentConfirmationScreenState
         'beneficiaryNickname': _beneficiaryNickname,
         'autoRenewEnabled': _autoRenewEnabled,
         'rolloverPref': _rolloverPref,
+        // Crypto funding (null on the ordinary wallet path).
+        'fundingAsset': _paySource.asset,
       },
     );
   }
@@ -456,6 +483,27 @@ class _CableTVPaymentConfirmationScreenState
                       SizedBox(height: 24.h),
                     ],
                   ),
+                ),
+              ),
+              // Pay with — wallet (fiat) or crypto. Defaults to wallet.
+              Padding(
+                padding: EdgeInsets.fromLTRB(20.w, 0, 20.w, 8.h),
+                child: PayWithCryptoSelector(
+                  onDarkSurface: false,
+                  value: _paySource,
+                  amountMinor: (package.amount * 100).round(),
+                  email: context
+                      .read<AuthenticationCubit>()
+                      .currentProfile
+                      ?.user
+                      .email,
+                  userId: context
+                      .read<AuthenticationCubit>()
+                      .currentProfile
+                      ?.user
+                      .id,
+                  enabled: !_isProcessing,
+                  onChanged: (src) => setState(() => _paySource = src),
                 ),
               ),
               Padding(

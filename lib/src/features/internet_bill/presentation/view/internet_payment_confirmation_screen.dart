@@ -20,6 +20,10 @@ import '../widgets/internet_rollover_preference_sheet.dart';
 import '../../data/datasources/internet_beneficiary_remote_datasource.dart';
 import 'package:lazervault/core/shared_widgets/lazer_vault_loader.dart';
 import 'package:lazervault/core/utils/route_args.dart';
+import 'package:lazervault/src/features/authentication/cubit/authentication_cubit.dart';
+import 'package:lazervault/src/features/crypto_pay/domain/pay_source.dart';
+import 'package:lazervault/src/features/crypto_pay/presentation/confirm_crypto_payment.dart';
+import 'package:lazervault/src/features/crypto_pay/presentation/pay_with_crypto_selector.dart';
 
 part 'internet_payment_confirmation_screen_widgets.dart';
 
@@ -51,6 +55,10 @@ class _InternetPaymentConfirmationScreenState
 
   final _currencyFormat = NumberFormat('#,##0', 'en_NG');
   bool _isProcessing = false;
+
+  /// Fiat (wallet) or crypto. Defaults to wallet so the existing flow is
+  /// unchanged unless the customer explicitly picks crypto.
+  PaySource _paySource = PaySource.wallet;
 
   // Save-as-beneficiary state
   bool _saveBeneficiary = false;
@@ -245,6 +253,23 @@ class _InternetPaymentConfirmationScreenState
 
     setState(() => _isProcessing = true);
 
+    // Paying with crypto: confirm the conversion (and enforce the ₦ minimum)
+    // BEFORE the PIN. A null result means the customer backed out — stop
+    // without charging. The amount is the fixed package price, so no
+    // "change amount" callback is offered.
+    if (_paySource.isCrypto) {
+      final chosen = await confirmCryptoPayment(
+        context,
+        source: _paySource,
+        totalMinor: (package.displayAmount * 100).round(),
+      );
+      if (chosen == null || !mounted) {
+        setState(() => _isProcessing = false);
+        return;
+      }
+      if (chosen != _paySource) setState(() => _paySource = chosen);
+    }
+
     final transactionId = const Uuid().v4();
     final idempotencyKey = const Uuid().v4();
 
@@ -287,6 +312,9 @@ class _InternetPaymentConfirmationScreenState
         'beneficiaryNickname': _beneficiaryNickname,
         'autoRenewEnabled': _autoRenewEnabled,
         'rolloverPref': _rolloverPref,
+        // Crypto funding (null on the ordinary wallet path) — the processing
+        // screen forwards it to payBill so the backend sells this asset.
+        'fundingAsset': _paySource.asset,
       },
     );
   }
@@ -403,6 +431,28 @@ class _InternetPaymentConfirmationScreenState
                       SizedBox(height: 16.h),
                     ],
                   ),
+                ),
+              ),
+
+              // Pay with — wallet (fiat) or crypto. Defaults to wallet.
+              Padding(
+                padding: EdgeInsets.fromLTRB(20.w, 0, 20.w, 8.h),
+                child: PayWithCryptoSelector(
+                  onDarkSurface: false,
+                  value: _paySource,
+                  amountMinor: (package.displayAmount * 100).round(),
+                  email: context
+                      .read<AuthenticationCubit>()
+                      .currentProfile
+                      ?.user
+                      .email,
+                  userId: context
+                      .read<AuthenticationCubit>()
+                      .currentProfile
+                      ?.user
+                      .id,
+                  enabled: !_isProcessing,
+                  onChanged: (src) => setState(() => _paySource = src),
                 ),
               ),
 

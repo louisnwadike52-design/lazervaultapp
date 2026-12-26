@@ -136,6 +136,9 @@ class _DataPaymentProcessingScreenState
           transactionId: transactionId,
           verificationToken: verificationToken,
           idempotencyKey: idempotencyKey,
+          // Crypto funding forwarded from the confirmation screen; null on the
+          // ordinary wallet path.
+          fundingAsset: args['fundingAsset'] as String?,
         );
   }
 

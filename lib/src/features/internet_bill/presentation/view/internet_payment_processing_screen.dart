@@ -131,6 +131,9 @@ class _InternetPaymentProcessingScreenState
             transactionId: transactionId,
             verificationToken: verificationToken,
             idempotencyKey: idempotencyKey,
+            // Crypto funding forwarded from the confirmation screen; null on
+            // the ordinary wallet path, leaving that flow unchanged.
+            fundingAsset: args['fundingAsset'] as String?,
           );
       debugPrint('[InternetProcessing] payBill dispatched');
     } catch (e, st) {

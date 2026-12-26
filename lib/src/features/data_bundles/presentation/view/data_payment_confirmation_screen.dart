@@ -10,7 +10,12 @@ import '../../domain/entities/data_plan_entity.dart';
 import '../../../transaction_pin/mixins/transaction_pin_mixin.dart';
 import '../../../transaction_pin/services/transaction_pin_service.dart';
 import '../widgets/rollover_preference_sheet.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lazervault/core/shared_widgets/lazer_vault_loader.dart';
+import 'package:lazervault/src/features/authentication/cubit/authentication_cubit.dart';
+import 'package:lazervault/src/features/crypto_pay/domain/pay_source.dart';
+import 'package:lazervault/src/features/crypto_pay/presentation/confirm_crypto_payment.dart';
+import 'package:lazervault/src/features/crypto_pay/presentation/pay_with_crypto_selector.dart';
 
 /// Consolidated confirmation page for a data bundle purchase.
 ///
@@ -35,6 +40,10 @@ class _DataPaymentConfirmationScreenState
     extends State<DataPaymentConfirmationScreen> with TransactionPinMixin {
   final _currencyFormat = NumberFormat('#,##0', 'en_NG');
   bool _isProcessing = false;
+
+  /// Fiat (wallet) or crypto. Defaults to wallet so the existing flow is
+  /// unchanged unless the customer explicitly picks crypto.
+  PaySource _paySource = PaySource.wallet;
   bool _saveBeneficiary = false;
   RolloverPreference? _rolloverPref;
 
@@ -95,6 +104,21 @@ class _DataPaymentConfirmationScreenState
 
     setState(() => _isProcessing = true);
 
+    // Paying with crypto: confirm the conversion (and enforce the ₦ minimum)
+    // before the PIN. A null result means the customer backed out — stop.
+    if (_paySource.isCrypto) {
+      final chosen = await confirmCryptoPayment(
+        context,
+        source: _paySource,
+        totalMinor: (plan.price * 100).round(),
+      );
+      if (chosen == null || !mounted) {
+        setState(() => _isProcessing = false);
+        return;
+      }
+      if (chosen != _paySource) setState(() => _paySource = chosen);
+    }
+
     final transactionId = const Uuid().v4();
     final idempotencyKey = const Uuid().v4();
 
@@ -138,6 +162,8 @@ class _DataPaymentConfirmationScreenState
         'autoRenewEnabled': _rolloverPref?.mode == RolloverMode.renewOnExpiry,
         'rolloverPreference': _rolloverPref,
         'saveBeneficiary': _saveBeneficiary,
+        // Crypto funding (null on the ordinary wallet path).
+        'fundingAsset': _paySource.asset,
       },
     );
   }
@@ -191,6 +217,27 @@ class _DataPaymentConfirmationScreenState
                     SizedBox(height: 16.h),
                   ],
                 ),
+              ),
+            ),
+            // Pay with — wallet (fiat) or crypto. Defaults to wallet.
+            Padding(
+              padding: EdgeInsets.fromLTRB(20.w, 0, 20.w, 8.h),
+              child: PayWithCryptoSelector(
+                onDarkSurface: false,
+                value: _paySource,
+                amountMinor: (plan.price * 100).round(),
+                email: context
+                    .read<AuthenticationCubit>()
+                    .currentProfile
+                    ?.user
+                    .email,
+                userId: context
+                    .read<AuthenticationCubit>()
+                    .currentProfile
+                    ?.user
+                    .id,
+                enabled: !_isProcessing,
+                onChanged: (src) => setState(() => _paySource = src),
               ),
             ),
             _buildPayButton(plan.price),
