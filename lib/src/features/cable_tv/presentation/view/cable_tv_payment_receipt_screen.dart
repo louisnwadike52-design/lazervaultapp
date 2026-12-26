@@ -896,7 +896,7 @@ class _CableTVPaymentReceiptScreenState
       // Fallback to text share
       final text = '''Cable TV Payment Receipt
 ---
-Provider: ${payment.billType.isNotEmpty ? payment.billType : payment.providerId}
+Provider: ${payment.providerDisplayName}
 Smart Card: ${payment.customerNumber}
 Customer: ${payment.customerName}
 Amount: ${_formatAmount(payment.amount)}

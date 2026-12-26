@@ -311,9 +311,10 @@ class CableTVPdfService {
             children: [
               _buildDetailRow(
                 'Provider',
-                payment.billType.isNotEmpty
-                    ? payment.billType
-                    : payment.providerId,
+                // The shareable/downloadable receipt must show the real
+                // provider name (DStv/GOtv/…), never the raw bill type
+                // ("cabletv") or provider id — the getter is the one source.
+                payment.providerDisplayName,
               ),
               _buildDetailRow(
                 'Smart Card Number',
@@ -476,8 +477,7 @@ class CableTVPdfService {
       final file = await generateReceipt(payment: payment);
 
       final amount = _currencyFormat.format(payment.amount);
-      final provider =
-          payment.billType.isNotEmpty ? payment.billType : payment.providerId;
+      final provider = payment.providerDisplayName;
 
       await SharePlus.instance.share(ShareParams(
         // iOS: a non-zero popover anchor is required — CGRectZero throws
