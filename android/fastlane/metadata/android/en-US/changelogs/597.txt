@@ -1,6 +1,6 @@
 What's new:
-• Pay a bill with crypto and you now land on the receipt as it completes, instead of waiting on a spinner.
-• Your crypto activity shows one consistent status everywhere — Processing, then Completed, together.
-• The send-crypto balance warning no longer appears before you've typed an amount, and won't wrongly block a send when your naira can cover it.
-• Cable TV receipts and shares now show the proper provider name (DStv, GOtv, and so on).
-• Clearer handling when an exam-PIN purchase needs a moment to confirm.
+• Pay a bill with crypto and you now land on the receipt as it completes, instead of a spinner.
+• Crypto activity shows one consistent status everywhere — Processing, then Completed.
+• The balance warning on Send no longer shows before you type an amount, and won't wrongly block a send your naira can cover.
+• Cable TV receipts now show the proper provider name (DStv, GOtv…).
+• Clearer handling when an exam-PIN purchase needs a moment.
