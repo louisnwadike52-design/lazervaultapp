@@ -1889,7 +1889,11 @@ class _SendCryptoScreenState extends State<SendCryptoScreen>
 
   Widget _buildAmountCard() {
     final h = _selected;
-    final over = h != null && _totalDebitCrypto() > h.quantity;
+    // Only an ENTERED amount can be "over" the balance. Without the amount gate
+    // the network fee alone (e.g. 1 USDT) made `over` true at 0.00, so the card
+    // showed a red "Amount plus the 1 USDT network fee exceeds your balance"
+    // before the user had typed anything.
+    final over = h != null && _cryptoAmount > 0 && _totalDebitCrypto() > h.quantity;
     // A short balance is not a dead end when auto top-up is on: the review sheet
     // names the cost and the single PIN buys the shortfall. So the over-balance
     // line is an informational top-up hint (amber), not a red error that says
