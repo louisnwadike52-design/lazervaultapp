@@ -1,25 +1,26 @@
 import 'package:flutter/material.dart';
-import 'package:motion_tab_bar/MotionTabBar.dart';
-import 'package:motion_tab_bar/MotionTabBarController.dart';
 
 import 'package:lazervault/core/config/locale_gating.dart';
 import 'package:lazervault/src/features/presentation/views/dashboard/dashboard_tabs.dart';
 
+/// The app's bottom navigation.
+///
+/// WHY THIS IS A FLAT BAR AND NOT MotionTabBar.
+/// MotionTabBar floated the SELECTED tab's icon UP in a circle that protruded
+/// ABOVE the bar — and that protrusion sat over whatever was just above the
+/// nav, including a focused text field / message composer on the assistant
+/// screens. Reported as "the selection covers the text fields; use a
+/// downward-facing selection instead". So selection now stays INSIDE the bar:
+/// a flat pill behind the selected icon, nothing rising over the content.
+///
+/// The public API (initialIndex / onTabChange / barColor / foregroundColor) is
+/// unchanged, so the dashboard that mounts this needs no edit.
 class BottomNavMenu extends StatefulWidget {
   final int initialIndex;
   final void Function(int) onTabChange;
 
-  /// THE BAR'S GROUND, so one nav can serve a light page and a dark one.
-  ///
-  /// This used to be hard-coded white, which is why tabs 2-4 rendered a
-  /// SECOND nav entirely — a CurvedNavigationBar in #1E1E1E. That gave the
-  /// assistant screens a different bar height (58 vs 55) and a scalloped
-  /// notch behind the centre icon that read as an overlapping background
-  /// bleeding into the message composer.
-  ///
-  /// Two navs for one job is also two places to fix anything: the locale
-  /// gate, the tab vocabulary and the "do not move the highlight for a
-  /// refused destination" rule were each written twice.
+  /// THE BAR'S GROUND, so one nav can serve a light page and a dark one. The
+  /// dark assistant pages pass #1E1E1E; everything else gets the default white.
   final Color? barColor;
 
   /// Label/idle-icon colour. Defaults suit a white bar; the dark pages pass
@@ -38,34 +39,19 @@ class BottomNavMenu extends StatefulWidget {
   State<BottomNavMenu> createState() => _BottomNavMenuState();
 }
 
-class _BottomNavMenuState extends State<BottomNavMenu>
-    with TickerProviderStateMixin {
-  late final MotionTabBarController _motionTabBarController;
+class _BottomNavMenuState extends State<BottomNavMenu> {
+  late int _selectedIndex;
+
+  static const Color _selectedColor = Colors.indigo;
 
   static final List<String> _labels =
       kDashboardTabs.map((t) => t.label).toList(growable: false);
 
   /// Icons for the CURRENT region: a destination this region cannot use shows
-  /// a padlock in place of its glyph.
-  ///
-  /// THE GAP THIS CLOSES
-  /// -------------------
-  /// There are two bottom navs. The curved one (tabs 2–4) dimmed disabled
-  /// destinations and drew a lock; THIS one — the bar on Dashboard and AI
-  /// analytics, where a session starts — drew every tab as if it worked.
-  /// `_handleOnTabChange` in the parent did refuse the navigation, so tapping
-  /// Beam in Kenya produced a message and no movement, but nothing on screen
-  /// said so beforehand. Reported as "the nav items should be disabled even
-  /// when the dashboard is the active tab, and not until the chatbot is
-  /// clicked" — the chatbot tab is exactly where the OTHER, gated nav takes
-  /// over.
-  ///
-  /// NOT a static: the region changes at runtime when the user switches their
-  /// account, so this has to be read per build.
-  ///
-  /// The entry is REPLACED, never removed. The nav is addressed by index
-  /// (deep links and receipt returns pass `initialTab`), so dropping one
-  /// would retarget those links at whatever slid into its place.
+  /// a padlock in place of its glyph. Read per build because the region
+  /// changes at runtime when the user switches account. The entry is REPLACED,
+  /// never removed — the nav is addressed by index (deep links / receipt
+  /// returns pass `initialTab`), so dropping one would retarget those links.
   List<IconData> get _icons => [
         for (final t in kDashboardTabs)
           LocaleGating.navAllowed(t.label)
@@ -76,77 +62,131 @@ class _BottomNavMenuState extends State<BottomNavMenu>
   @override
   void initState() {
     super.initState();
-    // No setState here: initState already runs before the first build, so
-    // calling it only schedules a redundant frame.
-    _motionTabBarController = MotionTabBarController(
-      initialIndex: widget.initialIndex,
-      length: kDashboardTabs.length,
-      vsync: this,
-    );
-  }
-
-  @override
-  void dispose() {
-    // Dispose our own resources BEFORE super.dispose(), which tears down the
-    // State's ticker provider the controller is attached to.
-    _motionTabBarController.dispose();
-    super.dispose();
+    _selectedIndex = widget.initialIndex;
   }
 
   @override
   void didUpdateWidget(covariant BottomNavMenu oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.initialIndex != widget.initialIndex &&
-        _motionTabBarController.index != widget.initialIndex) {
-      _motionTabBarController.index = widget.initialIndex;
+        _selectedIndex != widget.initialIndex) {
+      setState(() => _selectedIndex = widget.initialIndex);
     }
+  }
+
+  void _onTabItemSelected(int value) {
+    // Do NOT move the highlight for a destination we are about to refuse.
+    // The parent blocks the navigation and explains why; moving the indicator
+    // onto a tab that never opened reads as a broken nav rather than a withheld
+    // feature.
+    if (!LocaleGating.navAllowed(dashboardTabLabel(value))) {
+      widget.onTabChange(value); // parent shows the region message
+      return;
+    }
+    setState(() => _selectedIndex = value);
+    widget.onTabChange(value);
   }
 
   @override
   Widget build(BuildContext context) {
-    return MotionTabBar(
-      controller: _motionTabBarController,
-      // Derived from the CURRENT index, never hardcoded.
-      //
-      // This bar is only mounted for tabs 0–1; tabs 2–4 render a different nav
-      // entirely. So arriving from Lifestyle or AI chat MOUNTS this widget
-      // fresh, and a hardcoded "Dashboard" here made the bar paint its first
-      // frame with Dashboard selected before didUpdateWidget corrected it —
-      // the visible "jumps to Dashboard, then to the tab I tapped" flicker.
-      initialSelectedTab: dashboardTabLabel(widget.initialIndex),
-      labels: _labels,
-      icons: _icons,
-      tabSize: 50,
-      tabBarHeight: 55,
-      textStyle: TextStyle(
-        fontSize: 12,
-        color: widget.foregroundColor ?? Colors.black,
-        fontWeight: FontWeight.w500,
+    final Color barColor = widget.barColor ?? Colors.white;
+    final Color idleColor =
+        widget.foregroundColor?.withValues(alpha: 0.65) ?? Colors.grey.shade400;
+    final Color labelColor = widget.foregroundColor ?? Colors.black;
+    final List<IconData> icons = _icons;
+
+    return Material(
+      color: barColor,
+      elevation: 8,
+      child: SafeArea(
+        top: false,
+        child: SizedBox(
+          height: 60,
+          child: Row(
+            children: [
+              for (int i = 0; i < _labels.length; i++)
+                _NavItem(
+                  icon: icons[i],
+                  label: _labels[i],
+                  selected: _selectedIndex == i,
+                  selectedColor: _selectedColor,
+                  idleColor: idleColor,
+                  labelColor: labelColor,
+                  onTap: () => _onTabItemSelected(i),
+                ),
+            ],
+          ),
+        ),
       ),
-      tabIconColor: widget.foregroundColor?.withValues(alpha: 0.65) ??
-          Colors.grey.shade400,
-      tabIconSize: 28.0,
-      tabIconSelectedSize: 26.0,
-      tabSelectedColor: Colors.indigo,
-      tabIconSelectedColor: Colors.white,
-      tabBarColor: widget.barColor ?? Colors.white,
-      onTabItemSelected: (int value) {
-        // Do NOT move the highlight for a destination we are about to refuse.
-        //
-        // The parent blocks the navigation and explains why, but this bar had
-        // already slid its indicator onto the tab it never opened — the
-        // indicator sat on Beam while the dashboard stayed on screen, which
-        // reads as a broken nav rather than a withheld feature. Mirrors
-        // `letIndexChange` on the curved bar.
-        if (!LocaleGating.navAllowed(dashboardTabLabel(value))) {
-          widget.onTabChange(value); // parent shows the region message
-          return;
-        }
-        setState(() {
-          _motionTabBarController.index = value;
-        });
-        widget.onTabChange(value);
-      },
+    );
+  }
+}
+
+/// One tab: icon in a flat pill (highlighted when selected) above its label.
+/// Everything stays within the bar's bounds — the selected state sinks in with
+/// a tinted pill rather than floating up over the page.
+class _NavItem extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final bool selected;
+  final Color selectedColor;
+  final Color idleColor;
+  final Color labelColor;
+  final VoidCallback onTap;
+
+  const _NavItem({
+    required this.icon,
+    required this.label,
+    required this.selected,
+    required this.selectedColor,
+    required this.idleColor,
+    required this.labelColor,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Expanded(
+      child: InkWell(
+        onTap: onTap,
+        splashColor: selectedColor.withValues(alpha: 0.12),
+        highlightColor: selectedColor.withValues(alpha: 0.08),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 200),
+              curve: Curves.easeOut,
+              padding:
+                  const EdgeInsets.symmetric(horizontal: 18, vertical: 4),
+              decoration: BoxDecoration(
+                color: selected
+                    ? selectedColor.withValues(alpha: 0.14)
+                    : Colors.transparent,
+                borderRadius: BorderRadius.circular(16),
+              ),
+              child: Icon(
+                icon,
+                size: selected ? 26 : 24,
+                color: selected ? selectedColor : idleColor,
+              ),
+            ),
+            const SizedBox(height: 3),
+            Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 11,
+                color: selected
+                    ? selectedColor
+                    : labelColor.withValues(alpha: 0.8),
+                fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
