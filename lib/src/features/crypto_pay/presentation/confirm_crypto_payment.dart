@@ -104,6 +104,23 @@ Future<PaySource?> _confirm(
   final wallet = walletMinor ?? _activeWalletMinor();
   var current = source;
 
+  // HYDRATE THE EXCHANGE FLOOR BEFORE WE COMPUTE IT.
+  //
+  // CryptoConfigCubit is only eagerly loaded from the Buy/Sell/Swap screens,
+  // so a customer who comes straight from Send Money (or a bill) into
+  // pay-with-crypto reached this sheet with an EMPTY config: the per-coin
+  // floor (cryptoOrderFloorFiatMinor) collapsed to 0, the `belowMinimum`
+  // guard below was skipped, and a sub-minimum payment (e.g. ₦200) sailed
+  // past this sheet to fail server-side at the RECEIPT with "Paying with
+  // crypto starts at ₦1,000". Loading here (TTL-cached, 5 min — a no-op when
+  // already warm) makes the minimum known BEFORE the sheet, so it blocks and
+  // names the floor upfront. Best-effort: on failure the server stays the
+  // authority, exactly as before.
+  try {
+    await GetIt.I<CryptoConfigCubit>().load();
+  } catch (_) {}
+  if (!context.mounted) return null;
+
   // BOUNDED. Each pass needs a deliberate tap, but a future picker that
   // started returning without input must not be able to spin here.
   for (var attempt = 0; attempt < 5; attempt++) {
