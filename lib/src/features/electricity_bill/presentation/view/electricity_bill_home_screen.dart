@@ -81,21 +81,13 @@ class _ElectricityHomeScreenState extends State<ElectricityBillHomeScreen> {
   }
 
   void _prefillFromBeneficiary(BillBeneficiaryEntity beneficiary) {
-    final matchingProvider = _providers
-        .where((p) => p.providerCode == beneficiary.providerCode)
-        .firstOrNull;
-    if (matchingProvider != null) {
-      setState(() {
-        _meterNumberController.text = beneficiary.meterNumber;
-        _selectedProvider = matchingProvider;
-        _beneficiaryPhoneNumber = beneficiary.phoneNumber;
-      });
-      context.read<ElectricityBillCubit>().validateMeter(
-            providerCode: matchingProvider.providerCode,
-            meterNumber: beneficiary.meterNumber,
-            meterType: beneficiary.meterType,
-          );
-    }
+    // Prefill the streamlined ElectricityQuickBuy with the saved meter — the
+    // SAME mechanism the reminder path uses (_quickBuyInitialMeter drives the
+    // keyed ElectricityQuickBuy below). QuickBuy then re-validates the meter and
+    // offers pay-with-crypto, ending at the identical token receipt. The old
+    // behaviour here validated against this screen's cubit and jumped to the
+    // legacy confirmation flow — a second, less complete purchase path.
+    setState(() => _quickBuyInitialMeter = beneficiary.meterNumber);
   }
 
   @override

@@ -406,12 +406,9 @@ class ElectricityBillPdfService {
                 'Reference',
                 payment.referenceNumber,
               ),
-              if (payment.gatewayReference != null &&
-                  payment.gatewayReference!.isNotEmpty)
-                _buildDetailRow(
-                  'Gateway Reference',
-                  payment.gatewayReference!,
-                ),
+              // Gateway / provider-gateway references are internal routing, kept
+              // off the customer receipt and this shared PDF (matches the screen
+              // receipt, which no longer shows a Gateway row).
               _buildDetailRow(
                 'Payment Date',
                 _fullDateTimeFormat.format(payment.createdAt),

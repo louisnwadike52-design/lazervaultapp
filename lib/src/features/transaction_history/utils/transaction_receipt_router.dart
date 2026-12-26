@@ -1,7 +1,10 @@
+import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:lazervault/core/services/injection_container.dart';
 import 'package:lazervault/core/types/app_routes.dart';
 import 'package:lazervault/core/types/unified_transaction.dart';
 import 'package:lazervault/src/features/crypto/presentation/view/send_crypto_receipt_screen.dart';
+import 'package:lazervault/src/features/electricity_bill/domain/repositories/electricity_bill_repository.dart';
 import 'package:lazervault/src/features/transaction_history/presentation/screens/transaction_detail_screen.dart';
 
 /// Routes all transaction taps to the unified receipt screen.
@@ -74,6 +77,60 @@ class TransactionReceiptRouter {
         return;
       }
     }
+    // Electricity payments open the dedicated electricity receipt — the SAME
+    // widget the bill flow uses — so the meter-token card, units and the
+    // "Token Pending" state show, instead of a generic receipt that at best
+    // lists a flat "Token" row and never the pending/session detail. The
+    // BillPaymentEntity is fetched by reference; on ANY failure we fall through
+    // to the generic receipt, so this never leaves a row without a receipt.
+    if (transaction.serviceType == TransactionServiceType.electricity) {
+      final ref = (transaction.transactionReference ?? '').trim();
+      final paymentId = ref.isNotEmpty ? ref : transaction.id;
+      if (paymentId.isNotEmpty) {
+        _openElectricityReceipt(paymentId, transaction, replace);
+        return;
+      }
+    }
+    _openGenericReceipt(transaction, replace);
+  }
+
+  /// Fetch the electricity payment by reference and open its dedicated receipt
+  /// ({payment, fromHistory:true}, the same contract the bill feature's own
+  /// history uses). Falls back to the generic receipt on any failure.
+  static Future<void> _openElectricityReceipt(
+    String paymentId,
+    UnifiedTransaction fallback,
+    bool replace,
+  ) async {
+    Get.dialog(
+      const Center(child: CircularProgressIndicator()),
+      barrierDismissible: false,
+    );
+    try {
+      final result =
+          await serviceLocator<ElectricityBillRepository>().getPaymentReceipt(
+        paymentId: paymentId,
+      );
+      if (Get.isDialogOpen ?? false) Get.back();
+      result.fold(
+        (_) => _openGenericReceipt(fallback, replace),
+        (payment) {
+          final args = {'payment': payment, 'fromHistory': true};
+          if (replace) {
+            Get.offNamed(AppRoutes.electricityBillReceipt, arguments: args);
+          } else {
+            Get.toNamed(AppRoutes.electricityBillReceipt, arguments: args);
+          }
+        },
+      );
+    } catch (_) {
+      if (Get.isDialogOpen ?? false) Get.back();
+      _openGenericReceipt(fallback, replace);
+    }
+  }
+
+  static void _openGenericReceipt(
+      UnifiedTransaction transaction, bool replace) {
     if (replace) {
       Get.off(
         () => TransactionDetailScreen(transaction: transaction),

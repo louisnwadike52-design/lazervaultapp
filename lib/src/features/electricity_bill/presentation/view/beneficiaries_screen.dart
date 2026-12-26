@@ -8,7 +8,6 @@ import 'package:intl/intl.dart';
 import 'package:shimmer/shimmer.dart';
 import '../../domain/entities/auto_recharge_entity.dart';
 import '../../domain/entities/beneficiary_entity.dart';
-import '../../domain/entities/provider_entity.dart';
 import '../../domain/entities/bill_payment_entity.dart';
 import '../../domain/repositories/electricity_bill_repository.dart';
 import '../../../../../core/types/app_routes.dart';
@@ -27,17 +26,14 @@ class BeneficiariesScreen extends StatefulWidget {
 }
 
 class _BeneficiariesScreenState extends State<BeneficiariesScreen> {
-  List<ElectricityProviderEntity> _providers = [];
   List<AutoRechargeEntity> _autoRecharges = const [];
 
   @override
   void initState() {
     super.initState();
-    final args = Get.arguments;
-    if (args is Map<String, dynamic> &&
-        args['providers'] is List<ElectricityProviderEntity>) {
-      _providers = args['providers'] as List<ElectricityProviderEntity>;
-    }
+    // Provider matching now happens on the home screen (Pay Now returns the
+    // saved meter there and ElectricityQuickBuy resolves the provider), so this
+    // screen no longer needs the providers list the home passes.
     context.read<BeneficiaryCubit>().getBeneficiaries();
     _loadAutoRecharges();
   }
@@ -140,42 +136,15 @@ class _BeneficiariesScreenState extends State<BeneficiariesScreen> {
   }
 
   void _proceedToPayment(BillBeneficiaryEntity beneficiary) {
-    // Find matching provider from the list passed by home screen
-    final matchingProvider = _providers
-        .where((p) => p.providerCode == beneficiary.providerCode)
-        .firstOrNull;
-
-    if (matchingProvider == null) {
-      // Fallback: return to home screen for validation
-      if (mounted) {
-        Get.back(result: beneficiary);
-      }
-      return;
-    }
-
-    // Construct MeterValidationResult from saved beneficiary data
-    final validationResult = MeterValidationResult(
-      customerName: beneficiary.customerName,
-      customerAddress: beneficiary.customerAddress,
-      meterNumber: beneficiary.meterNumber,
-      meterType: beneficiary.meterType,
-      isValid: true,
-    );
-
-    // Navigate directly to confirmation screen
+    // Pay Now returns the saved meter to the electricity home, which prefills
+    // the streamlined ElectricityQuickBuy (the SAME path as the normal flow and
+    // the reminder path). The old path jumped to the legacy confirmation screen
+    // with a FABRICATED "valid" result — skipping provider re-validation and
+    // pay-with-crypto, and landing on a different purchase flow. Routing through
+    // the home means a saved-meter pay re-validates the meter, can pay with
+    // crypto, and ends at the identical token receipt as any other purchase.
     if (!mounted) return;
-    Get.toNamed(
-      AppRoutes.electricityBillConfirmation,
-      arguments: {
-        'provider': matchingProvider,
-        'validationResult': validationResult,
-        'providerCode': beneficiary.providerCode,
-        'meterNumber': beneficiary.meterNumber,
-        'meterType': beneficiary.meterType,
-        'phoneNumber': beneficiary.phoneNumber ?? '',
-        'beneficiary': beneficiary,
-      },
-    );
+    Get.back(result: beneficiary);
   }
 
   void _deleteBeneficiary(BillBeneficiaryEntity beneficiary) {
