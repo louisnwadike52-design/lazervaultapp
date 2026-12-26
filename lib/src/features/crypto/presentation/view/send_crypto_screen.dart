@@ -871,21 +871,35 @@ class _SendCryptoScreenState extends State<SendCryptoScreen>
     final heldCoin = _selected?.quantity ?? 0;
     final shortfallCoin = amount - heldCoin;
     if (shortfallCoin > 0 && _priceOf > 0) {
-      final snap = activeAccountSnapshot();
-      final nairaBalance = snap?.balanceMajor ?? 0;
-      final topUpNaira = shortfallCoin * _priceOf;
-      if (nairaBalance < topUpNaira) {
-        if (mounted) setState(() => _isSubmitting = false);
-        _showNetworkIssueSheet(
-          'Not enough naira for the top-up',
-          'Sending ${amount.toStringAsFixed(6)} '
-              '${_selected!.cryptoSymbol.toUpperCase()} buys about '
-              '${CurrencySymbols.currentSymbol}${topUpNaira.toStringAsFixed(2)} '
-              'from your naira wallet to cover what you don\'t already hold, but '
-              'your balance is ${CurrencySymbols.currentSymbol}'
-              '${nairaBalance.toStringAsFixed(2)}. Add naira, or send a smaller '
-              'amount.');
-        return;
+      // Resolve the funding account with the ASYNC accessor. The synchronous
+      // one returns null until the account-cards summary has loaded, and
+      // coercing that null to ₦0 would FALSE-BLOCK a customer who actually has
+      // ample naira. An unresolved balance is UNKNOWN, not zero: fail open and
+      // let the backend be the authority (mirrors confirm_crypto_payment.dart).
+      final snap = await ensureActiveAccountSnapshot();
+      if (!mounted) return;
+      // The top-up is always bought from the NAIRA wallet. Only pre-check when
+      // the balance we can read is a naira one; if the active account is a
+      // foreign-currency wallet (or unknown), its balance is not comparable to
+      // a naira top-up cost, so skip rather than compare across currencies —
+      // the backend still refuses a genuinely under-funded top-up at submit.
+      final isNaira = (snap?.currency ?? 'NGN').toUpperCase() == 'NGN';
+      final nairaBalance = snap?.balanceMajor;
+      if (isNaira && nairaBalance != null) {
+        final topUpNaira = shortfallCoin * _priceOf;
+        if (nairaBalance < topUpNaira) {
+          if (mounted) setState(() => _isSubmitting = false);
+          _showNetworkIssueSheet(
+            'Not enough naira for the top-up',
+            'Sending ${amount.toStringAsFixed(6)} '
+                '${_selected!.cryptoSymbol.toUpperCase()} buys about '
+                '${CurrencySymbols.currentSymbol}${topUpNaira.toStringAsFixed(2)} '
+                'from your naira wallet to cover what you don\'t already hold, '
+                'but your balance is ${CurrencySymbols.currentSymbol}'
+                '${nairaBalance.toStringAsFixed(2)}. Add naira, or send a '
+                'smaller amount.');
+          return;
+        }
       }
     }
 
