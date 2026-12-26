@@ -1,0 +1,3 @@
+What's new:
+• Your crypto transactions now show the same status everywhere — the main activity list and the crypto history move from Processing to Completed together as your coins are delivered.
+• Plus smaller reliability and receipt refinements.
