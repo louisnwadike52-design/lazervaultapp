@@ -256,6 +256,11 @@ class _LockedOutSupportSheetState extends State<_LockedOutSupportSheet> {
                   bottom: 24.h,
                   child: FloatingActionButton.extended(
                     backgroundColor: _accent,
+                    // Force a white foreground: without it the icon + label fall
+                    // back to the theme's default FAB foreground, which rendered
+                    // near-invisible on the purple accent ("New ticket" barely
+                    // readable). White gives full contrast on _accent.
+                    foregroundColor: Colors.white,
                     onPressed: () => setState(() {
                       _composing = true;
                       _sentTicket = null;
@@ -265,6 +270,7 @@ class _LockedOutSupportSheetState extends State<_LockedOutSupportSheet> {
                     icon: Icon(Icons.add_rounded, size: 20.sp),
                     label: Text('New ticket',
                         style: GoogleFonts.inter(
+                            color: Colors.white,
                             fontSize: 13.sp, fontWeight: FontWeight.w600)),
                   ),
                 ),

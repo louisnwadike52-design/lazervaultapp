@@ -847,6 +847,11 @@ class _PaymentReceiptScreenState extends State<PaymentReceiptScreen>
     final dateFormat = DateFormat('MMM dd, yyyy');
     final timeFormat = DateFormat('hh:mm a');
     final displayDate = payment.completedAt ?? payment.createdAt;
+    // A prepaid payment is "completed" for the money but the deliverable (the
+    // token) can still be on the way — the same condition that drives the
+    // "Token Pending" hero (isCompleted && isPrepaid && !hasToken).
+    final tokenPending =
+        payment.isCompleted && payment.isPrepaid && !payment.hasToken;
 
     return Container(
       width: double.infinity,
@@ -904,17 +909,10 @@ class _PaymentReceiptScreenState extends State<PaymentReceiptScreen>
             child: Divider(color: const Color(0xFF2D2D2D), height: 1),
           ),
           _buildDetailRow('Reference', payment.referenceNumber),
-          SizedBox(height: 10.h),
-          _buildDetailRow(
-              'Gateway',
-              switch (payment.paymentGateway.toLowerCase()) {
-                'vtpass' => 'VTpass',
-                'vtuafrica' => 'VTU Africa',
-                'reloadly' => 'Reloadly',
-                'flutterwave' => 'Flutterwave',
-                'interswitch' => 'Interswitch',
-                _ => payment.paymentGateway.toUpperCase(),
-              }),
+          // Gateway is deliberately NOT shown: it is our internal provider
+          // routing (VTU.africa), not something the customer transacted with,
+          // and it had been surfacing a stale "VTpass" label. Kept off the
+          // screen receipt and the shared PDF.
           SizedBox(height: 10.h),
           _buildDetailRow('Date', dateFormat.format(displayDate)),
           SizedBox(height: 10.h),
@@ -922,13 +920,17 @@ class _PaymentReceiptScreenState extends State<PaymentReceiptScreen>
           SizedBox(height: 10.h),
           _buildDetailRow(
             'Status',
-            payment.status.displayName,
+            // A PREPAID payment whose token has not landed is shown as pending,
+            // not a green "Completed" — otherwise the Status row contradicts the
+            // "Token Pending" hero above it. The money did move; the deliverable
+            // (the token) is still on the way, which is what the row now says.
+            tokenPending ? 'Completed · token pending' : payment.status.displayName,
             // Status-aware tint: green completed, orange pending/processing,
             // red failed — never a blanket green for a failed/pending row.
-            valueColor: payment.isCompleted
-                ? const Color(0xFF10B981)
-                : payment.isFailed
-                    ? const Color(0xFFEF4444)
+            valueColor: payment.isFailed
+                ? const Color(0xFFEF4444)
+                : (payment.isCompleted && !tokenPending)
+                    ? const Color(0xFF10B981)
                     : const Color(0xFFFB923C),
           ),
         ],

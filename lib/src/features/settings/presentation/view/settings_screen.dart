@@ -1967,6 +1967,15 @@ class _SettingsViewState extends State<_SettingsView> {
           label: 'Accounts & cards',
           icon: Icons.credit_card_outlined),
     ];
+    // Only list a service whose VOICE agent is actually enabled — the master
+    // voice_agent_all_enabled gate plus its per-service voice_agent_<slug>_enabled
+    // key (FeatureFlags.voiceAgentVisible, the SAME gate the in-app mic uses). A
+    // service whose agent is off — including one the operator has turned off, e.g.
+    // Insurance — has no voice to configure, so it is hidden here rather than
+    // shown. When the master is off, per-service voice is off platform-wide and
+    // this whole section drops out (its default-off design).
+    final visibleServices =
+        services.where((s) => FeatureFlags.voiceAgentVisible(s.slug)).toList();
     return _filterableColumn([
       // Full voice-agent setup — opens the SAME screen the in-call settings
       // gear opens (voice recognition/enrollment, voice cloning, and voice &
@@ -2006,7 +2015,8 @@ class _SettingsViewState extends State<_SettingsView> {
       ),
       SizedBox(height: 18.h),
       // Per-service voice tuning (language, voice and prompt hints per service).
-      if (_searchQuery.trim().isEmpty)
+      // Header only when there is at least one voice-enabled service to tune.
+      if (_searchQuery.trim().isEmpty && visibleServices.isNotEmpty)
         Padding(
           padding: EdgeInsets.only(left: 16.w, bottom: 8.h),
           child: Text(
@@ -2018,7 +2028,7 @@ class _SettingsViewState extends State<_SettingsView> {
             ),
           ),
         ),
-      for (final s in services)
+      for (final s in visibleServices)
         _navTile(
           icon: s.icon,
           title: s.label,
