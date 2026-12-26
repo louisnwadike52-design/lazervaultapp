@@ -212,6 +212,17 @@ class _InternetPaymentProcessingScreenState
                 // isCompleted is true.
                 setState(() => _currentStep = 3);
                 _navigateToReceipt(state.payment);
+              } else if (state is InternetBillAwaitingCryptoFunding) {
+                // PAY WITH CRYPTO — the third terminal outcome. The payment is
+                // authorised and recorded, and the crypto conversion that funds
+                // it is running. Treat it exactly like success: advance to the
+                // final step and navigate to the receipt, which renders the
+                // pending/processing status and runs its own polling. Without
+                // this branch the screen spins forever on a payment that is
+                // proceeding normally — the money has already moved. (The
+                // quick-buy sheet completes on this same state.)
+                setState(() => _currentStep = 3);
+                _navigateToReceipt(state.payment);
               } else if (state is InternetBillPaymentFailed) {
                 setState(() {
                   _hasFailed = true;

@@ -5,6 +5,7 @@ import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../../../core/types/app_routes.dart';
 import '../../domain/entities/data_plan_entity.dart';
+import '../../domain/entities/data_purchase_entity.dart';
 import '../cubit/data_bundles_cubit.dart';
 import '../cubit/data_bundles_state.dart';
 import 'package:grpc/grpc.dart';
@@ -116,6 +117,30 @@ class _DataPaymentProcessingScreenState
     }
   }
 
+  /// Navigate to the data receipt. Shared by the terminal success state and
+  /// the PAY-WITH-CRYPTO awaiting-funding state so the two can never diverge.
+  void _goToDataReceipt(DataPurchaseEntity purchase) {
+    _hasNavigated = true;
+    final args = _routeArgs.value;
+    final autoRenew = args['autoRenewEnabled'] as bool? ?? false;
+    Get.offNamed(
+      AppRoutes.dataBundlesPaymentReceipt,
+      arguments: {
+        'purchase': purchase,
+        'networkName': _networkName,
+        'planName': _planName,
+        'autoRenewEnabled': autoRenew,
+        'network': args['network'] ?? '',
+        'plan': args['plan'],
+        // Forward the rollover preference + beneficiary save flag so the
+        // receipt can wire them post-payment.
+        'rolloverPreference': args['rolloverPreference'],
+        'saveBeneficiary': args['saveBeneficiary'] ?? false,
+        'phoneNumber': args['phoneNumber'] ?? '',
+      },
+    );
+  }
+
   void _triggerPayment() {
     if (_paymentTriggered) return;
     _paymentTriggered = true;
@@ -169,8 +194,6 @@ class _DataPaymentProcessingScreenState
       return const Scaffold(backgroundColor: Color(0xFF0A0A0A));
     }
 
-    final args = _routeArgs.value;
-
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
@@ -200,24 +223,18 @@ class _DataPaymentProcessingScreenState
               }
 
               if (state is DataBundlesPaymentSuccess) {
-                _hasNavigated = true;
-                final autoRenew = args['autoRenewEnabled'] as bool? ?? false;
-                Get.offNamed(
-                  AppRoutes.dataBundlesPaymentReceipt,
-                  arguments: {
-                    'purchase': state.purchase,
-                    'networkName': _networkName,
-                    'planName': _planName,
-                    'autoRenewEnabled': autoRenew,
-                    'network': args['network'] ?? '',
-                    'plan': args['plan'],
-                    // New: forward the rollover preference + beneficiary
-                    // save flag so the receipt can wire them post-payment.
-                    'rolloverPreference': args['rolloverPreference'],
-                    'saveBeneficiary': args['saveBeneficiary'] ?? false,
-                    'phoneNumber': args['phoneNumber'] ?? '',
-                  },
-                );
+                _goToDataReceipt(state.purchase);
+              }
+
+              if (state is DataBundlesAwaitingCryptoFunding) {
+                // PAY WITH CRYPTO — the third terminal outcome. The purchase is
+                // authorised and recorded, and the crypto conversion funding it
+                // is running. Navigate to the receipt exactly like success
+                // (which renders the pending status and runs its own polling)
+                // rather than spinning here forever on a payment that has
+                // already moved money. The quick-buy sheet completes on this
+                // same state.
+                _goToDataReceipt(state.purchase);
               }
 
               if (state is DataBundlesPaymentFailed) {

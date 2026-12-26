@@ -238,6 +238,16 @@ class _CableTVPaymentProcessingScreenState
               } else if (state is CableTVPaymentSuccess) {
                 _hasNavigated = true;
                 _navigateToReceipt(state.payment);
+              } else if (state is CableTVAwaitingCryptoFunding) {
+                // PAY WITH CRYPTO — the third terminal outcome. The payment is
+                // authorised and recorded and the crypto conversion funding it
+                // is running. Navigate to the receipt exactly like success
+                // (which renders the pending status and runs its own polling)
+                // rather than spinning here forever on a payment that has
+                // already moved money. The quick-buy sheet completes on this
+                // same state.
+                _hasNavigated = true;
+                _navigateToReceipt(state.payment);
               } else if (state is CableTVPaymentFailed) {
                 _hasNavigated = true;
                 if (mounted) {
