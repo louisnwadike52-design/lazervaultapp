@@ -65,10 +65,17 @@ class EducationPurchaseEntity extends Equatable {
   // purchase whose PINs haven't been generated yet — treat these as pending so
   // the result screen renders a pending state (and reconciles) instead of the
   // misleading "Purchase Successful! / 0 PINs generated".
+  //
+  // 'manual_review' is the same shape from the customer's side: the provider
+  // took the money but we have no PIN to show yet (e.g. epins returned success
+  // with no parseable PIN — the backend parks it for a human to deliver the PIN
+  // or refund). Render it as pending, NOT as a "successful" purchase with zero
+  // PINs or a hard failure.
   bool get isPending =>
       status == 'pending' ||
       status == 'processing' ||
-      status == 'awaiting_webhook';
+      status == 'awaiting_webhook' ||
+      status == 'manual_review';
 
   @override
   List<Object?> get props => [
