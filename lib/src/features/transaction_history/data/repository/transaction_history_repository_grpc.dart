@@ -27,6 +27,11 @@ import 'package:lazervault/src/features/transaction_history/data/repository/cryp
 import 'package:lazervault/src/features/transaction_history/domain/repository/transaction_history_repository.dart';
 import 'package:lazervault/src/features/crypto/domain/repositories/crypto_repository.dart';
 import 'package:lazervault/src/features/crypto/domain/entities/crypto_entity.dart';
+// The ONE mapping from the crypto-service status vocabulary to the crypto UI
+// state (crypto_transaction_models.dart documents itself as the single source
+// of truth every crypto surface must call). The unified feed reuses it so its
+// crypto rows cannot drift from the crypto history tab.
+import 'package:lazervault/src/features/crypto/presentation/models/crypto_transaction_models.dart';
 import '../../../../../core/utils/brand_bank.dart';
 import 'package:lazervault/core/utilities/bank_logo_manifest.dart';
 
@@ -78,30 +83,82 @@ class TransactionHistoryRepositoryGrpc implements TransactionHistoryRepository {
   String _accountScopedKey(String userId, String accountId) =>
       '$userId::$accountId';
 
+  /// The crypto-service swap reference (`CRYPTO-<uuid>`) carried on a unified-feed
+  /// crypto row, or null when the row is not a joinable crypto row.
+  ///
+  /// This is the SAME identifier GetCryptoTransactions returns as its
+  /// `reference`, so it is the join key between the two lists. Where it lives on
+  /// the feed row differs by flow, and getting this wrong makes the whole
+  /// enrichment a silent no-op (which it was, keyed on transactionReference
+  /// alone):
+  ///  - A BUY is a captured fiat hold. Its ledger reference is the internal
+  ///    `HOLD-CRYPTO-…`/`IDEM-…` key, which `quotableReference` deliberately
+  ///    strips, so `transactionReference` is NULL. The swap reference is instead
+  ///    stamped in the capture metadata as `order_reference` (crypto-service
+  ///    swap_capture_metadata.go) — the only place a buy carries it.
+  ///  - A CONVERT is recorded explicitly with `Reference = CRYPTO-…`, so it
+  ///    arrives as a quotable `transactionReference`.
+  /// Prefer `order_reference`, fall back to `transactionReference`.
+  String? _cryptoOrderRef(UnifiedTransaction t) {
+    if (t.serviceType != TransactionServiceType.crypto) return null;
+    final orderRef = (t.metadata?['order_reference'] as String?)?.trim();
+    if (orderRef != null && orderRef.isNotEmpty) return orderRef;
+    final txRef = (t.transactionReference ?? '').trim();
+    return txRef.isEmpty ? null : txRef;
+  }
+
+  /// The feed status that shows the SAME badge the crypto history tab shows for
+  /// a given crypto-service status string. Routed through
+  /// [mapBackendCryptoTxStatus] (the crypto UI's single source of truth) so the
+  /// two lists can never disagree:
+  ///  - pending/processing/swap_pending/… render as "Processing" there → so
+  ///    [UnifiedTransactionStatus.processing] here;
+  ///  - under-review and verifying are also non-terminal and in-flight, so they
+  ///    read as "Processing" in the feed rather than a misleading "Completed";
+  ///  - reversed/refund_pending correctly become "Refunded", never the
+  ///    "Pending" that a name-based lookup would have defaulted them to.
+  UnifiedTransactionStatus _unifiedFromCryptoStatus(String raw) {
+    switch (mapBackendCryptoTxStatus(raw)) {
+      case CryptoTransactionStatus.completed:
+        return UnifiedTransactionStatus.completed;
+      case CryptoTransactionStatus.pending:
+      case CryptoTransactionStatus.manualReview:
+      case CryptoTransactionStatus.verifying:
+        return UnifiedTransactionStatus.processing;
+      case CryptoTransactionStatus.failed:
+        return UnifiedTransactionStatus.failed;
+      case CryptoTransactionStatus.refunded:
+        return UnifiedTransactionStatus.refunded;
+    }
+  }
+
   /// Make the unified feed's crypto rows show the SAME status as the crypto
   /// history tab. Both now read from GetCryptoTransactions, which carries the
   /// DELIVERY-aware status: a BUY is "processing" until the coin is delivered
-  /// (me->sub), not merely when the swap executed. The unified feed is built
+  /// (master->sub), not merely when the swap executed. The unified feed is built
   /// from the fiat ledger, whose row is "completed" the instant the fiat is
   /// captured — so the two lists disagreed for the delivery window ("Completed"
-  /// here vs "Processing" there). Match by the swap reference and override the
-  /// ledger status with the crypto-service one, so both move to processing and
-  /// then completed together.
+  /// here vs "Processing" there). Match by the swap reference (see
+  /// [_cryptoOrderRef]) and override the ledger status with the crypto-service
+  /// one, so both move to processing and then completed together.
   ///
   /// FAIL-OPEN and conditional: skips the crypto call entirely when the page
-  /// has no crypto rows, and any error leaves the ledger status untouched — the
-  /// list is never broken or blocked by this enrichment. Older crypto rows
-  /// (past the crypto history page) simply keep their ledger status, which for
-  /// a long-settled buy is correctly "completed".
+  /// has no joinable crypto rows, and any error leaves the ledger status
+  /// untouched — the list is never broken or blocked by this enrichment. Older
+  /// crypto rows (past the crypto history page) simply keep their ledger status,
+  /// which for a long-settled buy is correctly "completed".
   Future<List<UnifiedTransaction>> _applyCryptoDeliveryStatus(
       List<UnifiedTransaction> txns) async {
-    final hasCrypto = txns.any((t) =>
-        t.serviceType == TransactionServiceType.crypto &&
-        (t.transactionReference ?? '').trim().isNotEmpty);
+    final hasCrypto = txns.any((t) => _cryptoOrderRef(t) != null);
     if (!hasCrypto) return txns;
     try {
+      // Bounded: the main feed must never be held hostage by a slow crypto
+      // service. A timeout (or any error) throws into the catch below, which
+      // returns the ledger statuses untouched — the list still renders.
       final List<CryptoTransaction> cryptoTxns =
-          await serviceLocator<CryptoRepository>().getTransactions(limit: 100);
+          await serviceLocator<CryptoRepository>()
+              .getTransactions(limit: 100)
+              .timeout(const Duration(seconds: 5));
       if (cryptoTxns.isEmpty) return txns;
       final statusByRef = <String, String>{};
       for (final c in cryptoTxns) {
@@ -109,12 +166,11 @@ class TransactionHistoryRepositoryGrpc implements TransactionHistoryRepository {
         if (ref.isNotEmpty) statusByRef[ref] = c.status;
       }
       return txns.map((t) {
-        if (t.serviceType != TransactionServiceType.crypto) return t;
-        final ref = (t.transactionReference ?? '').trim();
-        if (ref.isEmpty) return t;
+        final ref = _cryptoOrderRef(t);
+        if (ref == null) return t;
         final cryptoStatus = statusByRef[ref];
         if (cryptoStatus == null) return t;
-        final mapped = UnifiedTransactionStatus.fromString(cryptoStatus);
+        final mapped = _unifiedFromCryptoStatus(cryptoStatus);
         if (mapped == t.status) return t;
         return t.copyWith(status: mapped);
       }).toList();
