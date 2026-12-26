@@ -19,6 +19,7 @@ import 'package:lazervault/core/types/unified_transaction.dart';
 import 'package:lazervault/src/core/grpc/crypto_grpc_client.dart';
 import 'package:lazervault/src/features/crypto/presentation/widgets/top_up_before_send_sheet.dart';
 import 'package:lazervault/src/features/crypto/presentation/widgets/send_autobuy_breakdown.dart';
+import 'package:lazervault/core/services/active_account_snapshot.dart';
 import 'package:lazervault/src/features/crypto/cubit/crypto_config_cubit.dart';
 import 'package:lazervault/src/features/crypto/cubit/crypto_cubit.dart';
 import 'package:lazervault/src/features/crypto/cubit/crypto_state.dart';
@@ -857,6 +858,35 @@ class _SendCryptoScreenState extends State<SendCryptoScreen>
     if (confirmed != true || !mounted) {
       if (mounted) setState(() => _isSubmitting = false);
       return;
+    }
+
+    // PRE-PIN naira check. A send larger than the held balance auto-buys the
+    // difference from the naira wallet, and the backend refuses an under-funded
+    // top-up (insufficient_funds). Catch the clear shortfall HERE — before the
+    // PIN — so the customer gets an actionable message instead of authorising a
+    // send that fails at submit. Indicative (held-price × shortfall, no fee
+    // buffer): the backend stays the authority on the exact figure, so this only
+    // blocks the unambiguous "balance can't cover it" case and never a borderline
+    // one it would actually accept.
+    final heldCoin = _selected?.quantity ?? 0;
+    final shortfallCoin = amount - heldCoin;
+    if (shortfallCoin > 0 && _priceOf > 0) {
+      final snap = activeAccountSnapshot();
+      final nairaBalance = snap?.balanceMajor ?? 0;
+      final topUpNaira = shortfallCoin * _priceOf;
+      if (nairaBalance < topUpNaira) {
+        if (mounted) setState(() => _isSubmitting = false);
+        _showNetworkIssueSheet(
+          'Not enough naira for the top-up',
+          'Sending ${amount.toStringAsFixed(6)} '
+              '${_selected!.cryptoSymbol.toUpperCase()} buys about '
+              '${CurrencySymbols.currentSymbol}${topUpNaira.toStringAsFixed(2)} '
+              'from your naira wallet to cover what you don\'t already hold, but '
+              'your balance is ${CurrencySymbols.currentSymbol}'
+              '${nairaBalance.toStringAsFixed(2)}. Add naira, or send a smaller '
+              'amount.');
+        return;
+      }
     }
 
     final intentId = _claimIntentId();
