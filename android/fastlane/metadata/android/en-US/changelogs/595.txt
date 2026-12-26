@@ -1,0 +1,3 @@
+What's new:
+• A clear heads-up before you confirm a crypto send, if your naira can't cover the auto top-up — so you know before entering your PIN.
+• Plus the latest bill-payment and receipt refinements.
