@@ -25,6 +25,8 @@ import 'package:lazervault/src/features/transaction_history/data/repository/tran
 import 'package:lazervault/src/features/transaction_history/data/repository/crypto_row_presentation.dart'
     as crypto;
 import 'package:lazervault/src/features/transaction_history/domain/repository/transaction_history_repository.dart';
+import 'package:lazervault/src/features/crypto/domain/repositories/crypto_repository.dart';
+import 'package:lazervault/src/features/crypto/domain/entities/crypto_entity.dart';
 import '../../../../../core/utils/brand_bank.dart';
 import 'package:lazervault/core/utilities/bank_logo_manifest.dart';
 
@@ -75,6 +77,51 @@ class TransactionHistoryRepositoryGrpc implements TransactionHistoryRepository {
   /// contains "::", so this stays collision-free.
   String _accountScopedKey(String userId, String accountId) =>
       '$userId::$accountId';
+
+  /// Make the unified feed's crypto rows show the SAME status as the crypto
+  /// history tab. Both now read from GetCryptoTransactions, which carries the
+  /// DELIVERY-aware status: a BUY is "processing" until the coin is delivered
+  /// (me->sub), not merely when the swap executed. The unified feed is built
+  /// from the fiat ledger, whose row is "completed" the instant the fiat is
+  /// captured — so the two lists disagreed for the delivery window ("Completed"
+  /// here vs "Processing" there). Match by the swap reference and override the
+  /// ledger status with the crypto-service one, so both move to processing and
+  /// then completed together.
+  ///
+  /// FAIL-OPEN and conditional: skips the crypto call entirely when the page
+  /// has no crypto rows, and any error leaves the ledger status untouched — the
+  /// list is never broken or blocked by this enrichment. Older crypto rows
+  /// (past the crypto history page) simply keep their ledger status, which for
+  /// a long-settled buy is correctly "completed".
+  Future<List<UnifiedTransaction>> _applyCryptoDeliveryStatus(
+      List<UnifiedTransaction> txns) async {
+    final hasCrypto = txns.any((t) =>
+        t.serviceType == TransactionServiceType.crypto &&
+        (t.transactionReference ?? '').trim().isNotEmpty);
+    if (!hasCrypto) return txns;
+    try {
+      final List<CryptoTransaction> cryptoTxns =
+          await serviceLocator<CryptoRepository>().getTransactions(limit: 100);
+      if (cryptoTxns.isEmpty) return txns;
+      final statusByRef = <String, String>{};
+      for (final c in cryptoTxns) {
+        final ref = c.reference.trim();
+        if (ref.isNotEmpty) statusByRef[ref] = c.status;
+      }
+      return txns.map((t) {
+        if (t.serviceType != TransactionServiceType.crypto) return t;
+        final ref = (t.transactionReference ?? '').trim();
+        if (ref.isEmpty) return t;
+        final cryptoStatus = statusByRef[ref];
+        if (cryptoStatus == null) return t;
+        final mapped = UnifiedTransactionStatus.fromString(cryptoStatus);
+        if (mapped == t.status) return t;
+        return t.copyWith(status: mapped);
+      }).toList();
+    } catch (_) {
+      return txns;
+    }
+  }
 
   /// The account these transactions belong to, RESOLVED rather than demanded.
   ///
@@ -497,7 +544,7 @@ class TransactionHistoryRepositoryGrpc implements TransactionHistoryRepository {
       final totalPages = (response.total / limit).ceil();
 
       return TransactionListResponse(
-        transactions: transactions,
+        transactions: await _applyCryptoDeliveryStatus(transactions),
         hasMore: hasMore,
         currentPage: page,
         totalPages: totalPages,
@@ -600,7 +647,7 @@ class TransactionHistoryRepositoryGrpc implements TransactionHistoryRepository {
       final totalPages = (response.total / limit).ceil();
 
       return TransactionListResponse(
-        transactions: transactions,
+        transactions: await _applyCryptoDeliveryStatus(transactions),
         hasMore: hasMore,
         currentPage: page,
         totalPages: totalPages,
