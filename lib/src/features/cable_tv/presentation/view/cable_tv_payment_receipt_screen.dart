@@ -550,9 +550,7 @@ class _CableTVPaymentReceiptScreenState
                               SizedBox(height: 20.h),
                               _buildReceiptRow(
                                 'Provider',
-                                payment.billType.isNotEmpty
-                                    ? payment.billType
-                                    : payment.providerId,
+                                payment.providerDisplayName,
                               ),
                               _buildDivider(),
                               _buildReceiptRow(

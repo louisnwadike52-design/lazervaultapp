@@ -48,6 +48,22 @@ class CableTVPaymentEntity extends Equatable {
   bool get isPending => status == 'pending' || status == 'processing';
   bool get isProcessing => status == 'processing';
 
+  /// The biller to show the customer — "DStv"/"GOtv"/"StarTimes"/"Showmax" —
+  /// derived from [providerId], NEVER the generic bill type ("cable_tv") which
+  /// the receipt used to print. Falls back to the upper-cased provider id, then
+  /// "Cable TV" when the id is absent (e.g. a very old history row). This is the
+  /// single source of truth: the history actions sheet delegates to it so the
+  /// label never drifts between the two surfaces.
+  String get providerDisplayName {
+    if (providerId.isEmpty) return 'Cable TV';
+    final id = providerId.toLowerCase();
+    if (id.contains('dstv')) return 'DStv';
+    if (id.contains('gotv')) return 'GOtv';
+    if (id.contains('startimes')) return 'StarTimes';
+    if (id.contains('showmax')) return 'Showmax';
+    return providerId.toUpperCase();
+  }
+
   @override
   List<Object?> get props => [
         id,

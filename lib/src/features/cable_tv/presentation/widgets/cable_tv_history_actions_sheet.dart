@@ -317,15 +317,7 @@ class CableTVHistoryActionsSheet {
     return providerId.toLowerCase();
   }
 
-  static String _providerDisplay(CableTVPaymentEntity p) {
-    if (p.providerId.isEmpty) return 'Cable TV';
-    final id = p.providerId.toLowerCase();
-    if (id.contains('dstv')) return 'DStv';
-    if (id.contains('gotv')) return 'GOtv';
-    if (id.contains('startimes')) return 'StarTimes';
-    if (id.contains('showmax')) return 'Showmax';
-    return p.providerId.toUpperCase();
-  }
+  static String _providerDisplay(CableTVPaymentEntity p) => p.providerDisplayName;
 
   static String _variationCode(CableTVPaymentEntity p) {
     if (p.metadata.isEmpty) return '';
