@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'education_history_entity.dart';
 import 'education_pin_entity.dart';
 
 class EducationPurchaseEntity extends Equatable {
@@ -33,6 +34,30 @@ class EducationPurchaseEntity extends Equatable {
     required this.pins,
     required this.message,
   });
+
+  /// Build a purchase from a history row — used when re-opening the PIN receipt
+  /// from the central transaction-history tab, which only yields history rows.
+  /// The fields the history endpoint does not carry (userId / accountId /
+  /// newBalance / metadata) are left empty; the receipt renders the PINs,
+  /// amount, status, provider and reference, which history does carry.
+  factory EducationPurchaseEntity.fromHistory(EducationHistoryEntity h) {
+    return EducationPurchaseEntity(
+      id: h.id,
+      userId: '',
+      accountId: '',
+      billType: h.providerName,
+      providerId: h.providerId,
+      reference: h.reference,
+      amount: h.amount,
+      status: h.status,
+      customerNumber: h.phoneNumber,
+      metadata: '',
+      createdAt: h.createdAt,
+      newBalance: 0,
+      pins: h.pins,
+      message: '',
+    );
+  }
 
   bool get isCompleted => status == 'completed';
   bool get isFailed => status == 'failed';

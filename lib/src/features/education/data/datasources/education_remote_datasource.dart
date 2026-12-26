@@ -110,9 +110,11 @@ class EducationRemoteDataSourceImpl implements EducationRemoteDataSource {
     final response = await grpcClient.utilityPaymentsClient
         .getBillPaymentHistory(request, options: options);
 
-    // Filter the payments to find the one with matching ID
+    // Match by payment id OR reference: the feature's own history passes the
+    // bill id, while the central transaction-history tab only carries the
+    // quotable reference ("EDU-...") — both must resolve to the same purchase.
     final matchingPayment = response.payments.firstWhere(
-      (p) => p.id == id,
+      (p) => p.id == id || p.reference == id,
       orElse: () => throw Exception('Purchase not found'),
     );
 

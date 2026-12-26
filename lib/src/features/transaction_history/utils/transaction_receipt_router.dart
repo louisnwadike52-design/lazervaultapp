@@ -4,7 +4,10 @@ import 'package:lazervault/core/services/injection_container.dart';
 import 'package:lazervault/core/types/app_routes.dart';
 import 'package:lazervault/core/types/unified_transaction.dart';
 import 'package:lazervault/src/features/crypto/presentation/view/send_crypto_receipt_screen.dart';
+import 'package:lazervault/src/features/education/domain/entities/education_purchase_entity.dart';
+import 'package:lazervault/src/features/education/domain/repositories/education_repository.dart';
 import 'package:lazervault/src/features/electricity_bill/domain/repositories/electricity_bill_repository.dart';
+import 'package:lazervault/src/features/epin/domain/repositories/epin_repository.dart';
 import 'package:lazervault/src/features/transaction_history/presentation/screens/transaction_detail_screen.dart';
 
 /// Routes all transaction taps to the unified receipt screen.
@@ -91,7 +94,92 @@ class TransactionReceiptRouter {
         return;
       }
     }
+    // ePIN (recharge-card) purchases open the dedicated ePIN receipt. The card
+    // PINs are owner-only and server-sealed — they are NEVER in history
+    // metadata — so only that screen (which fetches and unseals them) can show
+    // them; the generic receipt would show a code-less debit. Resolved by the
+    // central reference ("EPIN-..."); on ANY failure we fall through to the
+    // generic receipt, so a row is never left without one.
+    if (transaction.serviceType == TransactionServiceType.epin) {
+      final ref = (transaction.transactionReference ?? '').trim();
+      final id = ref.isNotEmpty ? ref : transaction.id;
+      if (id.isNotEmpty) {
+        _openEPinReceipt(id, transaction, replace);
+        return;
+      }
+    }
+    // Education (WAEC/JAMB) PIN purchases open the dedicated education receipt —
+    // the PINs live on the order, not the generic receipt. Resolved by the
+    // central reference; same fetch-then-fallback as electricity/ePIN.
+    if (transaction.serviceType == TransactionServiceType.education) {
+      final ref = (transaction.transactionReference ?? '').trim();
+      final id = ref.isNotEmpty ? ref : transaction.id;
+      if (id.isNotEmpty) {
+        _openEducationReceipt(id, transaction, replace);
+        return;
+      }
+    }
     _openGenericReceipt(transaction, replace);
+  }
+
+  /// Fetch the ePIN order by reference (or id) and open its dedicated receipt
+  /// with the unsealed PINs. Falls back to the generic receipt on any failure.
+  static Future<void> _openEPinReceipt(
+    String idOrRef,
+    UnifiedTransaction fallback,
+    bool replace,
+  ) async {
+    Get.dialog(
+      const Center(child: CircularProgressIndicator()),
+      barrierDismissible: false,
+    );
+    try {
+      final order = await serviceLocator<EPinRepository>().getOrder(idOrRef);
+      if (Get.isDialogOpen ?? false) Get.back();
+      final args = {'order': order};
+      if (replace) {
+        Get.offNamed(AppRoutes.epinReceipt, arguments: args);
+      } else {
+        Get.toNamed(AppRoutes.epinReceipt, arguments: args);
+      }
+    } catch (_) {
+      if (Get.isDialogOpen ?? false) Get.back();
+      _openGenericReceipt(fallback, replace);
+    }
+  }
+
+  /// Fetch the education purchase by reference (or id) and open its dedicated
+  /// PIN-result receipt. Falls back to the generic receipt on any failure.
+  static Future<void> _openEducationReceipt(
+    String idOrRef,
+    UnifiedTransaction fallback,
+    bool replace,
+  ) async {
+    Get.dialog(
+      const Center(child: CircularProgressIndicator()),
+      barrierDismissible: false,
+    );
+    try {
+      final result =
+          await serviceLocator<EducationRepository>().getPurchaseById(idOrRef);
+      if (Get.isDialogOpen ?? false) Get.back();
+      result.fold(
+        (_) => _openGenericReceipt(fallback, replace),
+        (history) {
+          final args = {
+            'purchase': EducationPurchaseEntity.fromHistory(history),
+          };
+          if (replace) {
+            Get.offNamed(AppRoutes.educationPinResult, arguments: args);
+          } else {
+            Get.toNamed(AppRoutes.educationPinResult, arguments: args);
+          }
+        },
+      );
+    } catch (_) {
+      if (Get.isDialogOpen ?? false) Get.back();
+      _openGenericReceipt(fallback, replace);
+    }
   }
 
   /// Fetch the electricity payment by reference and open its dedicated receipt
