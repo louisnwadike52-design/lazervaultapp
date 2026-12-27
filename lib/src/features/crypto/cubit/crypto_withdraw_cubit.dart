@@ -189,6 +189,19 @@ class CryptoWithdrawCubit extends Cubit<CryptoWithdrawState> {
     return r;
   }
 
+  /// Keep a server-authored sentence but CUT the gRPC transport tail that
+  /// `GrpcError.toString()` appends after the message — ", details: [...],
+  /// rawResponse: ..., trailers: {...}" (the cloudflare / cf-ray dump). Without
+  /// this the greedy `(.+)$` capture leaked that whole blob onto the Send screen.
+  static String _cleanServerMessage(String raw) {
+    var m = raw.trim();
+    final cut = RegExp(r',\s*(?:details|rawResponse|trailers|code|codeName)\s*[:=]',
+            caseSensitive: false)
+        .firstMatch(m);
+    if (cut != null) m = m.substring(0, cut.start).trim();
+    return m;
+  }
+
   static String _friendlyError(Object e) {
     if (isFrozenAccountError(e)) return frozenAccountMessage;
     final s = e.toString();
@@ -226,7 +239,7 @@ class CryptoWithdrawCubit extends Cubit<CryptoWithdrawState> {
         s.contains('currently disabled') ||
         s.contains('check your send history')) {
       final m = RegExp(r'(?:message:|desc = )\s*(.+)$').firstMatch(s);
-      if (m != null) return m.group(1)!.trim();
+      if (m != null) return _cleanServerMessage(m.group(1)!);
     }
     // A PROVIDER-side failure. The send was refused before anything left the
     // customer's balance, so the one fact worth stating is that their money is
