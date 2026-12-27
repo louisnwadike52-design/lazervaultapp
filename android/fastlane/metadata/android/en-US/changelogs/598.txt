@@ -1,0 +1,3 @@
+What's new:
+• A clearer message when a crypto send can't go through — no more technical error text on the Send screen.
+• Electricity receipts show the correct meter type (prepaid vs postpaid), so a postpaid payment no longer waits on a token it never needs.
