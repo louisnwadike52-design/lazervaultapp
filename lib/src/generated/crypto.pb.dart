@@ -2643,6 +2643,8 @@ class CryptoTransaction extends $pb.GeneratedMessage {
   @$pb.TagNumber(12)
   void clearReference() => $_clearField(12);
 
+  /// true when this row is the shortfall BUY that funded a Send-with-Auto-Buy;
+  /// lets the crypto history tab relabel it "Top-up for send". Additive.
   @$pb.TagNumber(13)
   $core.bool get isSendTopup => $_getBF(12);
   @$pb.TagNumber(13)
@@ -7499,6 +7501,583 @@ class DeletePriceAlertResponse extends $pb.GeneratedMessage {
   static DeletePriceAlertResponse getDefault() => _defaultInstance ??=
       $pb.GeneratedMessage.$_defaultFor<DeletePriceAlertResponse>(create);
   static DeletePriceAlertResponse? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.bool get success => $_getBF(0);
+  @$pb.TagNumber(1)
+  set success($core.bool value) => $_setBool(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasSuccess() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearSuccess() => $_clearField(1);
+}
+
+class SavedCryptoAddress extends $pb.GeneratedMessage {
+  factory SavedCryptoAddress({
+    $core.String? id,
+    $core.String? label,
+    $core.String? currency,
+    $core.String? network,
+    $core.String? address,
+    $core.String? destinationTag,
+    $core.int? useCount,
+    $1.Timestamp? lastUsedAt,
+    $1.Timestamp? createdAt,
+  }) {
+    final result = create();
+    if (id != null) result.id = id;
+    if (label != null) result.label = label;
+    if (currency != null) result.currency = currency;
+    if (network != null) result.network = network;
+    if (address != null) result.address = address;
+    if (destinationTag != null) result.destinationTag = destinationTag;
+    if (useCount != null) result.useCount = useCount;
+    if (lastUsedAt != null) result.lastUsedAt = lastUsedAt;
+    if (createdAt != null) result.createdAt = createdAt;
+    return result;
+  }
+
+  SavedCryptoAddress._();
+
+  factory SavedCryptoAddress.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromBuffer(data, registry);
+  factory SavedCryptoAddress.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'SavedCryptoAddress',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'pb'),
+      createEmptyInstance: create)
+    ..aOS(1, _omitFieldNames ? '' : 'id')
+    ..aOS(2, _omitFieldNames ? '' : 'label')
+    ..aOS(3, _omitFieldNames ? '' : 'currency')
+    ..aOS(4, _omitFieldNames ? '' : 'network')
+    ..aOS(5, _omitFieldNames ? '' : 'address')
+    ..aOS(6, _omitFieldNames ? '' : 'destinationTag')
+    ..a<$core.int>(7, _omitFieldNames ? '' : 'useCount', $pb.PbFieldType.O3)
+    ..aOM<$1.Timestamp>(8, _omitFieldNames ? '' : 'lastUsedAt',
+        subBuilder: $1.Timestamp.create)
+    ..aOM<$1.Timestamp>(9, _omitFieldNames ? '' : 'createdAt',
+        subBuilder: $1.Timestamp.create)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  SavedCryptoAddress clone() => SavedCryptoAddress()..mergeFromMessage(this);
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  SavedCryptoAddress copyWith(void Function(SavedCryptoAddress) updates) =>
+      super.copyWith((message) => updates(message as SavedCryptoAddress))
+          as SavedCryptoAddress;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  static SavedCryptoAddress create() => SavedCryptoAddress._();
+  @$core.override
+  SavedCryptoAddress createEmptyInstance() => create();
+  static $pb.PbList<SavedCryptoAddress> createRepeated() =>
+      $pb.PbList<SavedCryptoAddress>();
+  @$core.pragma('dart2js:noInline')
+  static SavedCryptoAddress getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<SavedCryptoAddress>(create);
+  static SavedCryptoAddress? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.String get id => $_getSZ(0);
+  @$pb.TagNumber(1)
+  set id($core.String value) => $_setString(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasId() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearId() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $core.String get label => $_getSZ(1);
+  @$pb.TagNumber(2)
+  set label($core.String value) => $_setString(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasLabel() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearLabel() => $_clearField(2);
+
+  @$pb.TagNumber(3)
+  $core.String get currency => $_getSZ(2);
+  @$pb.TagNumber(3)
+  set currency($core.String value) => $_setString(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasCurrency() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearCurrency() => $_clearField(3);
+
+  @$pb.TagNumber(4)
+  $core.String get network => $_getSZ(3);
+  @$pb.TagNumber(4)
+  set network($core.String value) => $_setString(3, value);
+  @$pb.TagNumber(4)
+  $core.bool hasNetwork() => $_has(3);
+  @$pb.TagNumber(4)
+  void clearNetwork() => $_clearField(4);
+
+  @$pb.TagNumber(5)
+  $core.String get address => $_getSZ(4);
+  @$pb.TagNumber(5)
+  set address($core.String value) => $_setString(4, value);
+  @$pb.TagNumber(5)
+  $core.bool hasAddress() => $_has(4);
+  @$pb.TagNumber(5)
+  void clearAddress() => $_clearField(5);
+
+  @$pb.TagNumber(6)
+  $core.String get destinationTag => $_getSZ(5);
+  @$pb.TagNumber(6)
+  set destinationTag($core.String value) => $_setString(5, value);
+  @$pb.TagNumber(6)
+  $core.bool hasDestinationTag() => $_has(5);
+  @$pb.TagNumber(6)
+  void clearDestinationTag() => $_clearField(6);
+
+  @$pb.TagNumber(7)
+  $core.int get useCount => $_getIZ(6);
+  @$pb.TagNumber(7)
+  set useCount($core.int value) => $_setSignedInt32(6, value);
+  @$pb.TagNumber(7)
+  $core.bool hasUseCount() => $_has(6);
+  @$pb.TagNumber(7)
+  void clearUseCount() => $_clearField(7);
+
+  @$pb.TagNumber(8)
+  $1.Timestamp get lastUsedAt => $_getN(7);
+  @$pb.TagNumber(8)
+  set lastUsedAt($1.Timestamp value) => $_setField(8, value);
+  @$pb.TagNumber(8)
+  $core.bool hasLastUsedAt() => $_has(7);
+  @$pb.TagNumber(8)
+  void clearLastUsedAt() => $_clearField(8);
+  @$pb.TagNumber(8)
+  $1.Timestamp ensureLastUsedAt() => $_ensure(7);
+
+  @$pb.TagNumber(9)
+  $1.Timestamp get createdAt => $_getN(8);
+  @$pb.TagNumber(9)
+  set createdAt($1.Timestamp value) => $_setField(9, value);
+  @$pb.TagNumber(9)
+  $core.bool hasCreatedAt() => $_has(8);
+  @$pb.TagNumber(9)
+  void clearCreatedAt() => $_clearField(9);
+  @$pb.TagNumber(9)
+  $1.Timestamp ensureCreatedAt() => $_ensure(8);
+}
+
+class SaveCryptoAddressRequest extends $pb.GeneratedMessage {
+  factory SaveCryptoAddressRequest({
+    $core.String? label,
+    $core.String? currency,
+    $core.String? network,
+    $core.String? address,
+    $core.String? destinationTag,
+  }) {
+    final result = create();
+    if (label != null) result.label = label;
+    if (currency != null) result.currency = currency;
+    if (network != null) result.network = network;
+    if (address != null) result.address = address;
+    if (destinationTag != null) result.destinationTag = destinationTag;
+    return result;
+  }
+
+  SaveCryptoAddressRequest._();
+
+  factory SaveCryptoAddressRequest.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromBuffer(data, registry);
+  factory SaveCryptoAddressRequest.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'SaveCryptoAddressRequest',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'pb'),
+      createEmptyInstance: create)
+    ..aOS(1, _omitFieldNames ? '' : 'label')
+    ..aOS(2, _omitFieldNames ? '' : 'currency')
+    ..aOS(3, _omitFieldNames ? '' : 'network')
+    ..aOS(4, _omitFieldNames ? '' : 'address')
+    ..aOS(5, _omitFieldNames ? '' : 'destinationTag')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  SaveCryptoAddressRequest clone() =>
+      SaveCryptoAddressRequest()..mergeFromMessage(this);
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  SaveCryptoAddressRequest copyWith(
+          void Function(SaveCryptoAddressRequest) updates) =>
+      super.copyWith((message) => updates(message as SaveCryptoAddressRequest))
+          as SaveCryptoAddressRequest;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  static SaveCryptoAddressRequest create() => SaveCryptoAddressRequest._();
+  @$core.override
+  SaveCryptoAddressRequest createEmptyInstance() => create();
+  static $pb.PbList<SaveCryptoAddressRequest> createRepeated() =>
+      $pb.PbList<SaveCryptoAddressRequest>();
+  @$core.pragma('dart2js:noInline')
+  static SaveCryptoAddressRequest getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<SaveCryptoAddressRequest>(create);
+  static SaveCryptoAddressRequest? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.String get label => $_getSZ(0);
+  @$pb.TagNumber(1)
+  set label($core.String value) => $_setString(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasLabel() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearLabel() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $core.String get currency => $_getSZ(1);
+  @$pb.TagNumber(2)
+  set currency($core.String value) => $_setString(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasCurrency() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearCurrency() => $_clearField(2);
+
+  @$pb.TagNumber(3)
+  $core.String get network => $_getSZ(2);
+  @$pb.TagNumber(3)
+  set network($core.String value) => $_setString(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasNetwork() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearNetwork() => $_clearField(3);
+
+  @$pb.TagNumber(4)
+  $core.String get address => $_getSZ(3);
+  @$pb.TagNumber(4)
+  set address($core.String value) => $_setString(3, value);
+  @$pb.TagNumber(4)
+  $core.bool hasAddress() => $_has(3);
+  @$pb.TagNumber(4)
+  void clearAddress() => $_clearField(4);
+
+  @$pb.TagNumber(5)
+  $core.String get destinationTag => $_getSZ(4);
+  @$pb.TagNumber(5)
+  set destinationTag($core.String value) => $_setString(4, value);
+  @$pb.TagNumber(5)
+  $core.bool hasDestinationTag() => $_has(4);
+  @$pb.TagNumber(5)
+  void clearDestinationTag() => $_clearField(5);
+}
+
+class SaveCryptoAddressResponse extends $pb.GeneratedMessage {
+  factory SaveCryptoAddressResponse({
+    SavedCryptoAddress? address,
+  }) {
+    final result = create();
+    if (address != null) result.address = address;
+    return result;
+  }
+
+  SaveCryptoAddressResponse._();
+
+  factory SaveCryptoAddressResponse.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromBuffer(data, registry);
+  factory SaveCryptoAddressResponse.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'SaveCryptoAddressResponse',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'pb'),
+      createEmptyInstance: create)
+    ..aOM<SavedCryptoAddress>(1, _omitFieldNames ? '' : 'address',
+        subBuilder: SavedCryptoAddress.create)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  SaveCryptoAddressResponse clone() =>
+      SaveCryptoAddressResponse()..mergeFromMessage(this);
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  SaveCryptoAddressResponse copyWith(
+          void Function(SaveCryptoAddressResponse) updates) =>
+      super.copyWith((message) => updates(message as SaveCryptoAddressResponse))
+          as SaveCryptoAddressResponse;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  static SaveCryptoAddressResponse create() => SaveCryptoAddressResponse._();
+  @$core.override
+  SaveCryptoAddressResponse createEmptyInstance() => create();
+  static $pb.PbList<SaveCryptoAddressResponse> createRepeated() =>
+      $pb.PbList<SaveCryptoAddressResponse>();
+  @$core.pragma('dart2js:noInline')
+  static SaveCryptoAddressResponse getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<SaveCryptoAddressResponse>(create);
+  static SaveCryptoAddressResponse? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  SavedCryptoAddress get address => $_getN(0);
+  @$pb.TagNumber(1)
+  set address(SavedCryptoAddress value) => $_setField(1, value);
+  @$pb.TagNumber(1)
+  $core.bool hasAddress() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearAddress() => $_clearField(1);
+  @$pb.TagNumber(1)
+  SavedCryptoAddress ensureAddress() => $_ensure(0);
+}
+
+class GetSavedCryptoAddressesRequest extends $pb.GeneratedMessage {
+  factory GetSavedCryptoAddressesRequest({
+    $core.String? currency,
+    $core.String? network,
+  }) {
+    final result = create();
+    if (currency != null) result.currency = currency;
+    if (network != null) result.network = network;
+    return result;
+  }
+
+  GetSavedCryptoAddressesRequest._();
+
+  factory GetSavedCryptoAddressesRequest.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromBuffer(data, registry);
+  factory GetSavedCryptoAddressesRequest.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'GetSavedCryptoAddressesRequest',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'pb'),
+      createEmptyInstance: create)
+    ..aOS(1, _omitFieldNames ? '' : 'currency')
+    ..aOS(2, _omitFieldNames ? '' : 'network')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  GetSavedCryptoAddressesRequest clone() =>
+      GetSavedCryptoAddressesRequest()..mergeFromMessage(this);
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  GetSavedCryptoAddressesRequest copyWith(
+          void Function(GetSavedCryptoAddressesRequest) updates) =>
+      super.copyWith(
+              (message) => updates(message as GetSavedCryptoAddressesRequest))
+          as GetSavedCryptoAddressesRequest;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  static GetSavedCryptoAddressesRequest create() =>
+      GetSavedCryptoAddressesRequest._();
+  @$core.override
+  GetSavedCryptoAddressesRequest createEmptyInstance() => create();
+  static $pb.PbList<GetSavedCryptoAddressesRequest> createRepeated() =>
+      $pb.PbList<GetSavedCryptoAddressesRequest>();
+  @$core.pragma('dart2js:noInline')
+  static GetSavedCryptoAddressesRequest getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<GetSavedCryptoAddressesRequest>(create);
+  static GetSavedCryptoAddressesRequest? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.String get currency => $_getSZ(0);
+  @$pb.TagNumber(1)
+  set currency($core.String value) => $_setString(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasCurrency() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearCurrency() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $core.String get network => $_getSZ(1);
+  @$pb.TagNumber(2)
+  set network($core.String value) => $_setString(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasNetwork() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearNetwork() => $_clearField(2);
+}
+
+class GetSavedCryptoAddressesResponse extends $pb.GeneratedMessage {
+  factory GetSavedCryptoAddressesResponse({
+    $core.Iterable<SavedCryptoAddress>? addresses,
+  }) {
+    final result = create();
+    if (addresses != null) result.addresses.addAll(addresses);
+    return result;
+  }
+
+  GetSavedCryptoAddressesResponse._();
+
+  factory GetSavedCryptoAddressesResponse.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromBuffer(data, registry);
+  factory GetSavedCryptoAddressesResponse.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'GetSavedCryptoAddressesResponse',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'pb'),
+      createEmptyInstance: create)
+    ..pc<SavedCryptoAddress>(
+        1, _omitFieldNames ? '' : 'addresses', $pb.PbFieldType.PM,
+        subBuilder: SavedCryptoAddress.create)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  GetSavedCryptoAddressesResponse clone() =>
+      GetSavedCryptoAddressesResponse()..mergeFromMessage(this);
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  GetSavedCryptoAddressesResponse copyWith(
+          void Function(GetSavedCryptoAddressesResponse) updates) =>
+      super.copyWith(
+              (message) => updates(message as GetSavedCryptoAddressesResponse))
+          as GetSavedCryptoAddressesResponse;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  static GetSavedCryptoAddressesResponse create() =>
+      GetSavedCryptoAddressesResponse._();
+  @$core.override
+  GetSavedCryptoAddressesResponse createEmptyInstance() => create();
+  static $pb.PbList<GetSavedCryptoAddressesResponse> createRepeated() =>
+      $pb.PbList<GetSavedCryptoAddressesResponse>();
+  @$core.pragma('dart2js:noInline')
+  static GetSavedCryptoAddressesResponse getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<GetSavedCryptoAddressesResponse>(
+          create);
+  static GetSavedCryptoAddressesResponse? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $pb.PbList<SavedCryptoAddress> get addresses => $_getList(0);
+}
+
+class DeleteSavedCryptoAddressRequest extends $pb.GeneratedMessage {
+  factory DeleteSavedCryptoAddressRequest({
+    $core.String? id,
+  }) {
+    final result = create();
+    if (id != null) result.id = id;
+    return result;
+  }
+
+  DeleteSavedCryptoAddressRequest._();
+
+  factory DeleteSavedCryptoAddressRequest.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromBuffer(data, registry);
+  factory DeleteSavedCryptoAddressRequest.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'DeleteSavedCryptoAddressRequest',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'pb'),
+      createEmptyInstance: create)
+    ..aOS(1, _omitFieldNames ? '' : 'id')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  DeleteSavedCryptoAddressRequest clone() =>
+      DeleteSavedCryptoAddressRequest()..mergeFromMessage(this);
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  DeleteSavedCryptoAddressRequest copyWith(
+          void Function(DeleteSavedCryptoAddressRequest) updates) =>
+      super.copyWith(
+              (message) => updates(message as DeleteSavedCryptoAddressRequest))
+          as DeleteSavedCryptoAddressRequest;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  static DeleteSavedCryptoAddressRequest create() =>
+      DeleteSavedCryptoAddressRequest._();
+  @$core.override
+  DeleteSavedCryptoAddressRequest createEmptyInstance() => create();
+  static $pb.PbList<DeleteSavedCryptoAddressRequest> createRepeated() =>
+      $pb.PbList<DeleteSavedCryptoAddressRequest>();
+  @$core.pragma('dart2js:noInline')
+  static DeleteSavedCryptoAddressRequest getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<DeleteSavedCryptoAddressRequest>(
+          create);
+  static DeleteSavedCryptoAddressRequest? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.String get id => $_getSZ(0);
+  @$pb.TagNumber(1)
+  set id($core.String value) => $_setString(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasId() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearId() => $_clearField(1);
+}
+
+class DeleteSavedCryptoAddressResponse extends $pb.GeneratedMessage {
+  factory DeleteSavedCryptoAddressResponse({
+    $core.bool? success,
+  }) {
+    final result = create();
+    if (success != null) result.success = success;
+    return result;
+  }
+
+  DeleteSavedCryptoAddressResponse._();
+
+  factory DeleteSavedCryptoAddressResponse.fromBuffer(
+          $core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromBuffer(data, registry);
+  factory DeleteSavedCryptoAddressResponse.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'DeleteSavedCryptoAddressResponse',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'pb'),
+      createEmptyInstance: create)
+    ..aOB(1, _omitFieldNames ? '' : 'success')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  DeleteSavedCryptoAddressResponse clone() =>
+      DeleteSavedCryptoAddressResponse()..mergeFromMessage(this);
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  DeleteSavedCryptoAddressResponse copyWith(
+          void Function(DeleteSavedCryptoAddressResponse) updates) =>
+      super.copyWith(
+              (message) => updates(message as DeleteSavedCryptoAddressResponse))
+          as DeleteSavedCryptoAddressResponse;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  static DeleteSavedCryptoAddressResponse create() =>
+      DeleteSavedCryptoAddressResponse._();
+  @$core.override
+  DeleteSavedCryptoAddressResponse createEmptyInstance() => create();
+  static $pb.PbList<DeleteSavedCryptoAddressResponse> createRepeated() =>
+      $pb.PbList<DeleteSavedCryptoAddressResponse>();
+  @$core.pragma('dart2js:noInline')
+  static DeleteSavedCryptoAddressResponse getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<DeleteSavedCryptoAddressResponse>(
+          create);
+  static DeleteSavedCryptoAddressResponse? _defaultInstance;
 
   @$pb.TagNumber(1)
   $core.bool get success => $_getBF(0);
@@ -21337,8 +21916,10 @@ class WithdrawRequest extends $pb.GeneratedMessage {
   void clearRecipientUsername() => $_clearField(13);
 
   /// Send-with-auto-buy consent: buy the shortfall from naira under this send's
-  /// PIN when the held balance is short. Honoured only when the server feature
-  /// (crypto.sendfund.*) is on for the user.
+  /// PIN when the held balance is short. Set only after the app has shown the
+  /// user the funding cost. Honoured only when the server feature
+  /// (crypto.sendfund.*) is on for the user. (Generated Dart hand-synced — the
+  /// repo's .proto drifts behind the committed Dart; see app-proto-drift note.)
   @$pb.TagNumber(14)
   $core.bool get autoFund => $_getBF(13);
   @$pb.TagNumber(14)
@@ -21590,7 +22171,8 @@ class GetCryptoWithdrawalStatusResponse extends $pb.GeneratedMessage {
     if (buyCostMinor != null) result.buyCostMinor = buyCostMinor;
     if (marginMinor != null) result.marginMinor = marginMinor;
     if (boughtMinor != null) result.boughtMinor = boughtMinor;
-    if (heldFromBalanceMinor != null) result.heldFromBalanceMinor = heldFromBalanceMinor;
+    if (heldFromBalanceMinor != null)
+      result.heldFromBalanceMinor = heldFromBalanceMinor;
     if (buyRateDecimal != null) result.buyRateDecimal = buyRateDecimal;
     return result;
   }
@@ -21848,6 +22430,8 @@ class GetCryptoWithdrawalStatusResponse extends $pb.GeneratedMessage {
   @$pb.TagNumber(20)
   void clearSenderUserId() => $_clearField(20);
 
+  /// Send-with-Auto-Buy receipt enrichment (fields 21-29). Set ONLY when the
+  /// polled transaction_id resolves to a send-autobuy intent; purely additive.
   @$pb.TagNumber(21)
   $core.bool get isSendAutobuy => $_getBF(20);
   @$pb.TagNumber(21)

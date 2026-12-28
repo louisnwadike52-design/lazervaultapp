@@ -649,6 +649,51 @@ message DeletePriceAlertResponse {
 }
 
 // ============================================================================
+// SAVED SEND ADDRESSES (user address book for the crypto send flow)
+// ============================================================================
+
+message SavedCryptoAddress {
+  string id = 1;
+  string label = 2;
+  string currency = 3;
+  string network = 4;
+  string address = 5;
+  string destination_tag = 6;
+  int32 use_count = 7;
+  google.protobuf.Timestamp last_used_at = 8;
+  google.protobuf.Timestamp created_at = 9;
+}
+
+message SaveCryptoAddressRequest {
+  string label = 1;
+  string currency = 2;
+  string network = 3;
+  string address = 4;
+  string destination_tag = 5;
+}
+
+message SaveCryptoAddressResponse {
+  SavedCryptoAddress address = 1;
+}
+
+message GetSavedCryptoAddressesRequest {
+  string currency = 1;
+  string network = 2;
+}
+
+message GetSavedCryptoAddressesResponse {
+  repeated SavedCryptoAddress addresses = 1;
+}
+
+message DeleteSavedCryptoAddressRequest {
+  string id = 1;
+}
+
+message DeleteSavedCryptoAddressResponse {
+  bool success = 1;
+}
+
+// ============================================================================
 // FEE TIERS (admin)
 // ============================================================================
 
@@ -2648,6 +2693,11 @@ service CryptoService {
   rpc CreatePriceAlert(CreatePriceAlertRequest) returns (CreatePriceAlertResponse);
   rpc GetPriceAlerts(GetPriceAlertsRequest) returns (GetPriceAlertsResponse);
   rpc DeletePriceAlert(DeletePriceAlertRequest) returns (DeletePriceAlertResponse);
+
+  // Saved send addresses (user address book for the crypto send flow)
+  rpc SaveCryptoAddress(SaveCryptoAddressRequest) returns (SaveCryptoAddressResponse);
+  rpc GetSavedCryptoAddresses(GetSavedCryptoAddressesRequest) returns (GetSavedCryptoAddressesResponse);
+  rpc DeleteSavedCryptoAddress(DeleteSavedCryptoAddressRequest) returns (DeleteSavedCryptoAddressResponse);
 
   // Admin RPCs (require admin role in metadata)
   rpc GetPlatformCryptoPortfolio(GetPlatformCryptoPortfolioRequest) returns (GetPlatformCryptoPortfolioResponse);

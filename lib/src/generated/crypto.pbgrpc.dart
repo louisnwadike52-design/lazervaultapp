@@ -265,6 +265,32 @@ class CryptoServiceClient extends $grpc.Client {
     return $createUnaryCall(_$deletePriceAlert, request, options: options);
   }
 
+  /// Saved send addresses (user address book for the crypto send flow)
+  $grpc.ResponseFuture<$0.SaveCryptoAddressResponse> saveCryptoAddress(
+    $0.SaveCryptoAddressRequest request, {
+    $grpc.CallOptions? options,
+  }) {
+    return $createUnaryCall(_$saveCryptoAddress, request, options: options);
+  }
+
+  $grpc.ResponseFuture<$0.GetSavedCryptoAddressesResponse>
+      getSavedCryptoAddresses(
+    $0.GetSavedCryptoAddressesRequest request, {
+    $grpc.CallOptions? options,
+  }) {
+    return $createUnaryCall(_$getSavedCryptoAddresses, request,
+        options: options);
+  }
+
+  $grpc.ResponseFuture<$0.DeleteSavedCryptoAddressResponse>
+      deleteSavedCryptoAddress(
+    $0.DeleteSavedCryptoAddressRequest request, {
+    $grpc.CallOptions? options,
+  }) {
+    return $createUnaryCall(_$deleteSavedCryptoAddress, request,
+        options: options);
+  }
+
   /// Admin RPCs (require admin role in metadata)
   $grpc.ResponseFuture<$0.GetPlatformCryptoPortfolioResponse>
       getPlatformCryptoPortfolio(
@@ -1281,6 +1307,23 @@ class CryptoServiceClient extends $grpc.Client {
       '/pb.CryptoService/DeletePriceAlert',
       ($0.DeletePriceAlertRequest value) => value.writeToBuffer(),
       $0.DeletePriceAlertResponse.fromBuffer);
+  static final _$saveCryptoAddress = $grpc.ClientMethod<
+          $0.SaveCryptoAddressRequest, $0.SaveCryptoAddressResponse>(
+      '/pb.CryptoService/SaveCryptoAddress',
+      ($0.SaveCryptoAddressRequest value) => value.writeToBuffer(),
+      $0.SaveCryptoAddressResponse.fromBuffer);
+  static final _$getSavedCryptoAddresses = $grpc.ClientMethod<
+          $0.GetSavedCryptoAddressesRequest,
+          $0.GetSavedCryptoAddressesResponse>(
+      '/pb.CryptoService/GetSavedCryptoAddresses',
+      ($0.GetSavedCryptoAddressesRequest value) => value.writeToBuffer(),
+      $0.GetSavedCryptoAddressesResponse.fromBuffer);
+  static final _$deleteSavedCryptoAddress = $grpc.ClientMethod<
+          $0.DeleteSavedCryptoAddressRequest,
+          $0.DeleteSavedCryptoAddressResponse>(
+      '/pb.CryptoService/DeleteSavedCryptoAddress',
+      ($0.DeleteSavedCryptoAddressRequest value) => value.writeToBuffer(),
+      $0.DeleteSavedCryptoAddressResponse.fromBuffer);
   static final _$getPlatformCryptoPortfolio = $grpc.ClientMethod<
           $0.GetPlatformCryptoPortfolioRequest,
           $0.GetPlatformCryptoPortfolioResponse>(
@@ -2103,6 +2146,33 @@ abstract class CryptoServiceBase extends $grpc.Service {
         ($core.List<$core.int> value) =>
             $0.DeletePriceAlertRequest.fromBuffer(value),
         ($0.DeletePriceAlertResponse value) => value.writeToBuffer()));
+    $addMethod($grpc.ServiceMethod<$0.SaveCryptoAddressRequest,
+            $0.SaveCryptoAddressResponse>(
+        'SaveCryptoAddress',
+        saveCryptoAddress_Pre,
+        false,
+        false,
+        ($core.List<$core.int> value) =>
+            $0.SaveCryptoAddressRequest.fromBuffer(value),
+        ($0.SaveCryptoAddressResponse value) => value.writeToBuffer()));
+    $addMethod($grpc.ServiceMethod<$0.GetSavedCryptoAddressesRequest,
+            $0.GetSavedCryptoAddressesResponse>(
+        'GetSavedCryptoAddresses',
+        getSavedCryptoAddresses_Pre,
+        false,
+        false,
+        ($core.List<$core.int> value) =>
+            $0.GetSavedCryptoAddressesRequest.fromBuffer(value),
+        ($0.GetSavedCryptoAddressesResponse value) => value.writeToBuffer()));
+    $addMethod($grpc.ServiceMethod<$0.DeleteSavedCryptoAddressRequest,
+            $0.DeleteSavedCryptoAddressResponse>(
+        'DeleteSavedCryptoAddress',
+        deleteSavedCryptoAddress_Pre,
+        false,
+        false,
+        ($core.List<$core.int> value) =>
+            $0.DeleteSavedCryptoAddressRequest.fromBuffer(value),
+        ($0.DeleteSavedCryptoAddressResponse value) => value.writeToBuffer()));
     $addMethod($grpc.ServiceMethod<$0.GetPlatformCryptoPortfolioRequest,
             $0.GetPlatformCryptoPortfolioResponse>(
         'GetPlatformCryptoPortfolio',
@@ -3299,6 +3369,33 @@ abstract class CryptoServiceBase extends $grpc.Service {
 
   $async.Future<$0.DeletePriceAlertResponse> deletePriceAlert(
       $grpc.ServiceCall call, $0.DeletePriceAlertRequest request);
+
+  $async.Future<$0.SaveCryptoAddressResponse> saveCryptoAddress_Pre(
+      $grpc.ServiceCall $call,
+      $async.Future<$0.SaveCryptoAddressRequest> $request) async {
+    return saveCryptoAddress($call, await $request);
+  }
+
+  $async.Future<$0.SaveCryptoAddressResponse> saveCryptoAddress(
+      $grpc.ServiceCall call, $0.SaveCryptoAddressRequest request);
+
+  $async.Future<$0.GetSavedCryptoAddressesResponse> getSavedCryptoAddresses_Pre(
+      $grpc.ServiceCall $call,
+      $async.Future<$0.GetSavedCryptoAddressesRequest> $request) async {
+    return getSavedCryptoAddresses($call, await $request);
+  }
+
+  $async.Future<$0.GetSavedCryptoAddressesResponse> getSavedCryptoAddresses(
+      $grpc.ServiceCall call, $0.GetSavedCryptoAddressesRequest request);
+
+  $async.Future<$0.DeleteSavedCryptoAddressResponse>
+      deleteSavedCryptoAddress_Pre($grpc.ServiceCall $call,
+          $async.Future<$0.DeleteSavedCryptoAddressRequest> $request) async {
+    return deleteSavedCryptoAddress($call, await $request);
+  }
+
+  $async.Future<$0.DeleteSavedCryptoAddressResponse> deleteSavedCryptoAddress(
+      $grpc.ServiceCall call, $0.DeleteSavedCryptoAddressRequest request);
 
   $async.Future<$0.GetPlatformCryptoPortfolioResponse>
       getPlatformCryptoPortfolio_Pre($grpc.ServiceCall $call,

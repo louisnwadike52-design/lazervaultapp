@@ -34,6 +34,8 @@ import 'package:lazervault/src/features/crypto/presentation/view/send_crypto_rec
 import 'package:lazervault/src/features/crypto/presentation/widgets/network_picker_sheet.dart';
 import 'package:lazervault/src/features/crypto/presentation/widgets/crypto_kyc_gate.dart';
 import 'package:lazervault/src/features/crypto/presentation/widgets/asset_network_badge.dart';
+import 'package:lazervault/src/features/crypto/presentation/widgets/saved_crypto_address_sheet.dart';
+import 'package:lazervault/core/widgets/save_beneficiary_controls.dart';
 import 'package:lazervault/src/features/transaction_pin/mixins/transaction_pin_mixin.dart';
 import 'package:lazervault/src/features/transaction_pin/services/transaction_pin_service.dart';
 import 'package:lazervault/src/generated/crypto.pbgrpc.dart';
@@ -198,17 +200,18 @@ class _SendCryptoScreenState extends State<SendCryptoScreen>
   // free-text field when the asset has no configured networks.
   List<QuidaxAssetNetwork> _networks = const [];
   String? _selectedNetwork;
-
-  /// True once the user has picked a network themselves (via the picker), as
-  /// opposed to inheriting the asset's default or one inferred from a pasted
-  /// address. Drives the pre-send confirmation: we only interrupt someone to
-  /// tell them which chain we chose FOR them.
-  bool _networkChosenByUser = false;
   bool _loadingNetworks = false;
 
   // Inline validation error for the external destination address, keyed to the
   // currently-selected network. Null when the address is empty or plausible.
   String? _addressError;
+
+  // Saved-address book state. _savingAddress gates the save toggle while the
+  // RPC is in flight; _addressSaved reflects a just-saved address so the toggle
+  // reads back as done. Both reset whenever the address text changes, since a
+  // changed address is a different destination that has not been saved.
+  bool _savingAddress = false;
+  bool _addressSaved = false;
 
   // Snapshot of the last submitted send, used to build the receipt screen once
   // the cubit reports Processing / Completed.
@@ -1671,7 +1674,6 @@ class _SendCryptoScreenState extends State<SendCryptoScreen>
       _invalidateIntent();
       _networks = const [];
       _selectedNetwork = null;
-      _networkChosenByUser = false;
       _networkController.clear();
     });
     _loadNetworks();
@@ -2575,7 +2577,6 @@ class _SendCryptoScreenState extends State<SendCryptoScreen>
     if (chosen == null || !mounted) return;
     setState(() {
       _selectedNetwork = chosen;
-      _networkChosenByUser = true;
       _networkAutoDetected = false; // manual pick overrides auto-detection
     });
     // A valid address for the old chain may be invalid for the new one.
@@ -2591,8 +2592,92 @@ class _SendCryptoScreenState extends State<SendCryptoScreen>
       network: _networkValue(),
       address: _addressController.text,
     );
-    if (err != _addressError) {
-      setState(() => _addressError = err);
+    // Always rebuild on an address change: beyond the inline error, the Send
+    // CTA and the "Save this address" affordance both read the live address
+    // text, and a valid paste can leave the error unchanged (null -> null).
+    // A changed address is also a different destination, so any "saved" badge
+    // must drop — it no longer describes what is in the field.
+    setState(() {
+      _addressError = err;
+      _addressSaved = false;
+    });
+  }
+
+  /// Opens the saved-address book for the current coin+network and, when the
+  /// user picks one, fills the destination, tag and network from it.
+  Future<void> _openSavedAddressPicker() async {
+    final symbol = _selected?.cryptoSymbol ?? '';
+    if (symbol.isEmpty) return;
+    final picked = await showSavedCryptoAddressPicker(
+      context,
+      currency: symbol,
+      network: _networkValue(),
+    );
+    if (picked == null || !mounted) return;
+    _addressController.text = picked.address;
+    _destinationTagController.text = picked.destinationTag;
+    // Adopt the saved network when the asset's catalogue offers it, so the
+    // wrong-network guard lines up with the address we just filled.
+    final adoptNetwork = picked.network.isNotEmpty &&
+        _networks.any((n) => n.network == picked.network);
+    // Validate against the (possibly adopted) network and mark the field as
+    // coming from the book in one setState — _revalidateAddress clears the
+    // saved flag, so the ordering must set it last.
+    if (adoptNetwork) {
+      _selectedNetwork = picked.network;
+    }
+    final err = validateCryptoAddress(
+      network: _networkValue(),
+      address: _addressController.text,
+    );
+    setState(() {
+      _addressError = err;
+      _addressSaved = true;
+    });
+  }
+
+  /// Saves the current destination to the address book under a nickname the
+  /// user chooses. Server-side the address is format-checked against the
+  /// network and deduped, so saving the same address twice just re-labels it.
+  Future<void> _promptAndSaveAddress() async {
+    final symbol = _selected?.cryptoSymbol ?? '';
+    final address = _addressController.text.trim();
+    if (symbol.isEmpty || address.isEmpty || _addressError != null) return;
+    final label = await promptBeneficiaryNickname(
+      context,
+      accent: const Color(0xFF8B5CF6),
+      title: 'Save this address',
+      prompt: 'Give this address a name so you can pick it next time.',
+      hint: 'e.g. My Binance, Mum, Cold wallet',
+    );
+    if (label == null || !mounted) return;
+    setState(() => _savingAddress = true);
+    try {
+      await _client.saveCryptoAddress(
+        label: label,
+        currency: symbol,
+        network: _networkValue(),
+        address: address,
+        destinationTag: _destinationTagController.text.trim(),
+      );
+      if (!mounted) return;
+      setState(() {
+        _addressSaved = true;
+        _savingAddress = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _savingAddress = false);
+      final msg = e is GrpcError && (e.message ?? '').isNotEmpty
+          ? e.message!
+          : 'Could not save this address. Please try again.';
+      Get.snackbar(
+        'Not saved',
+        msg,
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: const Color(0xFFEF4444),
+        colorText: Colors.white,
+      );
     }
   }
 
@@ -2700,9 +2785,31 @@ class _SendCryptoScreenState extends State<SendCryptoScreen>
   /// Destination-address field for external sends, with inline per-network
   /// validation and a hard max-length cap.
   Widget _buildAddressField() {
+    final hasAddress = _addressController.text.trim().isNotEmpty;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        // Address-book shortcut: pick a destination the user saved before,
+        // instead of re-typing a long on-chain address.
+        Align(
+          alignment: Alignment.centerRight,
+          child: TextButton.icon(
+            onPressed: _openSavedAddressPicker,
+            style: TextButton.styleFrom(
+              padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
+              minimumSize: Size.zero,
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            ),
+            icon: Icon(Icons.bookmark_rounded,
+                size: 16.sp, color: const Color(0xFF8B5CF6)),
+            label: Text('Saved addresses',
+                style: GoogleFonts.inter(
+                    color: const Color(0xFF8B5CF6),
+                    fontSize: 12.sp,
+                    fontWeight: FontWeight.w600)),
+          ),
+        ),
+        SizedBox(height: 4.h),
         TextField(
           controller: _addressController,
           maxLength: kMaxCryptoAddressLength,
@@ -2761,7 +2868,57 @@ class _SendCryptoScreenState extends State<SendCryptoScreen>
             ],
           ),
         ],
+        // Save-this-address affordance: shown once there is a valid address to
+        // save. Reads back as "Saved" after a save (or after the user filled
+        // the field from the book), so the same address is never double-saved.
+        if (hasAddress && _addressError == null) ...[
+          SizedBox(height: 10.h),
+          _buildSaveAddressControl(),
+        ],
       ],
+    );
+  }
+
+  Widget _buildSaveAddressControl() {
+    if (_addressSaved) {
+      return Row(
+        children: [
+          Icon(Icons.check_circle_rounded,
+              size: 16.sp, color: const Color(0xFF10B981)),
+          SizedBox(width: 6.w),
+          Text('Saved to your addresses',
+              style: GoogleFonts.inter(
+                  color: const Color(0xFF10B981),
+                  fontSize: 12.sp,
+                  fontWeight: FontWeight.w600)),
+        ],
+      );
+    }
+    return InkWell(
+      onTap: _savingAddress ? null : _promptAndSaveAddress,
+      borderRadius: BorderRadius.circular(8.r),
+      child: Padding(
+        padding: EdgeInsets.symmetric(vertical: 4.h),
+        child: Row(
+          children: [
+            _savingAddress
+                ? SizedBox(
+                    width: 14.sp,
+                    height: 14.sp,
+                    child: const CircularProgressIndicator(
+                        strokeWidth: 2, color: Color(0xFF8B5CF6)),
+                  )
+                : Icon(Icons.bookmark_add_outlined,
+                    size: 16.sp, color: const Color(0xFF8B5CF6)),
+            SizedBox(width: 6.w),
+            Text('Save this address',
+                style: GoogleFonts.inter(
+                    color: const Color(0xFF8B5CF6),
+                    fontSize: 12.sp,
+                    fontWeight: FontWeight.w600)),
+          ],
+        ),
+      ),
     );
   }
 

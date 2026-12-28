@@ -9,6 +9,7 @@ import '../../generated/crypto.pbgrpc.dart';
 // is identical — the zero-behaviour-change split root CLAUDE.md §4 names for
 // Dart. An extension in a separate library could not reach either field.
 part 'crypto_grpc_client_deposit_routing.dart';
+part 'crypto_grpc_client_saved_addresses.dart';
 
 /// Wrapper class for Crypto gRPC client
 /// This provides a clean interface to interact with the crypto-microservice

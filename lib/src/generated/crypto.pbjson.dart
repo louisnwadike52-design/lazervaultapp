@@ -779,6 +779,7 @@ const CryptoTransaction$json = {
     {'1': 'fee', '3': 10, '4': 1, '5': 1, '10': 'fee'},
     {'1': 'exchange_rate', '3': 11, '4': 1, '5': 1, '10': 'exchangeRate'},
     {'1': 'reference', '3': 12, '4': 1, '5': 9, '10': 'reference'},
+    {'1': 'is_send_topup', '3': 13, '4': 1, '5': 8, '10': 'isSendTopup'},
   ],
 };
 
@@ -790,7 +791,8 @@ final $typed_data.Uint8List cryptoTransactionDescriptor = $convert.base64Decode(
     'lmaWF0VmFsdWUSIwoNZmlhdF9jdXJyZW5jeRgHIAEoCVIMZmlhdEN1cnJlbmN5EjgKCXRpbWVz'
     'dGFtcBgIIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBSCXRpbWVzdGFtcBIWCgZzdG'
     'F0dXMYCSABKAlSBnN0YXR1cxIQCgNmZWUYCiABKAFSA2ZlZRIjCg1leGNoYW5nZV9yYXRlGAsg'
-    'ASgBUgxleGNoYW5nZVJhdGUSHAoJcmVmZXJlbmNlGAwgASgJUglyZWZlcmVuY2U=');
+    'ASgBUgxleGNoYW5nZVJhdGUSHAoJcmVmZXJlbmNlGAwgASgJUglyZWZlcmVuY2USIgoNaXNfc2'
+    'VuZF90b3B1cBgNIAEoCFILaXNTZW5kVG9wdXA=');
 
 @$core.Deprecated('Use getCryptoTransactionsResponseDescriptor instead')
 const GetCryptoTransactionsResponse$json = {
@@ -1963,6 +1965,148 @@ const DeletePriceAlertResponse$json = {
 final $typed_data.Uint8List deletePriceAlertResponseDescriptor =
     $convert.base64Decode(
         'ChhEZWxldGVQcmljZUFsZXJ0UmVzcG9uc2USGAoHc3VjY2VzcxgBIAEoCFIHc3VjY2Vzcw==');
+
+@$core.Deprecated('Use savedCryptoAddressDescriptor instead')
+const SavedCryptoAddress$json = {
+  '1': 'SavedCryptoAddress',
+  '2': [
+    {'1': 'id', '3': 1, '4': 1, '5': 9, '10': 'id'},
+    {'1': 'label', '3': 2, '4': 1, '5': 9, '10': 'label'},
+    {'1': 'currency', '3': 3, '4': 1, '5': 9, '10': 'currency'},
+    {'1': 'network', '3': 4, '4': 1, '5': 9, '10': 'network'},
+    {'1': 'address', '3': 5, '4': 1, '5': 9, '10': 'address'},
+    {'1': 'destination_tag', '3': 6, '4': 1, '5': 9, '10': 'destinationTag'},
+    {'1': 'use_count', '3': 7, '4': 1, '5': 5, '10': 'useCount'},
+    {
+      '1': 'last_used_at',
+      '3': 8,
+      '4': 1,
+      '5': 11,
+      '6': '.google.protobuf.Timestamp',
+      '10': 'lastUsedAt'
+    },
+    {
+      '1': 'created_at',
+      '3': 9,
+      '4': 1,
+      '5': 11,
+      '6': '.google.protobuf.Timestamp',
+      '10': 'createdAt'
+    },
+  ],
+};
+
+/// Descriptor for `SavedCryptoAddress`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List savedCryptoAddressDescriptor = $convert.base64Decode(
+    'ChJTYXZlZENyeXB0b0FkZHJlc3MSDgoCaWQYASABKAlSAmlkEhQKBWxhYmVsGAIgASgJUgVsYW'
+    'JlbBIaCghjdXJyZW5jeRgDIAEoCVIIY3VycmVuY3kSGAoHbmV0d29yaxgEIAEoCVIHbmV0d29y'
+    'axIYCgdhZGRyZXNzGAUgASgJUgdhZGRyZXNzEicKD2Rlc3RpbmF0aW9uX3RhZxgGIAEoCVIOZG'
+    'VzdGluYXRpb25UYWcSGwoJdXNlX2NvdW50GAcgASgFUgh1c2VDb3VudBI8CgxsYXN0X3VzZWRf'
+    'YXQYCCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wUgpsYXN0VXNlZEF0EjkKCmNyZW'
+    'F0ZWRfYXQYCSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wUgljcmVhdGVkQXQ=');
+
+@$core.Deprecated('Use saveCryptoAddressRequestDescriptor instead')
+const SaveCryptoAddressRequest$json = {
+  '1': 'SaveCryptoAddressRequest',
+  '2': [
+    {'1': 'label', '3': 1, '4': 1, '5': 9, '10': 'label'},
+    {'1': 'currency', '3': 2, '4': 1, '5': 9, '10': 'currency'},
+    {'1': 'network', '3': 3, '4': 1, '5': 9, '10': 'network'},
+    {'1': 'address', '3': 4, '4': 1, '5': 9, '10': 'address'},
+    {'1': 'destination_tag', '3': 5, '4': 1, '5': 9, '10': 'destinationTag'},
+  ],
+};
+
+/// Descriptor for `SaveCryptoAddressRequest`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List saveCryptoAddressRequestDescriptor = $convert.base64Decode(
+    'ChhTYXZlQ3J5cHRvQWRkcmVzc1JlcXVlc3QSFAoFbGFiZWwYASABKAlSBWxhYmVsEhoKCGN1cn'
+    'JlbmN5GAIgASgJUghjdXJyZW5jeRIYCgduZXR3b3JrGAMgASgJUgduZXR3b3JrEhgKB2FkZHJl'
+    'c3MYBCABKAlSB2FkZHJlc3MSJwoPZGVzdGluYXRpb25fdGFnGAUgASgJUg5kZXN0aW5hdGlvbl'
+    'RhZw==');
+
+@$core.Deprecated('Use saveCryptoAddressResponseDescriptor instead')
+const SaveCryptoAddressResponse$json = {
+  '1': 'SaveCryptoAddressResponse',
+  '2': [
+    {
+      '1': 'address',
+      '3': 1,
+      '4': 1,
+      '5': 11,
+      '6': '.pb.SavedCryptoAddress',
+      '10': 'address'
+    },
+  ],
+};
+
+/// Descriptor for `SaveCryptoAddressResponse`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List saveCryptoAddressResponseDescriptor =
+    $convert.base64Decode(
+        'ChlTYXZlQ3J5cHRvQWRkcmVzc1Jlc3BvbnNlEjAKB2FkZHJlc3MYASABKAsyFi5wYi5TYXZlZE'
+        'NyeXB0b0FkZHJlc3NSB2FkZHJlc3M=');
+
+@$core.Deprecated('Use getSavedCryptoAddressesRequestDescriptor instead')
+const GetSavedCryptoAddressesRequest$json = {
+  '1': 'GetSavedCryptoAddressesRequest',
+  '2': [
+    {'1': 'currency', '3': 1, '4': 1, '5': 9, '10': 'currency'},
+    {'1': 'network', '3': 2, '4': 1, '5': 9, '10': 'network'},
+  ],
+};
+
+/// Descriptor for `GetSavedCryptoAddressesRequest`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List getSavedCryptoAddressesRequestDescriptor =
+    $convert.base64Decode(
+        'Ch5HZXRTYXZlZENyeXB0b0FkZHJlc3Nlc1JlcXVlc3QSGgoIY3VycmVuY3kYASABKAlSCGN1cn'
+        'JlbmN5EhgKB25ldHdvcmsYAiABKAlSB25ldHdvcms=');
+
+@$core.Deprecated('Use getSavedCryptoAddressesResponseDescriptor instead')
+const GetSavedCryptoAddressesResponse$json = {
+  '1': 'GetSavedCryptoAddressesResponse',
+  '2': [
+    {
+      '1': 'addresses',
+      '3': 1,
+      '4': 3,
+      '5': 11,
+      '6': '.pb.SavedCryptoAddress',
+      '10': 'addresses'
+    },
+  ],
+};
+
+/// Descriptor for `GetSavedCryptoAddressesResponse`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List getSavedCryptoAddressesResponseDescriptor =
+    $convert.base64Decode(
+        'Ch9HZXRTYXZlZENyeXB0b0FkZHJlc3Nlc1Jlc3BvbnNlEjQKCWFkZHJlc3NlcxgBIAMoCzIWLn'
+        'BiLlNhdmVkQ3J5cHRvQWRkcmVzc1IJYWRkcmVzc2Vz');
+
+@$core.Deprecated('Use deleteSavedCryptoAddressRequestDescriptor instead')
+const DeleteSavedCryptoAddressRequest$json = {
+  '1': 'DeleteSavedCryptoAddressRequest',
+  '2': [
+    {'1': 'id', '3': 1, '4': 1, '5': 9, '10': 'id'},
+  ],
+};
+
+/// Descriptor for `DeleteSavedCryptoAddressRequest`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List deleteSavedCryptoAddressRequestDescriptor =
+    $convert.base64Decode(
+        'Ch9EZWxldGVTYXZlZENyeXB0b0FkZHJlc3NSZXF1ZXN0Eg4KAmlkGAEgASgJUgJpZA==');
+
+@$core.Deprecated('Use deleteSavedCryptoAddressResponseDescriptor instead')
+const DeleteSavedCryptoAddressResponse$json = {
+  '1': 'DeleteSavedCryptoAddressResponse',
+  '2': [
+    {'1': 'success', '3': 1, '4': 1, '5': 8, '10': 'success'},
+  ],
+};
+
+/// Descriptor for `DeleteSavedCryptoAddressResponse`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List deleteSavedCryptoAddressResponseDescriptor =
+    $convert.base64Decode(
+        'CiBEZWxldGVTYXZlZENyeXB0b0FkZHJlc3NSZXNwb25zZRIYCgdzdWNjZXNzGAEgASgIUgdzdW'
+        'NjZXNz');
 
 @$core.Deprecated('Use feeTierDescriptor instead')
 const FeeTier$json = {
@@ -5219,6 +5363,7 @@ const WithdrawRequest$json = {
       '5': 9,
       '10': 'recipientUsername'
     },
+    {'1': 'auto_fund', '3': 14, '4': 1, '5': 8, '10': 'autoFund'},
   ],
 };
 
@@ -5233,7 +5378,7 @@ final $typed_data.Uint8List withdrawRequestDescriptor = $convert.base64Decode(
     'bGllbnRfaW50ZW50X2lkGAogASgJUg5jbGllbnRJbnRlbnRJZBInCg90cmFuc2FjdGlvbl9waW'
     '4YCyABKAlSDnRyYW5zYWN0aW9uUGluEioKEXJlY2lwaWVudF91c2VyX2lkGAwgASgJUg9yZWNp'
     'cGllbnRVc2VySWQSLQoScmVjaXBpZW50X3VzZXJuYW1lGA0gASgJUhFyZWNpcGllbnRVc2Vybm'
-    'FtZQ==');
+    'FtZRIbCglhdXRvX2Z1bmQYDiABKAhSCGF1dG9GdW5k');
 
 @$core.Deprecated('Use withdrawResponseDescriptor instead')
 const WithdrawResponse$json = {
@@ -5317,6 +5462,27 @@ const GetCryptoWithdrawalStatusResponse$json = {
       '10': 'recipientUsername'
     },
     {'1': 'sender_user_id', '3': 20, '4': 1, '5': 9, '10': 'senderUserId'},
+    {'1': 'is_send_autobuy', '3': 21, '4': 1, '5': 8, '10': 'isSendAutobuy'},
+    {'1': 'sab_sub_status', '3': 22, '4': 1, '5': 9, '10': 'sabSubStatus'},
+    {'1': 'fiat_currency', '3': 23, '4': 1, '5': 9, '10': 'fiatCurrency'},
+    {
+      '1': 'fiat_reserved_minor',
+      '3': 24,
+      '4': 1,
+      '5': 3,
+      '10': 'fiatReservedMinor'
+    },
+    {'1': 'buy_cost_minor', '3': 25, '4': 1, '5': 3, '10': 'buyCostMinor'},
+    {'1': 'margin_minor', '3': 26, '4': 1, '5': 3, '10': 'marginMinor'},
+    {'1': 'bought_minor', '3': 27, '4': 1, '5': 3, '10': 'boughtMinor'},
+    {
+      '1': 'held_from_balance_minor',
+      '3': 28,
+      '4': 1,
+      '5': 3,
+      '10': 'heldFromBalanceMinor'
+    },
+    {'1': 'buy_rate_decimal', '3': 29, '4': 1, '5': 9, '10': 'buyRateDecimal'},
   ],
 };
 
@@ -5334,7 +5500,14 @@ final $typed_data.Uint8List getCryptoWithdrawalStatusResponseDescriptor = $conve
     '8gASgJUgZkb25lQXQSKQoQdHJhbnNhY3Rpb25fbm90ZRgQIAEoCVIPdHJhbnNhY3Rpb25Ob3Rl'
     'EhwKCW5hcnJhdGlvbhgRIAEoCVIJbmFycmF0aW9uEioKEXJlY2lwaWVudF91c2VyX2lkGBIgAS'
     'gJUg9yZWNpcGllbnRVc2VySWQSLQoScmVjaXBpZW50X3VzZXJuYW1lGBMgASgJUhFyZWNpcGll'
-    'bnRVc2VybmFtZRIkCg5zZW5kZXJfdXNlcl9pZBgUIAEoCVIMc2VuZGVyVXNlcklk');
+    'bnRVc2VybmFtZRIkCg5zZW5kZXJfdXNlcl9pZBgUIAEoCVIMc2VuZGVyVXNlcklkEiYKD2lzX3'
+    'NlbmRfYXV0b2J1eRgVIAEoCFINaXNTZW5kQXV0b2J1eRIkCg5zYWJfc3ViX3N0YXR1cxgWIAEo'
+    'CVIMc2FiU3ViU3RhdHVzEiMKDWZpYXRfY3VycmVuY3kYFyABKAlSDGZpYXRDdXJyZW5jeRIuCh'
+    'NmaWF0X3Jlc2VydmVkX21pbm9yGBggASgDUhFmaWF0UmVzZXJ2ZWRNaW5vchIkCg5idXlfY29z'
+    'dF9taW5vchgZIAEoA1IMYnV5Q29zdE1pbm9yEiEKDG1hcmdpbl9taW5vchgaIAEoA1ILbWFyZ2'
+    'luTWlub3ISIQoMYm91Z2h0X21pbm9yGBsgASgDUgtib3VnaHRNaW5vchI1ChdoZWxkX2Zyb21f'
+    'YmFsYW5jZV9taW5vchgcIAEoA1IUaGVsZEZyb21CYWxhbmNlTWlub3ISKAoQYnV5X3JhdGVfZG'
+    'VjaW1hbBgdIAEoCVIOYnV5UmF0ZURlY2ltYWw=');
 
 @$core.Deprecated('Use getUserCryptoWithdrawalsRequestDescriptor instead')
 const GetUserCryptoWithdrawalsRequest$json = {
