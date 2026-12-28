@@ -154,16 +154,33 @@ class _NavItem extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
+            // Selected item: a raised circular icon with a CURVED-BOTTOM
+            // highlight (echoing the old curved nav), drawn entirely INSIDE the
+            // bar so it never protrudes over the chat composer — the reason the
+            // old floating/notched bar was removed.
             AnimatedContainer(
-              duration: const Duration(milliseconds: 200),
+              duration: const Duration(milliseconds: 220),
               curve: Curves.easeOut,
-              padding:
-                  const EdgeInsets.symmetric(horizontal: 18, vertical: 4),
+              width: selected ? 46 : 40,
+              height: 34,
+              alignment: Alignment.center,
               decoration: BoxDecoration(
                 color: selected
-                    ? selectedColor.withValues(alpha: 0.14)
+                    ? selectedColor.withValues(alpha: 0.16)
                     : Colors.transparent,
-                borderRadius: BorderRadius.circular(16),
+                // Gently curved top, strongly curved bottom = the "curved
+                // bottom on the selected item" look.
+                borderRadius: const BorderRadius.only(
+                  topLeft: Radius.circular(12),
+                  topRight: Radius.circular(12),
+                  bottomLeft: Radius.circular(26),
+                  bottomRight: Radius.circular(26),
+                ),
+                border: selected
+                    ? Border.all(
+                        color: selectedColor.withValues(alpha: 0.45),
+                        width: 1)
+                    : null,
               ),
               child: Icon(
                 icon,
