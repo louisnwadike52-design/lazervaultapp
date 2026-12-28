@@ -97,9 +97,17 @@ class _SendAutobuyBreakdownState extends State<SendAutobuyBreakdown> {
         : _indicativeCost;
     final marginNaira = q != null ? q.spreadMinorUnits / 100.0 : 0.0;
     final total = buyCost + marginNaira;
-    final rate = q != null
+    final rawRate = q != null
         ? (double.tryParse(q.quotedPrice) ?? widget.indicativeUnitPrice)
         : widget.indicativeUnitPrice;
+    // The quote sometimes returns a 0 quoted_price while carrying a real
+    // from_amount, which showed a bogus "Rate 0.00". Derive the rate from the
+    // actual buy cost so it is always consistent with the figures shown.
+    final rate = rawRate > 0
+        ? rawRate
+        : (widget.shortfallCoin > 0 && buyCost > 0
+            ? buyCost / widget.shortfallCoin
+            : 0.0);
 
     return Container(
       margin: const EdgeInsets.only(top: 8, bottom: 4),
@@ -132,10 +140,13 @@ class _SendAutobuyBreakdownState extends State<SendAutobuyBreakdown> {
           if (_loading)
             const Padding(
               padding: EdgeInsets.symmetric(vertical: 8),
-              child: SizedBox(
-                height: 14,
-                width: 14,
-                child: CircularProgressIndicator(strokeWidth: 2, color: Colors.amber),
+              child: Center(
+                child: SizedBox(
+                  height: 16,
+                  width: 16,
+                  child: CircularProgressIndicator(
+                      strokeWidth: 2, color: Colors.amber),
+                ),
               ),
             )
           else ...[
@@ -147,8 +158,8 @@ class _SendAutobuyBreakdownState extends State<SendAutobuyBreakdown> {
           ],
           const SizedBox(height: 6),
           Text(
-            'Approximate — the exact cost is set when the top-up runs, and a small '
-            'buffer covers any price change. One PIN confirms both the buy and the send.',
+            'Approximate. The exact cost is set when the top-up runs, and a '
+            'small buffer covers any price change.',
             style: TextStyle(color: Colors.white.withValues(alpha: 0.5), fontSize: 11),
           ),
         ],
