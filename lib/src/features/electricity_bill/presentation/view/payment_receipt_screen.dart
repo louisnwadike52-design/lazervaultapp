@@ -519,12 +519,12 @@ class _PaymentReceiptScreenState extends State<PaymentReceiptScreen>
                     SizedBox(height: 16.h),
                     if (payment.hasToken) _buildTokenCard(),
                     if (payment.hasToken) SizedBox(height: 14.h),
-                    // Prepaid + no token yet: explicit "we'll show it here"
-                    // card. Covers both async-pending and the case where the
-                    // backend marks status=completed before the provider
-                    // delivers the token via webhook/SMS.
+                    // Prepaid with no token: our prepaid meters are credited
+                    // automatically (units loaded straight to the meter), so
+                    // there is no manual token. Explain that instead of leaving
+                    // the customer waiting on a "token pending" that never lands.
                     if (!payment.hasToken && payment.isPrepaid) ...[
-                      _buildPendingTokenCard(),
+                      _buildPrepaidAutoRechargeCard(),
                       SizedBox(height: 14.h),
                     ],
                     _buildTransactionDetails(),
@@ -569,10 +569,8 @@ class _PaymentReceiptScreenState extends State<PaymentReceiptScreen>
     if (payment.isReversed) return 'Payment Reversed';
     if (payment.isRefundFailed) return 'Refund Failed';
     if (payment.isCompleted && payment.hasToken) return 'Payment Successful!';
-    // Completed-but-token-not-yet — surfaces the in-flight state honestly
-    // for prepaid users (the SMS / webhook may still be 1-2 min away even
-    // though our row says completed).
-    if (payment.isCompleted && payment.isPrepaid) return 'Token Pending';
+    // Prepaid meters are credited automatically (no manual token), so a
+    // completed prepaid payment is simply successful, not "token pending".
     if (payment.isCompleted) return 'Payment Successful!';
     // pending / processing / awaitingWebhook
     return 'Payment Submitted';
@@ -594,12 +592,14 @@ class _PaymentReceiptScreenState extends State<PaymentReceiptScreen>
           ? 'Your electricity token is below'
           : 'Your payment has been processed';
     }
-    // Prepaid with no token — be explicit regardless of whether the row is
-    // pending/processing/completed. Backend can flip `completed` before the
-    // provider's SMS lands, and the user needs to know the token will
-    // appear here when it arrives.
+    // Prepaid with no token: our prepaid meters are credited automatically, so
+    // there is no manual token to wait for. A completed payment is done; a
+    // pending one is still confirming. The auto-recharge card below carries the
+    // full explanation.
     if (payment.isPrepaid) {
-      return 'Your token is on the way. It will appear on this receipt as soon as your provider sends it, usually within a few minutes, and also by SMS.';
+      return payment.isCompleted
+          ? 'Your prepaid meter has been credited automatically.'
+          : 'Waiting for confirmation from the provider.';
     }
     if (payment.isPending || payment.isProcessing) {
       return 'Waiting for confirmation from the provider.';
@@ -656,42 +656,44 @@ class _PaymentReceiptScreenState extends State<PaymentReceiptScreen>
     );
   }
 
-  Widget _buildPendingTokenCard() {
+  // Prepaid meters on our network are credited automatically (the units are
+  // loaded straight to the meter), so there is no manual STS token to type in.
+  // This informational card replaces the old "token pending" state, which left
+  // prepaid customers waiting for a token that never arrives.
+  Widget _buildPrepaidAutoRechargeCard() {
+    const infoColor = Color(0xFF3B82F6);
     return Container(
       width: double.infinity,
       padding: EdgeInsets.all(16.w),
       decoration: BoxDecoration(
-        color: const Color(0xFFFB923C).withValues(alpha: 0.08),
+        color: infoColor.withValues(alpha: 0.08),
         borderRadius: BorderRadius.circular(12.r),
-        border: Border.all(
-          color: const Color(0xFFFB923C).withValues(alpha: 0.3),
-        ),
+        border: Border.all(color: infoColor.withValues(alpha: 0.3)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(Icons.hourglass_top,
-              color: const Color(0xFFFB923C), size: 20.sp),
+          Icon(Icons.flash_on_rounded, color: infoColor, size: 20.sp),
           SizedBox(width: 12.w),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Token pending',
+                  'Automatic recharge',
                   style: GoogleFonts.inter(
-                    color: const Color(0xFFFB923C),
+                    color: infoColor,
                     fontSize: 14.sp,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
                 SizedBox(height: 4.h),
                 Text(
-                  'Your electricity token will appear here as soon as '
-                  '${payment.providerName.isEmpty ? "the provider" : payment.providerName} '
-                  'delivers it, typically within a few minutes. It is also sent by SMS.',
+                  'This prepaid meter is credited automatically, so no manual '
+                  'token is issued for this recharge. Your units are loaded '
+                  'directly onto the meter.',
                   style: GoogleFonts.inter(
-                    color: const Color(0xFFFB923C).withValues(alpha: 0.9),
+                    color: infoColor.withValues(alpha: 0.9),
                     fontSize: 12.sp,
                     fontWeight: FontWeight.w500,
                     height: 1.4,
@@ -847,11 +849,6 @@ class _PaymentReceiptScreenState extends State<PaymentReceiptScreen>
     final dateFormat = DateFormat('MMM dd, yyyy');
     final timeFormat = DateFormat('hh:mm a');
     final displayDate = payment.completedAt ?? payment.createdAt;
-    // A prepaid payment is "completed" for the money but the deliverable (the
-    // token) can still be on the way — the same condition that drives the
-    // "Token Pending" hero (isCompleted && isPrepaid && !hasToken).
-    final tokenPending =
-        payment.isCompleted && payment.isPrepaid && !payment.hasToken;
 
     return Container(
       width: double.infinity,
@@ -920,16 +917,12 @@ class _PaymentReceiptScreenState extends State<PaymentReceiptScreen>
           SizedBox(height: 10.h),
           _buildDetailRow(
             'Status',
-            // A PREPAID payment whose token has not landed is shown as pending,
-            // not a green "Completed" — otherwise the Status row contradicts the
-            // "Token Pending" hero above it. The money did move; the deliverable
-            // (the token) is still on the way, which is what the row now says.
-            tokenPending ? 'Completed · token pending' : payment.status.displayName,
+            payment.status.displayName,
             // Status-aware tint: green completed, orange pending/processing,
-            // red failed — never a blanket green for a failed/pending row.
+            // red failed. Never a blanket green for a failed/pending row.
             valueColor: payment.isFailed
                 ? const Color(0xFFEF4444)
-                : (payment.isCompleted && !tokenPending)
+                : payment.isCompleted
                     ? const Color(0xFF10B981)
                     : const Color(0xFFFB923C),
           ),
