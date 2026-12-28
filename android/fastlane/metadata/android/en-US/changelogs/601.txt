@@ -1,0 +1,5 @@
+What's new:
+• A festive touch: a dancing Santa by your avatar and a Welcome to 2027 card, both through the holiday season.
+• Airtime now reads "Buy airtime", matching what you are actually doing.
+• Family & Friends statements read in plain language, for example "Bought N200 airtime", instead of raw internal text.
+• A crypto buy now funds from the account you are on.
