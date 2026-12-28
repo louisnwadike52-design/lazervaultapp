@@ -1,0 +1,4 @@
+What's new:
+• Save a crypto send address with your own name, then pick it next time instead of pasting a long address.
+• Each saved address is checked against its network, so you do not send to the wrong chain.
+• Manage your saved addresses right from the send screen.
