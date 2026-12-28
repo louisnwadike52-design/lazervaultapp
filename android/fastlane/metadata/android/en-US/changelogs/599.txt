@@ -1,0 +1,5 @@
+What's new:
+• Prepaid electricity receipts now explain that the meter is recharged automatically, instead of waiting on a token that never comes.
+• The internal routing provider is no longer shown on any receipt, shared PDF, or history item. You still see the biller (AEDC, DStv, MTN).
+• Send Crypto now checks your naira up front: if it cannot cover the top-up, the Send button stays off and tells you clearly.
+• Cleaner wording on the send confirmation, and a fixed rate line in the top-up breakdown.
