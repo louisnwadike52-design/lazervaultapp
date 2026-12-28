@@ -38,6 +38,13 @@ const Set<String> kChatReceiptHiddenExtras = <String>{
   'deeplink_route',
   'transfer_type',
   'status',
+  // The internal gateway/aggregator we route a bill through (vtuagent,
+  // vtuafrica, vtpass, flutterwave, reloadly, epins). The customer dealt with
+  // the biller, not our routing rail, so it never belongs on a receipt.
+  'final_provider',
+  'finalProvider',
+  'gateway',
+  'payment_gateway',
 };
 
 /// Friendly labels for keys worth showing.

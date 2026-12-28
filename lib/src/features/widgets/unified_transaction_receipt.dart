@@ -1018,6 +1018,12 @@ class _UnifiedTransactionReceiptState extends State<UnifiedTransactionReceipt>
       'source', 'reconciliation_source', 'rollback_trigger',
       'changed_by', 'recovered_by', 'reconciled_at',
       'provider', 'provider_ref', 'provider_reference',
+      // THE INTERNAL GATEWAY/AGGREGATOR we route a bill through (vtuagent,
+      // vtuafrica, vtpass, flutterwave, reloadly, epins). The customer
+      // transacted with the BILLER (AEDC, DStv, MTN), never with our routing
+      // rail, so naming it on a receipt is both meaningless to them and wrong
+      // the moment the rail changes. Stays in the admin dashboard's raw view.
+      'final_provider', 'finalProvider', 'gateway', 'payment_gateway',
       'idempotency_key', 'client_intent_id', 'webhook_event_id',
       // PROVIDER IDs. A customer receipt must not name the rail: `flw_id` is
       // Flutterwave's own reference and means nothing to the user, and the
@@ -1557,7 +1563,10 @@ class _UnifiedTransactionReceiptState extends State<UnifiedTransactionReceipt>
     // label -> the keys that may hold it, most specific first.
     const spec = <String, List<String>>{
       'Service': ['service_name', 'Service', 'bill_type', 'provider_name'],
-      'Provider': ['provider', 'Provider', 'final_provider'],
+      // Only the BILLER here, never the internal gateway: 'final_provider' is
+      // the routing rail (vtuagent/vtpass/flutterwave…) and must not reach the
+      // shared PDF.
+      'Provider': ['provider', 'Provider'],
       'Recipient': ['phone_number', 'Recipient', 'customer_name', 'recipient'],
       'Account/Meter': [
         'meter_number',

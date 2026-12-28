@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:lazervault/core/utils/receipt_fonts.dart';
+import 'package:lazervault/src/features/microservice_chat/presentation/widgets/chat_receipt_extras.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
@@ -111,6 +112,9 @@ class ChatReceiptPdfService {
       extra.forEach((k, v) {
         if (v == null) return;
         if (v is Map || v is List) return;
+        // Same hide-list as the on-screen card: internal ids and the routing
+        // gateway (vtuagent/vtpass/flutterwave…) must not reach the shared PDF.
+        if (kChatReceiptHiddenExtras.contains(k.toString())) return;
         final label = k
             .toString()
             .split('_')
