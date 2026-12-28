@@ -1943,6 +1943,10 @@ class _SendCryptoScreenState extends State<SendCryptoScreen>
     // line is an informational top-up hint (amber), not a red error that says
     // "you can't" on a send that will succeed.
     final topUpWillCover = over && _cryptoAmount > 0 && _sendAutobuyAvailable();
+    // The top-up is bought from naira. If naira is KNOWN to be short, say so and
+    // (via _canSubmit) keep the Send button disabled, instead of promising a
+    // top-up that would fail at submit.
+    final nairaShort = topUpWillCover && _nairaCoversTopUp() == false;
     final canToggle = _priceOf > 0;
     final sym = h?.cryptoSymbol.toUpperCase() ?? '';
     final fiatCode = CurrencySymbols.currentCurrency.toUpperCase();
@@ -2131,33 +2135,37 @@ class _SendCryptoScreenState extends State<SendCryptoScreen>
           Padding(
             padding: EdgeInsets.only(top: 8.h, left: 4.w),
             child: Row(children: [
-              Icon(topUpWillCover ? Icons.auto_awesome : Icons.error_outline,
+              Icon(
+                  (topUpWillCover && !nairaShort)
+                      ? Icons.auto_awesome
+                      : Icons.error_outline,
                   size: 13.sp,
-                  color: topUpWillCover
+                  color: (topUpWillCover && !nairaShort)
                       ? const Color(0xFFF59E0B)
                       : const Color(0xFFEF4444)),
               SizedBox(width: 4.w),
-              // With auto top-up on, say what WILL happen (we buy the shortfall
-              // from naira and send, one PIN) instead of a red "you can't".
-              // Otherwise name the FEE when it is what tips the send over —
-              // "Exceeds your balance" on an amount that plainly does not
-              // exceed it reads as a bug in our arithmetic, and the user has no
-              // way to discover that the chain fee is charged on top.
+              // Three cases: the naira top-up can cover it (say what will
+              // happen), the naira is short (say so, CTA stays disabled), or the
+              // crypto/fee simply exceeds the balance.
               Expanded(
                 child: Text(
-                  topUpWillCover
-                      ? "You're a little short — we'll top up the difference from "
-                          'your ${CurrencySymbols.currentCurrency.toUpperCase()} '
-                          'balance and send it, with one PIN.'
-                      : (_effectiveSendFee() > 0 && _cryptoAmount <= h.quantity
-                          ? 'Amount plus the '
-                              '${_trimNum(_effectiveSendFee())} '
-                              '${h.cryptoSymbol.toUpperCase()} network fee '
-                              'exceeds your balance'
-                          : 'Exceeds your ${h.cryptoSymbol.toUpperCase()} balance'),
+                  nairaShort
+                      ? 'You do not have enough naira to top up and send this '
+                          'amount. Add naira, or send a smaller amount.'
+                      : topUpWillCover
+                          ? "You're a little short. We'll top up the difference "
+                              'from your ${CurrencySymbols.currentCurrency.toUpperCase()} '
+                              'balance and send it.'
+                          : (_effectiveSendFee() > 0 &&
+                                  _cryptoAmount <= h.quantity
+                              ? 'Amount plus the '
+                                  '${_trimNum(_effectiveSendFee())} '
+                                  '${h.cryptoSymbol.toUpperCase()} network fee '
+                                  'exceeds your balance'
+                              : 'Exceeds your ${h.cryptoSymbol.toUpperCase()} balance'),
                   style: GoogleFonts.inter(
                       fontSize: 12.sp,
-                      color: topUpWillCover
+                      color: (topUpWillCover && !nairaShort)
                           ? const Color(0xFFF59E0B)
                           : const Color(0xFFEF4444)),
                 ),
@@ -2602,8 +2610,28 @@ class _SendCryptoScreenState extends State<SendCryptoScreen>
     return 0.0;
   }
 
+  /// Whether the customer's naira can cover the auto-buy top-up this send would
+  /// need. null = UNKNOWN (snapshot not loaded yet, non-naira active account, or
+  /// no price): callers treat null as "do not block", leaving the backend and
+  /// the pre-PIN check as the authority. true = no top-up needed, or naira is
+  /// enough. false = naira is known to be short.
+  bool? _nairaCoversTopUp() {
+    final h = _selected;
+    if (h == null || _priceOf <= 0) return null;
+    final shortfallCoin = _cryptoAmount - h.quantity;
+    if (shortfallCoin <= 0) return true; // no top-up needed
+    final snap = activeAccountSnapshot();
+    if (snap == null) return null;
+    if (snap.currency.toUpperCase() != 'NGN') return null; // not comparable
+    return snap.balanceMajor >= shortfallCoin * _priceOf;
+  }
+
   bool get _canSubmit {
     if (_cryptoAmount <= 0) return false;
+    // The top-up resolves a COIN shortfall, but only if the customer has the
+    // naira to fund it. If naira is KNOWN to be short, do not light the CTA on
+    // a send that would be refused at submit. Unknown naira stays permissive.
+    if (_nairaCoversTopUp() == false) return false;
     // BEING SHORT OF COIN IS NOT A DEAD END — IT IS WHY THE TOP-UP EXISTS.
     //
     // This used to return false whenever amount + network fee exceeded the
