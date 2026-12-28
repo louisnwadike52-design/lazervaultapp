@@ -56,6 +56,13 @@ class _CryptoTransactionHistoryScreenState
     final state = context.read<CryptoCubit>().state;
     if (state is CryptosLoaded) {
       return state.transactions
+          // Hide the COMPLETED auto-buy top-up that funded a send: a
+          // send-with-auto-buy is ONE action (the send), and the send receipt
+          // carries the held + bought breakdown. A non-completed top-up stays
+          // visible so a failed/refunded funding is never hidden.
+          .where((t) => !(t.isSendTopup &&
+              mapBackendCryptoTxStatus(t.status) ==
+                  CryptoTransactionStatus.completed))
           .map((t) => CryptoTransactionHistory(
                 id: t.id,
                 type: _mapTransactionType(t.type),

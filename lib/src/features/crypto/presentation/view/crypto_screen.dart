@@ -1269,7 +1269,15 @@ class _CryptoScreenState extends State<CryptoScreen>
     if (loading) {
       return _cardSectionShimmer('Recent Transactions', rows: 3);
     }
-    final recentTransactions = transactions.map(_convertToHistory).toList();
+    // Hide the COMPLETED auto-buy top-up that funded a send: it is part of ONE
+    // send action, not a standalone purchase, and the send receipt breaks it
+    // down. A non-completed top-up stays visible (failed/refunded funding).
+    final recentTransactions = transactions
+        .where((t) => !(t.isSendTopup &&
+            mapBackendCryptoTxStatus(t.status) ==
+                CryptoTransactionStatus.completed))
+        .map(_convertToHistory)
+        .toList();
     return Container(
       margin: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
       padding: EdgeInsets.all(20.w),

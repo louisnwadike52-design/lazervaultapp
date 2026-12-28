@@ -99,6 +99,20 @@ class TransactionHistoryRepositoryGrpc implements TransactionHistoryRepository {
   ///  - A CONVERT is recorded explicitly with `Reference = CRYPTO-…`, so it
   ///    arrives as a quotable `transactionReference`.
   /// Prefer `order_reference`, fall back to `transactionReference`.
+  /// A crypto BUY row that was the auto-buy TOP-UP funding a send. It is hidden
+  /// from the transaction feeds: a send-with-auto-buy is ONE action to the
+  /// customer (the send), and the send's own receipt carries the held + bought
+  /// breakdown. Showing the top-up buy as its own row made one action look like
+  /// two. The backend flags the top-up's ledger row with funds_send:"true"
+  /// (crypto-service swap_capture_metadata.go).
+  bool _isSendTopupBuy(UnifiedTransaction t) =>
+      t.serviceType == TransactionServiceType.crypto &&
+      // Only hide a COMPLETED top-up (cleanly folded into the send). A pending,
+      // failed or refunded top-up stays visible so the customer always sees
+      // what happened to the naira when a send did not complete cleanly.
+      t.status == UnifiedTransactionStatus.completed &&
+      (t.metadata?['funds_send']?.toString().toLowerCase() == 'true');
+
   String? _cryptoOrderRef(UnifiedTransaction t) {
     if (t.serviceType != TransactionServiceType.crypto) return null;
     final orderRef = (t.metadata?['order_reference'] as String?)?.trim();
@@ -390,6 +404,7 @@ class TransactionHistoryRepositoryGrpc implements TransactionHistoryRepository {
       final pageCurrency = (await ensureActiveAccountSnapshot())?.currency;
       var transactions = response.transactions
           .map((t) => _convertFromProto(t, fallbackCurrency: pageCurrency))
+          .where((t) => !_isSendTopupBuy(t))
           .toList();
 
       // ENFORCE THE SERVICE FILTER LOCALLY when neither a category nor a
@@ -667,6 +682,7 @@ class TransactionHistoryRepositoryGrpc implements TransactionHistoryRepository {
       final svcCurrency = (await ensureActiveAccountSnapshot())?.currency;
       final transactions = response.transactions
           .map((t) => _convertFromProto(t, fallbackCurrency: svcCurrency))
+          .where((t) => !_isSendTopupBuy(t))
           .toList();
 
       // Legacy invoice platform-fee rows were stamped core-payments-service,
