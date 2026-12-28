@@ -612,7 +612,7 @@ class _IntlReceiptScreenState extends State<IntlReceiptScreen> {
                 ),
               ),
               child: Text(
-                'Send More Airtime',
+                'Buy More Airtime',
                 style: GoogleFonts.inter(
                   color: Colors.white.withValues(alpha: 0.85),
                   fontSize: 13.sp,

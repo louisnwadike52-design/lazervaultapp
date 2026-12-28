@@ -449,7 +449,7 @@ class _AirtimeQuickBuyState extends State<AirtimeQuickBuy>
         currency: _currency,
         title: 'Confirm airtime',
         message:
-            'Send $_currency ${amount.toStringAsFixed(0)} airtime to $phone (${network.name})',
+            'Buy $_currency ${amount.toStringAsFixed(0)} airtime for $phone (${network.name})',
         showProcessingPhase: true,
         // Non-committal beat: the provider may settle synchronously (delivered)
         // OR asynchronously (queued) — the receipt shows the definitive status.

@@ -149,8 +149,8 @@ class _IntlReviewScreenState extends State<IntlReviewScreen>
       currency: _senderCurrency,
       title: 'Confirm International Airtime',
       message:
-          'Send ${_country.currencyCode} ${_destAmount.toStringAsFixed(2)} '
-          'airtime to $_phoneNumber',
+          'Buy ${_country.currencyCode} ${_destAmount.toStringAsFixed(2)} '
+          'airtime for $_phoneNumber',
       showProcessingPhase: false,
       onPinValidated: (token) async {
         verificationToken = token;
