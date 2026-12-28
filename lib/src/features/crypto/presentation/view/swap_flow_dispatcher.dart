@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:lazervault/core/services/active_account_snapshot.dart';
 
 import '../../domain/trade_amounts.dart';
 import 'package:lazervault/core/types/app_routes.dart';
@@ -566,6 +567,26 @@ String? _resolveFiatAccountId(BuildContext context, String currency) {
       return null;
     }
     final lowerCcy = currency.toLowerCase();
+
+    // PREFER THE ACTIVE ACCOUNT. Funding the FIRST currency match meant a buy
+    // made while the customer is ON account B could debit account A when both
+    // hold the same currency (two NGN accounts). Fund from the account they are
+    // actually on, so the debit matches the balance shown — but only when its
+    // currency matches the buy, otherwise fall through to a currency match.
+    final snap = activeAccountSnapshot();
+    if (snap != null && snap.currency.toLowerCase() == lowerCcy) {
+      for (final s in summaries) {
+        final sid = s.id as String?;
+        String? spendId;
+        try {
+          spendId = s.spendingAccountId as String?;
+        } catch (_) {}
+        if (sid == snap.id || spendId == snap.id) {
+          return sid ?? snap.id;
+        }
+      }
+    }
+
     for (final s in summaries) {
       if ((s.currency as String).toLowerCase() == lowerCcy) {
         return s.id as String;
