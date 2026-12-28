@@ -6,6 +6,7 @@ import 'package:lazervault/core/data/app_data.dart';
 import 'package:lazervault/core/types/app_routes.dart';
 import 'package:lazervault/src/features/presentation/views/notification_screen.dart';
 import 'package:lazervault/src/features/widgets/universal_image_loader.dart';
+import 'package:lazervault/src/features/widgets/dashboard/christmas_dance.dart';
 import 'package:lazervault/src/features/profile/cubit/profile_cubit.dart';
 import 'package:lazervault/src/features/profile/cubit/profile_state.dart';
 import 'package:get/get.dart';
@@ -100,7 +101,12 @@ class _DashboardCardSummaryState extends State<DashboardCardSummary> {
                     ),
                   ),
                 ),
-                SizedBox(width: 16.w),
+                // A small dancing Santa over the holiday season, right beside
+                // the avatar. Self-gates by date (nothing off-season), so it
+                // disappears on its own after Jan 4.
+                const SizedBox(width: 6),
+                const ChristmasDance(size: 22),
+                SizedBox(width: 10.w),
                 Expanded(
                   child: _buildCountrySelector(),
                 ),

@@ -6,6 +6,7 @@ import 'package:get/get.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'package:lazervault/core/services/dashboard_adverts_service.dart';
+import 'package:lazervault/core/utils/festive_season.dart';
 
 /// A small, async, non-blocking adverts carousel shown just below the quick
 /// services on the dashboard (showcase layout only). Images + deep-links come
@@ -74,7 +75,23 @@ class _DashboardAdvertsCarouselState extends State<DashboardAdvertsCarousel> {
     // Cap the count so the (non-wrapping) page-dot row can't overflow on small
     // screens if an admin configures a long advert list.
     const maxSlides = 12;
-    final source = _adverts.isEmpty ? kSeedDashboardAdverts : _adverts;
+    final base = _adverts.isEmpty ? kSeedDashboardAdverts : _adverts;
+    // A date-gated "Welcome to <year>" advert, pinned as the FIRST slide over
+    // the new-year window (26 Dec - 10 Jan) and gone automatically after. Empty
+    // imageUrl -> the branded gradient card, so there is no image to upload and
+    // nothing to break. Tapping it opens the transfer flow.
+    final source = FestiveSeason.showNewYear
+        ? <DashboardAdvert>[
+            DashboardAdvert(
+              imageUrl: '',
+              link: '/send-funds',
+              title: 'Welcome to ${FestiveSeason.incomingYear} \u{1F389}',
+              subtitle: 'Here is to a brilliant new year. Send money in seconds.',
+              sort: -1,
+            ),
+            ...base,
+          ]
+        : base;
     final slides =
         source.length > maxSlides ? source.sublist(0, maxSlides) : source;
 
