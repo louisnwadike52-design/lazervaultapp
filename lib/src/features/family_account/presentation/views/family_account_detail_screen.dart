@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:lazervault/core/shared_widgets/account_details_share_sheet.dart';
 import 'package:lazervault/src/features/family_account/services/family_receipt_pdf_service.dart';
+import 'package:lazervault/src/features/family_account/presentation/utils/family_activity_description.dart';
 import 'package:flutter/services.dart';
 
 import 'package:flutter/material.dart';
@@ -4453,41 +4454,11 @@ class _FamilyAccountDetailScreenState extends State<FamilyAccountDetailScreen>
     );
   }
 
-  /// Human one-liner for what happened in a family transaction. Prefers the
-  /// stored (now-cleaned) description, then builds from the recipient, then a
-  /// type-based fallback — so the Activity row reads like "Sent funds to X".
-  String _familyTxnAction(FamilyTransaction t) {
-    String stripSentTo(String s) {
-      var v = s.trim();
-      final low = v.toLowerCase();
-      for (final p in ['sent funds to ', 'sent to ']) {
-        if (low.startsWith(p)) {
-          v = v.substring(p.length).trim();
-          break;
-        }
-      }
-      return v;
-    }
-
-    final desc = t.description?.trim() ?? '';
-    final merchant = t.merchantName?.trim() ?? '';
-    switch (t.type) {
-      case FamilyTransactionType.spending:
-        if (desc.isNotEmpty) return desc;
-        final who = merchant.isNotEmpty ? stripSentTo(merchant) : 'recipient';
-        return 'Sent funds to ${who.isNotEmpty ? who : 'recipient'}';
-      case FamilyTransactionType.contribution:
-        return desc.isNotEmpty ? desc : 'Contributed to the pool';
-      case FamilyTransactionType.allocation:
-        return desc.isNotEmpty ? desc : 'Allocated funds';
-      case FamilyTransactionType.refund:
-        return desc.isNotEmpty ? desc : 'Refund received';
-      case FamilyTransactionType.removal:
-        return desc.isNotEmpty ? desc : 'Returned to pool on removal';
-      case FamilyTransactionType.adjustment:
-        return desc.isNotEmpty ? desc : 'Balance adjustment';
-    }
-  }
+  /// Human, service-aware one-liner for a family activity row (shared with the
+  /// statement PDF): a utility spend reads "Bought ₦200 airtime for a number"
+  /// rather than the raw "Sent funds to Airtime purchase hold" plus an id.
+  String _familyTxnAction(FamilyTransaction t) => familyActivityDescription(t,
+      '${CurrencySymbols.currentSymbol}${t.amount.abs().toStringAsFixed(2)}');
 
   String _shortDate(DateTime d) {
     const months = [

@@ -10,6 +10,8 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
 
+import '../utils/family_activity_description.dart';
+
 import 'package:lazervault/core/services/injection_container.dart';
 import 'package:lazervault/core/utils/currency_formatter.dart';
 import 'package:lazervault/core/utils/receipt_fonts.dart';
@@ -192,7 +194,7 @@ class _FamilyAccountReportScreenState extends State<FamilyAccountReportScreen> {
                       _cell(m(t.amount.abs())),
                       _cell(
                           '${t.memberName.isNotEmpty ? t.memberName : 'Member'}'
-                          '${t.description != null && t.description!.isNotEmpty ? ' — ${t.description}' : ''}'),
+                          ' — ${familyActivityDescription(t, m(t.amount.abs()))}'),
                     ])),
               ],
             ),
