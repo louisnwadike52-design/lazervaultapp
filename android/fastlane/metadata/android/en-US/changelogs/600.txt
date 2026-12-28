@@ -1,0 +1,3 @@
+What's new:
+• A crypto send that tops up from your naira now shows as a single Send in your history, instead of a separate buy and send. The full breakdown stays on the send receipt.
+• Refreshed the bottom navigation with a cleaner selected style.
