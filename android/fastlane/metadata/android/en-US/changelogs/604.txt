@@ -1,0 +1,4 @@
+What's new:
+• Chat and voice receipts now name the right beneficiary for every service: the phone, meter, smartcard or account for bills, and the person and account for transfers.
+• Clearer deposit routing: each coin shows the setting in force for it, you set it in place, with a loader while it saves.
+• A clear Change/Set action on a coin's deposit screen to pick where arriving crypto goes.
