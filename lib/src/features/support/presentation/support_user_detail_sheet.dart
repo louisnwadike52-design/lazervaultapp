@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:lazervault/core/widgets/app_bottom_sheet.dart';
 
 import '../data/support_user_api.dart';
 import '../data/support_user_models.dart';
@@ -14,7 +15,7 @@ Future<void> showSupportUserDetail(
   SupportUser? user,
   String? userId,
 }) {
-  return showModalBottomSheet<void>(
+  return showAppBottomSheet<void>(
     context: context,
     isScrollControlled: true,
     showDragHandle: true,

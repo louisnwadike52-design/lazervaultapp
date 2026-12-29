@@ -2424,10 +2424,12 @@ class _CryptoScreenState extends State<CryptoScreen>
             : 'https://lazervault.app/legal/crypto');
     final base =
         TextStyle(color: Colors.grey[400], fontSize: 12.sp, height: 1.5);
+    // A calm, honest note rather than an alarming one: still a real risk
+    // disclosure (volatility + not financial advice), worded so it informs
+    // without pushing people away. Full detail is a tap away.
     const warning =
-        "Don't invest unless you're prepared to lose all the money you invest. "
-        "This is a high-risk investment and you should not expect to be protected "
-        "if something goes wrong. ";
+        "Crypto prices can go up and down, and can change quickly, so only "
+        "invest what you are comfortable with. This is not financial advice. ";
     return GestureDetector(
       // The whole card carries the tap; "Take 2 mins to learn more" is the
       // visible, link-styled CTA. Opens the disclosure bottom sheet.
