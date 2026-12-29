@@ -1,0 +1,4 @@
+What's new:
+• The dancing Christmas Santa is back at the top of your home screen for the season.
+• More reliable control over where crypto appears on each device.
+• Behind-the-scenes stability improvements.
