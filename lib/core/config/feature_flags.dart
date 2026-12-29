@@ -1863,6 +1863,34 @@ class FeatureFlags {
   }
 
   // ---------------------------------------------------------------------
+  // CRYPTO RISK DISCLOSURE SENTENCE — admin-managed, not hard-coded.
+  //
+  // The one-line risk note on the crypto screen used to be a compile-time
+  // constant, so changing a word meant an app release. It now rides the same
+  // settings poll every other remote string uses: stored VERBATIM as
+  // `feature_crypto_risk_text` (feature_* keys auto-hydrate, line ~1077, and
+  // admin-gateway serves feature_% on the cached, no-auth poll). That poll is
+  // already stale-while-revalidate — the screen reads the CACHED value
+  // synchronously (no spinner, no round-trip) and a later poll refreshes it in
+  // the background; a screen listening to [revision] updates its copy live.
+  //
+  // The compiled default is the fallback, so the note is never blank and an
+  // empty/unset setting simply shows it. The trailing space is kept because an
+  // inline "Take 2 mins to learn more" CTA follows it.
+  static const String cryptoRiskTextKey = 'feature_crypto_risk_text';
+  static const String cryptoRiskTextDefault =
+      "Crypto is volatile — its value can rise or fall sharply, so invest only "
+      "what you're comfortable with. This isn't financial advice. ";
+
+  static String get cryptoRiskDisclosureText {
+    final v = rawString(cryptoRiskTextKey)?.trim();
+    if (v == null || v.isEmpty) return cryptoRiskTextDefault;
+    // Re-add the single trailing space the inline CTA needs, regardless of how
+    // the operator typed the value.
+    return '$v ';
+  }
+
+  // ---------------------------------------------------------------------
   // CRYPTO DEPOSIT ROUTING — "sell an arriving deposit, send the naira to my
   // bank".
   //

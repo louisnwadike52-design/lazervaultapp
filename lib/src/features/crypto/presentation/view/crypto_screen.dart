@@ -42,6 +42,7 @@ import 'deposit_routing_gate.dart';
 import 'deposit_routing_screen.dart';
 
 import 'package:lazervault/core/widgets/app_bottom_sheet.dart';
+import 'package:lazervault/core/config/feature_flags.dart';
 
 // The crypto top-bar settings gear that opens deposit routing. Kept out of
 // this file, which is already far past the 200-line guideline.
@@ -2424,45 +2425,52 @@ class _CryptoScreenState extends State<CryptoScreen>
             : 'https://lazervault.app/legal/crypto');
     final base =
         TextStyle(color: Colors.grey[400], fontSize: 12.sp, height: 1.5);
-    // A calm, honest note rather than an alarming one: still a real risk
-    // disclosure (volatility + not financial advice), worded so it informs
-    // without pushing people away. Full detail is a tap away.
-    const warning =
-        "Crypto is volatile — its value can rise or fall sharply, so invest "
-        "only what you're comfortable with. This isn't financial advice. ";
-    return GestureDetector(
-      // The whole card carries the tap; "Take 2 mins to learn more" is the
-      // visible, link-styled CTA. Opens the disclosure bottom sheet.
-      onTap: () => showWebViewBottomSheet(
-        context,
-        url: url,
-        title: 'Crypto Risk Disclosure',
-      ),
-      child: Container(
-        margin: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
-        padding: EdgeInsets.all(16.w),
-        decoration: BoxDecoration(
-          color: const Color(0xFF1F1F1F),
-          borderRadius: BorderRadius.circular(12.r),
-        ),
-        child: Text.rich(
-          TextSpan(
-            children: [
-              const TextSpan(text: warning),
-              TextSpan(
-                text: 'Take 2 mins to learn more',
-                style: base.copyWith(
-                  color: const Color(0xFF3B82F6),
-                  decoration: TextDecoration.underline,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ],
+    // A calm, honest note (volatility + not financial advice). Admin-managed,
+    // cached and revalidated in the BACKGROUND: the copy comes from
+    // FeatureFlags.cryptoRiskDisclosureText (the settings poll, with a compiled
+    // fallback so it is never blank and needs no round-trip). The
+    // ValueListenableBuilder on the settings revision means an operator edit
+    // arriving on the next poll updates this note IN PLACE — no page reload and
+    // no loading state.
+    return ValueListenableBuilder<int>(
+      valueListenable: FeatureFlags.revision,
+      builder: (context, _, __) {
+        final warning = FeatureFlags.cryptoRiskDisclosureText;
+        return GestureDetector(
+          // The whole card carries the tap; "Take 2 mins to learn more" is the
+          // visible, link-styled CTA. Opens the disclosure bottom sheet.
+          onTap: () => showWebViewBottomSheet(
+            context,
+            url: url,
+            title: 'Crypto Risk Disclosure',
           ),
-          style: base,
-          textAlign: TextAlign.center,
-        ),
-      ),
+          child: Container(
+            margin: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
+            padding: EdgeInsets.all(16.w),
+            decoration: BoxDecoration(
+              color: const Color(0xFF1F1F1F),
+              borderRadius: BorderRadius.circular(12.r),
+            ),
+            child: Text.rich(
+              TextSpan(
+                children: [
+                  TextSpan(text: warning),
+                  TextSpan(
+                    text: 'Take 2 mins to learn more',
+                    style: base.copyWith(
+                      color: const Color(0xFF3B82F6),
+                      decoration: TextDecoration.underline,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ),
+              style: base,
+              textAlign: TextAlign.center,
+            ),
+          ),
+        );
+      },
     );
   }
 
