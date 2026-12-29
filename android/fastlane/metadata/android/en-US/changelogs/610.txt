@@ -1,0 +1,4 @@
+What's new:
+• Crypto deposit routing and cable TV screens now open instantly from where you left off instead of reloading each time, and refresh quietly in the background.
+• A fresher, clearer look for the crypto deposit-routing card.
+• Behind-the-scenes improvements.
