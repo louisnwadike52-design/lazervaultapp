@@ -476,8 +476,11 @@ class _ChatReceiptCardV2State extends State<ChatReceiptCardV2> {
       flow: _flowFor(_s('transaction_type')),
       transactionReference: _s('reference'),
       counterpartyName: beneficiary.isNotEmpty ? beneficiary : null,
-      counterpartyAccount:
-          ex('recipient_account').isNotEmpty ? ex('recipient_account') : null,
+      // recipient_account_number is the transfer builder's name for the NUBAN;
+      // recipient_account is the older/other key. Try both so a bank transfer's
+      // account appears under the beneficiary rather than being dropped.
+      counterpartyAccount: _firstNonEmptyExtra(
+          ex, const ['recipient_account', 'recipient_account_number']),
       metadata: <String, dynamic>{
         // Pre-format money rows WITH the currency symbol — the receipt renders
         // metadata values verbatim, so raw '10'/'510' would show as bare numbers
@@ -541,15 +544,30 @@ class _ChatReceiptCardV2State extends State<ChatReceiptCardV2> {
   /// Beneficiary row. recipient_name for a transfer; for a bill it is whichever
   /// line or account the backend recorded in `extra`. Empty when nothing is
   /// known, so callers fall back to the service's own display name.
+  /// First non-empty value among [keys] in the extra map, or null.
+  String? _firstNonEmptyExtra(String Function(String) ex, List<String> keys) {
+    for (final k in keys) {
+      final v = ex(k).trim();
+      if (v.isNotEmpty) return v;
+    }
+    return null;
+  }
+
   String _resolveBeneficiary(String Function(String) ex, String recipientName) {
     final r = recipientName.trim();
     if (r.isNotEmpty) return r;
+    // Key names verified against the shared ReceiptCard builder used by every
+    // chat agent (and reused verbatim by voice): a transfer's main path emits
+    // recipient_display_name / recipient_username (not recipient_name), and
+    // internet/water bills emit customer_number (not customer_id).
     for (final k in const [
+      'recipient_display_name', 'recipient_username',
       'phone_number', 'phone', 'recipient_phone',
       'meter_number', 'meterNumber',
       'smartcard_number', 'smart_card_number', 'iuc_number', 'iuc',
-      'customer_id', 'customer_name',
-      'account_number', 'recipient_account', 'beneficiary',
+      'customer_number', 'customer_id', 'customer_name',
+      'account_number', 'recipient_account', 'recipient_account_number',
+      'beneficiary',
     ]) {
       final v = ex(k).trim();
       if (v.isNotEmpty) return v;
