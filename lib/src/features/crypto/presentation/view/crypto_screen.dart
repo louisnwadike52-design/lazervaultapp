@@ -137,6 +137,11 @@ class _CryptoScreenState extends State<CryptoScreen>
                         // Buy/Sell/Send/Swap actions (per design): shows only when the
                         // user's KYC tier is too low to trade, self-hides once verified.
                         const CryptoVerifyBanner(),
+                        // The high-risk disclosure sits just below the top
+                        // section (portfolio + Buy/Sell/Send/Swap), above the
+                        // asset list — where it belongs: seen before any trade,
+                        // not buried at the foot of the page.
+                        _buildRiskWarning(state),
                         _buildSupportedAssetsSection(state),
                         // Directly under the assets, ahead of market data and
                         // the watchlist: after looking at what they hold, the
@@ -151,7 +156,6 @@ class _CryptoScreenState extends State<CryptoScreen>
                         _buildPriceAlertsSection(state),
                         _buildCryptoCardsRow(state),
                         _buildTopMoversSection(state),
-                        _buildRiskWarning(state),
                         _buildFooter(),
                       ] else if (state is CryptoLoading) ...[
                         const CryptoShimmerLoading(),
