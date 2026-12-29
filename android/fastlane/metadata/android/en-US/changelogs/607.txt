@@ -1,0 +1,5 @@
+What's new:
+• The bottom navigation gets its selected-tab look back: the first tabs lift up, the chat tabs dip under on selection.
+• Deposit routing now lives right on the crypto deposit screen, above the asset search, where you choose where arriving crypto goes.
+• Tapping "Take 2 mins to learn more" on the crypto risk notice opens the full disclosure.
+• Less empty space between the keyboard and the message box in AI chat.
