@@ -1,0 +1,4 @@
+What's new:
+• More reliable control over where crypto appears on each device, so it stays hidden everywhere it should be.
+• Deposit-routing settings labels tidied up.
+• Behind-the-scenes stability improvements.
