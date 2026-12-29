@@ -672,6 +672,7 @@ import '../fcy_account/presentation/fcy_kyc_wizard_screen.dart';
 import '../fcy_account/presentation/cubit/fcy_kyc_cubit.dart';
 import 'package:lazervault/core/shared_widgets/feature_gate_guard.dart';
 import 'package:lazervault/core/shared_widgets/locale_gate_guard.dart';
+import 'package:lazervault/core/shared_widgets/platform_service_guard.dart';
 import 'package:lazervault/src/features/support/presentation/support_tickets_screen.dart';
 
 class AppRouter {
@@ -840,9 +841,17 @@ class AppRouter {
     ),
     GetPage(
       name: AppRoutes.crypto,
-      page: () => BlocProvider(
-        create: (context) => serviceLocator<CryptoCubit>(),
-        child: serviceLocator<CryptoScreen>(),
+      // PLATFORM GUARD: on iOS, crypto is hidden from non-whitelisted users
+      // (Apple's crypto rules). Wrapping the route — not just the tile —
+      // closes every door into it at once (push, deep link, AI chip, the
+      // hold resolver, the Pay-with-Crypto buy CTA) and never builds the
+      // CryptoCubit when hidden. Redirects silently rather than naming crypto.
+      page: () => PlatformServiceGuard(
+        visible: () => FeatureFlags.cryptoVisibleOnPlatform(),
+        builder: (context) => BlocProvider(
+          create: (context) => serviceLocator<CryptoCubit>(),
+          child: serviceLocator<CryptoScreen>(),
+        ),
       ),
       transition: Transition.rightToLeft,
     ),

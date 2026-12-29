@@ -1834,6 +1834,27 @@ class FeatureFlags {
     return gateAvailable(cryptoIosPrefix, defaultOn: false);
   }
 
+  /// Whether [service] (an [AppServiceName.name]) is hidden on THIS platform
+  /// for the current user, independent of the admin visible/available switches.
+  ///
+  /// This is a DIFFERENT question from [quickServiceEntryBlocked]. That gate
+  /// drives the "temporarily unavailable" modal — it SAYS the service exists
+  /// but is off. A platform-hidden service must instead act as though it does
+  /// not exist at all: no tile, and a deep link, AI-chat chip or notification
+  /// tap falls back SILENTLY rather than naming a feature this platform is not
+  /// meant to reveal. On iOS that distinction is the whole point — surfacing a
+  /// crypto feature to a non-whitelisted user is an App Store compliance risk,
+  /// so the "unavailable" modal (which announces it) is exactly the wrong UI.
+  ///
+  /// Today the only platform rule is crypto on iOS (see
+  /// [cryptoVisibleOnPlatform]); keyed by service name so a second rule slots
+  /// in here rather than at the handful of navigation call sites.
+  static bool serviceHiddenOnPlatform(String service, {String? email}) {
+    final s = service.trim().toLowerCase();
+    if (s == 'crypto') return !cryptoVisibleOnPlatform(email: email);
+    return false;
+  }
+
   // ---------------------------------------------------------------------
   // CRYPTO DEPOSIT ROUTING — "sell an arriving deposit, send the naira to my
   // bank".

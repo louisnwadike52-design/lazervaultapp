@@ -313,6 +313,21 @@ class PendingDeepLink {
         // the app ignoring the user. They get the same modal they would have
         // got from the tile, with the admin's own message.
         final gated = serviceForRoute(confirmed.route);
+        // PLATFORM VISIBILITY GATE — the deep-link half. A service hidden on
+        // this platform (crypto on iOS for a non-whitelisted user) must not be
+        // reachable from a push either. Unlike the admin-unavailable case it
+        // falls back SILENTLY to the feed: showing the "unavailable" modal
+        // would announce a feature iOS is not meant to reveal, and the route
+        // guard would otherwise flash the crypto screen for a frame. The
+        // backend should not send such a push, but a stale or misrouted one
+        // must not open crypto.
+        if (gated != null &&
+            FeatureFlags.serviceHiddenOnPlatform(gated.name)) {
+          try {
+            Get.toNamed(AppRoutes.notificationsFeed);
+          } catch (_) {}
+          return;
+        }
         if (gated != null &&
             FeatureFlags.quickServiceEntryBlocked(gated.name)) {
           final ctx = Get.context;
