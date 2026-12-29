@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'package:curved_navigation_bar/curved_navigation_bar.dart';
 import 'package:lazervault/src/features/fraud_detection/presentation/fraud_freeze_flow.dart';
 
 import 'package:flutter/material.dart';
@@ -784,30 +785,100 @@ class _DashboardScreenState extends State<DashboardScreen>
   }
 
   Widget _buildAdaptiveBottomNav() {
-    // ONE NAV FOR EVERY TAB.
+    // TWO NAVS, RESTORED BY INSTRUCTION — the selected-tab protrusion the old
+    // bar had and the flat one does not:
+    //   • Dashboard / Move Money (tabs 0-1): MotionTabBar, the selected icon
+    //     floats UP in a circle (protrudes OUT of the bar).
+    //   • AI Chat onward (tabs 2-4): CurvedNavigationBar, a scalloped notch
+    //     DIPS under the selected icon (protrudes BELOW on selection).
     //
-    // Tabs 2-4 used to render a CurvedNavigationBar instead: 58 tall against
-    // the flat bar's 55, with a scalloped notch behind the centre icon. On the
-    // assistant screens that notch read as an overlapping dark background
-    // bleeding up into the message composer — reported twice — and the curve
-    // is structural to that widget, so it could not be removed while the
-    // widget stayed.
-    //
-    // Two navs for one job was also two places to fix anything: the locale
-    // gate, the tab vocabulary, and the "do not move the highlight for a
-    // destination we are about to refuse" rule were each written twice and had
-    // to be kept in step by hand.
-    //
-    // The colours are passed rather than hard-coded, which is the only reason
-    // the dark pages needed their own bar at all. #1E1E1E is the ground the
-    // curved bar used, so those screens keep the appearance they had — minus
-    // the notch and the three extra pixels.
-    final dark = _currentIndex >= 2;
+    // THE BLEED STAYS FIXED. The two things that overlapped the chat composer
+    // are NOT reintroduced: the transparent→#1E1E1E gradient scrim is gone (the
+    // curved bar paints its own #1E1E1E ground below), and the 80.h dark strip
+    // that used to sit in the body Column is not here either. The composer's
+    // own 72.h clearance already clears the 58.h curved bar.
+    if (_currentIndex >= 2) {
+      return Theme(
+        data: Theme.of(context).copyWith(
+          iconTheme: const IconThemeData(color: Colors.white),
+        ),
+        child: CurvedNavigationBar(
+          index: _currentIndex,
+          height: 58.0,
+          items: [
+            _buildCurvedNavItem(0),
+            _buildCurvedNavItem(1),
+            _buildCurvedNavItem(2),
+            _buildCurvedNavItem(3),
+            _buildCurvedNavItem(4),
+          ],
+          color: const Color(0xFF1E1E1E),
+          buttonBackgroundColor: Colors.blue.withValues(alpha: 0.2),
+          backgroundColor: Colors.transparent,
+          animationCurve: Curves.easeInOut,
+          animationDuration: const Duration(milliseconds: 300),
+          onTap: _handleOnTabChange,
+          // Refuse the visual move for a destination this region cannot use, so
+          // the highlight does not slide onto a tab the gate did not open.
+          letIndexChange: (index) =>
+              LocaleGating.navAllowed(dashboardTabLabel(index)),
+        ),
+      );
+    }
+
+    // MotionTabBar for the first two tabs (the float-up look).
     return BottomNavMenu(
       initialIndex: _currentIndex,
       onTabChange: _handleOnTabChange,
-      barColor: dark ? const Color(0xFF1E1E1E) : null,
-      foregroundColor: dark ? Colors.white : null,
+    );
+  }
+
+  /// One item for the curved (AI-chat-onward) bar. A destination this region
+  /// cannot use is shown DIMMED with a small lock rather than hidden, because
+  /// the nav is addressed by index (deep links pass initialTab) and removing an
+  /// entry would silently retarget those links.
+  Widget _buildCurvedNavItem(int index) {
+    final enabled = LocaleGating.navAllowed(dashboardTabLabel(index));
+    final baseColor = index == _currentIndex
+        ? Colors.blue
+        : Colors.white.withValues(alpha: 0.7);
+    final color = enabled ? baseColor : Colors.white.withValues(alpha: 0.28);
+
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Icon(dashboardTabIcon(index), size: 24, color: color),
+              if (!enabled)
+                Positioned(
+                  right: -5,
+                  top: -3,
+                  child: Icon(
+                    Icons.lock_rounded,
+                    size: 11,
+                    color: Colors.white.withValues(alpha: 0.45),
+                  ),
+                ),
+            ],
+          ),
+          if (index != _currentIndex) ...[
+            const SizedBox(height: 4),
+            Text(
+              dashboardTabLabel(index),
+              style: TextStyle(
+                color: enabled
+                    ? Colors.white.withValues(alpha: 0.7)
+                    : Colors.white.withValues(alpha: 0.28),
+                fontSize: 10,
+              ),
+            ),
+          ],
+        ],
+      ),
     );
   }
 
