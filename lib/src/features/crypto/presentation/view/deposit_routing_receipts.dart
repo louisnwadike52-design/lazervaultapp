@@ -372,7 +372,9 @@ Future<void> _chooseAndSave(
     // is what the sheet was reported for: it listed linked banks and offered
     // only "add another", with no sign of what had already been added.
     knownTyped: typedDestinationsOf(state),
-    selected: selectedDestinationOf(state),
+    // Pre-select THIS coin's destination (its own, or the default it inherits),
+    // not always the default's.
+    selected: selectedDestinationOf(state, currency),
   );
   if (choice == null || !context.mounted) return;
 
@@ -577,10 +579,16 @@ List<DepositDestinationChoice> typedDestinationsOf(DepositRoutingState state) {
   return out.values.toList(growable: false);
 }
 
-/// The destination in force for the DEFAULT instruction, so the sheet can tick
-/// it. Null when nothing is set or the mode does not send money to a bank.
-DepositDestinationChoice? selectedDestinationOf(DepositRoutingState state) {
-  final pref = state.defaultPref;
+/// The bank destination the sheet should tick when editing [currency].
+///
+/// Editing a specific coin pre-selects that coin's OWN bank destination when it
+/// has one, otherwise the every-coin default it currently inherits — so the
+/// sheet opens on the account actually in force for this coin, not always the
+/// default's. Null when the resolved instruction is not a bank payout.
+DepositDestinationChoice? selectedDestinationOf(DepositRoutingState state,
+    [String currency = DepositRoutingCubit.globalCurrency]) {
+  final pref = _ownBankPrefFor(state, currency) ??
+      (state.defaultPref?.mode == 'bank' ? state.defaultPref : null);
   if (pref == null || pref.mode != 'bank') return null;
   if (pref.destinationKind == 'linked' &&
       pref.linkedAccountId.trim().isNotEmpty) {
@@ -599,6 +607,17 @@ DepositDestinationChoice? selectedDestinationOf(DepositRoutingState state) {
       displayBank: _bankNameOf(pref),
       displayNumber: maskAccountNumber(pref.accountNumber.trim()),
     );
+  }
+  return null;
+}
+
+/// A coin's OWN bank override (never the inherited default). Null for the '*'
+/// row, which has no "own", and for a coin with no bank override of its own.
+DepositRoutingPref? _ownBankPrefFor(DepositRoutingState state, String currency) {
+  final cur = currency.trim().toLowerCase();
+  if (cur.isEmpty || cur == DepositRoutingCubit.globalCurrency) return null;
+  for (final p in state.assetPrefs) {
+    if (p.currency.toLowerCase() == cur && p.mode == 'bank') return p;
   }
   return null;
 }
