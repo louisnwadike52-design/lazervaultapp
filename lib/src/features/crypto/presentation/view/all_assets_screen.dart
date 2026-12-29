@@ -228,29 +228,44 @@ class _AllAssetsScreenState extends State<AllAssetsScreen> {
       return const SizedBox.shrink();
     }
     return Padding(
-      padding: EdgeInsets.fromLTRB(20.w, 4.h, 20.w, 12.h),
+      padding: EdgeInsets.fromLTRB(20.w, 4.h, 20.w, 14.h),
       child: InkWell(
-        borderRadius: BorderRadius.circular(12.r),
+        borderRadius: BorderRadius.circular(16.r),
         onTap: () => Get.to(() => const DepositRoutingScreen()),
         child: Container(
           width: double.infinity,
-          padding: EdgeInsets.all(14.w),
+          padding: EdgeInsets.all(16.w),
           decoration: BoxDecoration(
-            color: const Color(0xFF1F1F1F),
-            borderRadius: BorderRadius.circular(12.r),
+            // A teal gradient, not the plain grey of the asset rows, so the
+            // routing choice stands out as the prominent, bank-coloured action
+            // it is. NO border — the gradient and a soft teal glow carry the
+            // emphasis on their own.
+            gradient: const LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [Color(0xFF0F8C7E), Color(0xFF0A5A51)],
+            ),
+            borderRadius: BorderRadius.circular(16.r),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.teal.withValues(alpha: 0.3),
+                blurRadius: 18,
+                offset: const Offset(0, 8),
+              ),
+            ],
           ),
           child: Row(
             children: [
               Container(
-                padding: EdgeInsets.all(8.w),
+                padding: EdgeInsets.all(10.w),
                 decoration: BoxDecoration(
-                  color: Colors.teal.withValues(alpha: 0.2),
+                  color: Colors.white.withValues(alpha: 0.18),
                   shape: BoxShape.circle,
                 ),
                 child: Icon(Icons.call_split_rounded,
-                    color: Colors.teal, size: 20.sp),
+                    color: Colors.white, size: 22.sp),
               ),
-              SizedBox(width: 12.w),
+              SizedBox(width: 14.w),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -258,20 +273,22 @@ class _AllAssetsScreenState extends State<AllAssetsScreen> {
                     Text('Deposit routing',
                         style: GoogleFonts.inter(
                             color: Colors.white,
-                            fontSize: 14.sp,
-                            fontWeight: FontWeight.w600)),
-                    SizedBox(height: 2.h),
+                            fontSize: 15.sp,
+                            fontWeight: FontWeight.w700)),
+                    SizedBox(height: 3.h),
                     Text(
-                      'Choose where arriving crypto goes — keep it, or cash out to your bank',
+                      'Choose where arriving crypto goes. Keep it, or cash out to your bank.',
                       style: GoogleFonts.inter(
-                          color: Colors.white.withValues(alpha: 0.5),
-                          fontSize: 11.sp),
+                          color: Colors.white.withValues(alpha: 0.85),
+                          fontSize: 11.5.sp,
+                          height: 1.3),
                     ),
                   ],
                 ),
               ),
+              SizedBox(width: 8.w),
               Icon(Icons.chevron_right_rounded,
-                  color: Colors.white.withValues(alpha: 0.4), size: 20.sp),
+                  color: Colors.white.withValues(alpha: 0.9), size: 22.sp),
             ],
           ),
         ),
