@@ -13,6 +13,7 @@ import 'package:lazervault/core/types/app_routes.dart';
 import 'package:lazervault/src/features/voice_session/widgets/voice_command_sheet.dart';
 import 'package:lazervault/src/features/voice/managers/voice_activation_manager.dart';
 import 'package:lazervault/src/features/widgets/user_avatar.dart';
+import 'package:lazervault/src/features/widgets/dashboard/christmas_dance.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:lazervault/src/features/profile/cubit/profile_cubit.dart';
 import 'package:lazervault/src/features/account_cards_summary/cubit/account_cards_summary_cubit.dart';
@@ -136,6 +137,14 @@ class _DashboardHeaderState extends State<DashboardHeader>
                 ),
               ),
             ),
+            // A small dancing Santa over the holiday season, right beside the
+            // avatar. Self-gates by date (renders nothing off-season via
+            // FestiveSeason.showChristmas), so it disappears on its own after
+            // Jan 4 with no server job to run. This is the LIVE header — the
+            // Santa was previously added to a dead duplicate of the dashboard
+            // summary that nothing renders, so it never showed.
+            const SizedBox(width: 6),
+            const ChristmasDance(size: 22),
             Spacer(),
             // Country Selector (the locale dropdown — single source for the
             // active region/currency; the separate currency badge that sat here
