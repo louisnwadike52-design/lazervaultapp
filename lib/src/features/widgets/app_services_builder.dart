@@ -293,6 +293,14 @@ class _AppServicesBuilderState extends State<AppServicesBuilder> {
     AppService(
         serviceName: AppServiceName.sendFunds,
         serviceImg: AppServiceImg.sendFunds),
+    // Crypto on the Business card. Holdings are the user's one pooled balance
+    // (the same coins shown on every account); what makes this per-account is
+    // the FIAT leg — a buy debits, a sell credits, and a send fee or auto-buy
+    // shortfall is funded from, the Business wallet (the active account). A
+    // business account is a normally-owned account, so accounts-service accepts
+    // the fiat debit with no special gate (unlike family/savings).
+    AppService(
+        serviceName: AppServiceName.crypto, serviceImg: AppServiceImg.crypto),
   ];
 
   // Savings account services — money OUT of a savings pot, and nothing else.
