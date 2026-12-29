@@ -1,0 +1,2 @@
+What's new:
+• The crypto risk notice is back directly below your portfolio and the Buy, Sell, Send and Swap buttons, where you see it before you trade.
