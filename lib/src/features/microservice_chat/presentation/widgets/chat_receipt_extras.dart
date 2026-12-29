@@ -45,16 +45,13 @@ const Set<String> kChatReceiptHiddenExtras = <String>{
   'finalProvider',
   'gateway',
   'payment_gateway',
-  // Wallet balance after the payment. Chat/voice flows often send it as 0
-  // (they don't read the ledger back), so it showed a misleading "New balance:
-  // 0". A receipt states what moved, not the running balance — keep it off.
+  // RAW wallet-balance keys that the chat/voice BILL flows send as 0 (they
+  // don't read the ledger back), which showed a misleading "New balance: 0".
+  // Only the raw/zero keys are suppressed — the FORMATTED transfer balance
+  // (new_balance_display -> "Balance after ₦1,844.00") is a real value and is
+  // deliberately kept (and labelled/ordered below).
   'new_balance',
-  'new_balance_display',
   'newBalance',
-  'balance',
-  'balance_after',
-  'balance_before',
-  'previous_balance',
   'wallet_balance',
   // Raw provider code (e.g. "mtn") — redundant with provider_name ("MTN
   // Nigeria"), which is the human-readable row we keep.
@@ -93,6 +90,7 @@ const List<String> kChatReceiptExtraOrder = <String>[
   'narration',
   'category',
   'fee_display',
+  'new_balance_display',
 ];
 
 String _titleCase(String key) => key
