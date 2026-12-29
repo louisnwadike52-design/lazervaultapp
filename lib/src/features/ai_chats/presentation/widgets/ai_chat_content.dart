@@ -3046,6 +3046,13 @@ class _AiChatContentState extends State<AiChatContent>
               const BoxDecoration(color: InvoiceThemeColors.primaryBackground),
           child: Scaffold(
             backgroundColor: Colors.transparent,
+            // THE KEYBOARD LIFT IS DONE ONCE, by the Container's bottomLift
+            // above (keyboardInset + a small gap). This Scaffold must NOT also
+            // inset its body by the keyboard, or the input is lifted twice and
+            // a full keyboard-height black band opens between the field and the
+            // keyboard — exactly the reported gap. resizeToAvoidBottomInset
+            // defaults to true, so it has to be turned off here explicitly.
+            resizeToAvoidBottomInset: false,
             // Pass isTyping status to AppBar
             appBar: _buildAppBar(isTyping),
             body: Column(
