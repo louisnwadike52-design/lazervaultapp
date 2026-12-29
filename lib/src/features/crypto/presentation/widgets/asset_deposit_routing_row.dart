@@ -170,6 +170,17 @@ class _AssetDepositRoutingRowState extends State<AssetDepositRoutingRow> {
               ],
             ),
           ),
+          // A NAMED action, not a bare chevron. The row reads as a status
+          // ("When USDT arrives → Kept as crypto"), so without a verb a
+          // customer cannot tell it is the control that CHANGES where the coin
+          // goes. "Change" (or "Set" when nothing is chosen yet) says so.
+          Text(
+            _answer == null ? 'Set' : 'Change',
+            style: GoogleFonts.inter(
+                color: const Color(0xFF8B5CF6),
+                fontSize: 12.sp,
+                fontWeight: FontWeight.w600),
+          ),
           Icon(Icons.chevron_right_rounded,
               color: Colors.white.withValues(alpha: 0.4), size: 20.sp),
         ]),
