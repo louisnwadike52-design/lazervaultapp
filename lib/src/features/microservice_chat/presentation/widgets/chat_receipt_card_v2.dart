@@ -12,6 +12,8 @@ import 'chat_receipt_extras.dart';
 import 'package:get/get.dart';
 import 'package:lazervault/core/types/unified_transaction.dart';
 import 'package:lazervault/src/features/widgets/unified_transaction_receipt.dart';
+import 'package:lazervault/src/features/authentication/cubit/authentication_cubit.dart';
+import 'package:lazervault/src/features/authentication/cubit/authentication_state.dart';
 import 'package:lazervault/src/features/transaction_history/presentation/widgets/transaction_details_sheet.dart';
 import 'package:lazervault/src/features/tag_pay/services/tag_pay_pdf_service.dart';
 import 'package:lazervault/src/features/widgets/user_avatar.dart';
@@ -421,6 +423,21 @@ class _ChatReceiptCardV2State extends State<ChatReceiptCardV2> {
     );
   }
 
+  /// The logged-in user's display name, for the PDF's FROM block (chat/voice
+  /// receipts carry no sender keys). Null when unavailable — the PDF prints
+  /// 'You' in that case. Mirrors UnifiedTransactionReceipt._currentUserName.
+  String? get _currentUserName {
+    try {
+      final auth = serviceLocator<AuthenticationCubit>().state;
+      if (auth is AuthenticatedState) {
+        final u = auth.profile.user;
+        final name = '${u.firstName} ${u.lastName}'.trim();
+        return name.isEmpty ? null : name;
+      }
+    } catch (_) {}
+    return null;
+  }
+
   /// Build a [UnifiedTransaction] from the chat receipt payload so the shared
   /// receipt screen (used by transfers, crypto, RMB, betting, business…) can
   /// render it identically. Missing/foreign fields degrade gracefully.
@@ -440,13 +457,17 @@ class _ChatReceiptCardV2State extends State<ChatReceiptCardV2> {
     }
 
     final recipient = ex('recipient_name');
-    final serviceType =
-        TransactionServiceType.fromString(_serviceSlug(_s('transaction_type')));
+    final serviceType = _resolveServiceType(ex);
+    // The person or line the money reached — the receipt title and the PDF's
+    // Beneficiary row. recipient_name for a transfer; for a bill the backend
+    // records the phone / meter / smartcard / customer id in `extra`. Resolving
+    // it here is what stops a bill receipt reading "Unknown" for both.
+    final beneficiary = _resolveBeneficiary(ex, recipient);
 
     return UnifiedTransaction(
       id: _s('reference'),
       serviceType: serviceType,
-      title: recipient.isNotEmpty ? recipient : serviceType.displayName,
+      title: beneficiary.isNotEmpty ? beneficiary : serviceType.displayName,
       description: _s('summary_line').isNotEmpty ? _s('summary_line') : null,
       amount: amount,
       currency: _s('currency'),
@@ -454,7 +475,7 @@ class _ChatReceiptCardV2State extends State<ChatReceiptCardV2> {
       status: UnifiedTransactionStatus.fromString(_s('status')),
       flow: _flowFor(_s('transaction_type')),
       transactionReference: _s('reference'),
-      counterpartyName: recipient.isNotEmpty ? recipient : null,
+      counterpartyName: beneficiary.isNotEmpty ? beneficiary : null,
       counterpartyAccount:
           ex('recipient_account').isNotEmpty ? ex('recipient_account') : null,
       metadata: <String, dynamic>{
@@ -478,10 +499,76 @@ class _ChatReceiptCardV2State extends State<ChatReceiptCardV2> {
     );
   }
 
+  /// Resolve the service type from, in order: the explicit `transaction_type`,
+  /// the bill `operation_type` (airtime/data/electricity/…), then the reference
+  /// prefix ("CHAT-bill_airtime-…"). The last two fallbacks matter because some
+  /// chat and voice flows leave `transaction_type` generic, which rendered the
+  /// receipt as "Unknown" with the grey help-outline hero icon instead of the
+  /// airtime / data / bill identity (and the right coloured icon at the top).
+  TransactionServiceType _resolveServiceType(String Function(String) ex) {
+    var t = TransactionServiceType.fromString(
+        _serviceSlug(_s('transaction_type')));
+    if (t != TransactionServiceType.unknown) return t;
+    final op = ex('operation_type');
+    if (op.isNotEmpty) {
+      t = TransactionServiceType.fromString(_serviceSlug(op));
+      if (t != TransactionServiceType.unknown) return t;
+    }
+    return _inferServiceFromReference(_s('reference'));
+  }
+
+  TransactionServiceType _inferServiceFromReference(String reference) {
+    final r = reference.toLowerCase();
+    if (r.contains('airtime')) return TransactionServiceType.airtime;
+    if (r.contains('data')) return TransactionServiceType.data;
+    if (r.contains('electric')) return TransactionServiceType.electricity;
+    if (r.contains('cable') ||
+        r.contains('dstv') ||
+        r.contains('gotv') ||
+        r.contains('_tv')) {
+      return TransactionServiceType.tvSubscription;
+    }
+    if (r.contains('water')) return TransactionServiceType.water;
+    if (r.contains('internet')) return TransactionServiceType.internet;
+    if (r.contains('education') || r.contains('exam')) {
+      return TransactionServiceType.education;
+    }
+    if (r.contains('bet')) return TransactionServiceType.betting;
+    return TransactionServiceType.unknown;
+  }
+
+  /// The beneficiary identifier shown as the receipt title and on the PDF's
+  /// Beneficiary row. recipient_name for a transfer; for a bill it is whichever
+  /// line or account the backend recorded in `extra`. Empty when nothing is
+  /// known, so callers fall back to the service's own display name.
+  String _resolveBeneficiary(String Function(String) ex, String recipientName) {
+    final r = recipientName.trim();
+    if (r.isNotEmpty) return r;
+    for (final k in const [
+      'phone_number', 'phone', 'recipient_phone',
+      'meter_number', 'meterNumber',
+      'smartcard_number', 'smart_card_number', 'iuc_number', 'iuc',
+      'customer_id', 'customer_name',
+      'account_number', 'recipient_account', 'beneficiary',
+    ]) {
+      final v = ex(k).trim();
+      if (v.isNotEmpty) return v;
+    }
+    return '';
+  }
+
   /// Map the payload's snake_case `transaction_type` to a [TransactionServiceType]
   /// enum name (camelCase). Unknown types fall back to `unknown` via fromString.
   String _serviceSlug(String type) {
     switch (type) {
+      case 'cable':
+      case 'tv':
+      case 'tv_subscription':
+      case 'cable_tv':
+        return 'tvSubscription';
+      case 'recharge_card':
+      case 'e_pin':
+        return 'epin';
       case 'transfer':
       case 'transfer_intl':
         return 'transfer';
@@ -539,6 +626,9 @@ class _ChatReceiptCardV2State extends State<ChatReceiptCardV2> {
       // card's payload — so the voice/chat receipt share matches the app receipt.
       await TagPayPdfService.shareUnifiedTransferReceipt(
         transaction: _toUnifiedTransaction(),
+        // Chat/voice receipts carry no sender keys, so the PDF's FROM block
+        // rendered blank. The sender is always the logged-in user — name them.
+        currentUserName: _currentUserName,
       );
     } catch (e) {
       if (mounted) {

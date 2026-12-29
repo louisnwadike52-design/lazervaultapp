@@ -45,6 +45,21 @@ const Set<String> kChatReceiptHiddenExtras = <String>{
   'finalProvider',
   'gateway',
   'payment_gateway',
+  // Wallet balance after the payment. Chat/voice flows often send it as 0
+  // (they don't read the ledger back), so it showed a misleading "New balance:
+  // 0". A receipt states what moved, not the running balance — keep it off.
+  'new_balance',
+  'new_balance_display',
+  'newBalance',
+  'balance',
+  'balance_after',
+  'balance_before',
+  'previous_balance',
+  'wallet_balance',
+  // Raw provider code (e.g. "mtn") — redundant with provider_name ("MTN
+  // Nigeria"), which is the human-readable row we keep.
+  'provider_id',
+  'providerId',
 };
 
 /// Friendly labels for keys worth showing.
@@ -78,7 +93,6 @@ const List<String> kChatReceiptExtraOrder = <String>[
   'narration',
   'category',
   'fee_display',
-  'new_balance_display',
 ];
 
 String _titleCase(String key) => key
