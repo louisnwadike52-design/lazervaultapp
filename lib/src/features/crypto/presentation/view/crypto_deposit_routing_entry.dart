@@ -6,7 +6,7 @@ part of 'crypto_screen.dart';
 /// today: where an arriving deposit goes. Kept as a gear rather than a named
 /// button so a second setting can join it later without the icon lying.
 ///
-/// GATED, like the card. Returning an empty widget rather than a disabled one
+/// GATED, like the receive-screen CTA. Returning an empty widget rather than a disabled one
 /// for the same reason: crypto-service refuses to route for a customer it has
 /// not enabled, so a greyed gear would invite somebody to find out why. The
 /// gate defaults OFF, so a settings poll that failed leaves it absent — the

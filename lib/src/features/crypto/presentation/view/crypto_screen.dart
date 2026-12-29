@@ -43,8 +43,8 @@ import 'deposit_routing_screen.dart';
 
 import 'package:lazervault/core/widgets/app_bottom_sheet.dart';
 
-// The Crypto Tools entry for deposit routing. Kept out of this file, which
-// is already far past the 200-line guideline.
+// The crypto top-bar settings gear that opens deposit routing. Kept out of
+// this file, which is already far past the 200-line guideline.
 part 'crypto_deposit_routing_entry.dart';
 
 class CryptoScreen extends StatefulWidget {
