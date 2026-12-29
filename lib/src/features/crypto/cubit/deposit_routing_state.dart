@@ -21,6 +21,7 @@ class DepositRoutingState extends Equatable {
     this.assetPrefs = const [],
     this.routings = const [],
     this.saving = false,
+    this.savingCurrency,
     this.receiptsLimit = receiptsPageSize,
     this.moreReceipts = false,
     this.loadingMoreReceipts = false,
@@ -77,6 +78,14 @@ class DepositRoutingState extends Equatable {
   /// while one row is being written — a page-level loading state would tear
   /// the whole list down and lose the customer's scroll position.
   final bool saving;
+
+  /// The coin currently being written ('*' for the every-coin default), so the
+  /// loader lands on the card the customer actually tapped rather than greying
+  /// out the whole screen. Null when nothing is saving.
+  final String? savingCurrency;
+
+  /// Whether the card for [currency] is the one being written right now.
+  bool savingFor(String currency) => saving && savingCurrency == currency;
 
   /// Why the last load or save failed, written for the customer.
   final String? error;
@@ -179,6 +188,8 @@ class DepositRoutingState extends Equatable {
     List<DepositRoutingPref>? assetPrefs,
     List<DepositRouting>? routings,
     bool? saving,
+    String? savingCurrency,
+    bool clearSavingCurrency = false,
     int? receiptsLimit,
     bool? moreReceipts,
     bool? loadingMoreReceipts,
@@ -196,6 +207,8 @@ class DepositRoutingState extends Equatable {
       assetPrefs: assetPrefs ?? this.assetPrefs,
       routings: routings ?? this.routings,
       saving: saving ?? this.saving,
+      savingCurrency:
+          clearSavingCurrency ? null : (savingCurrency ?? this.savingCurrency),
       receiptsLimit: receiptsLimit ?? this.receiptsLimit,
       moreReceipts: moreReceipts ?? this.moreReceipts,
       loadingMoreReceipts: loadingMoreReceipts ?? this.loadingMoreReceipts,
@@ -215,6 +228,7 @@ class DepositRoutingState extends Equatable {
         assetPrefs,
         routings,
         saving,
+        savingCurrency,
         receiptsLimit,
         moreReceipts,
         loadingMoreReceipts,

@@ -4,7 +4,6 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:lazervault/core/utils/currency_formatter.dart';
-import 'package:lazervault/core/widgets/app_bottom_sheet.dart';
 import 'package:lazervault/src/features/transaction_pin/widgets/transaction_pin_modal.dart';
 
 import '../../../../../core/services/injection_container.dart';
@@ -155,9 +154,14 @@ class _DepositRoutingView extends StatelessWidget {
                 SizedBox(height: 12.h),
                 _PolicyNotice(state: state),
                 SizedBox(height: 16.h),
+                // PER COIN FIRST. A customer thinks about their coins one by
+                // one; each card shows the answer in force for that coin (its
+                // own, or the one it inherits), so the setting a coin actually
+                // has is never left blank. The every-coin default sits beneath
+                // them as the fallback the per-coin answers build on.
+                ..._perCoinSection(state, focusCurrency),
                 _DefaultRow(state: state),
                 SizedBox(height: 20.h),
-                ..._perCoinSection(state, focusCurrency),
                 _DepositRoutingReceipts(routings: state.routings),
               ],
             ),

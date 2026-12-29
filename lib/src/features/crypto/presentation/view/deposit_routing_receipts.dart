@@ -17,6 +17,7 @@ class _DefaultRow extends StatelessWidget {
         if (state.scopeSentence.isNotEmpty) state.scopeSentence,
       ].join(' '),
       saving: state.saving,
+      busy: state.savingFor(DepositRoutingCubit.globalCurrency),
       mode: state.defaultPref?.mode ?? 'hold',
       onKeep: () => context
           .read<DepositRoutingCubit>()
@@ -32,46 +33,79 @@ class _DefaultRow extends StatelessWidget {
   }
 }
 
-/// A per-asset override.
-class _AssetRow extends StatelessWidget {
-  const _AssetRow({required this.pref});
-  final DepositRoutingPref pref;
+/// One coin's own routing card.
+///
+/// Shows the answer IN FORCE for the coin: its own override when it has one,
+/// otherwise the every-coin default it inherits (with the inherited option
+/// selected and a note that it is following the default). So a coin's current
+/// behaviour is never left blank — the reported "clicking does nothing" was in
+/// part a card that showed no selection at all and gave no saving feedback.
+class _PerCoinRow extends StatelessWidget {
+  const _PerCoinRow({required this.currency});
+  final String currency;
 
   @override
   Widget build(BuildContext context) {
     final state = context.watch<DepositRoutingCubit>().state;
+    final cur = currency.toLowerCase();
+
+    DepositRoutingPref? override;
+    for (final p in state.assetPrefs) {
+      if (p.currency.toLowerCase() == cur) {
+        override = p;
+        break;
+      }
+    }
+    final hasOverride = override != null;
+    final effectiveMode =
+        override?.mode ?? (state.defaultPref?.mode ?? 'hold');
+
+    // AN INERT OVERRIDE IS SAID TO BE INERT: the server stores a per-coin
+    // answer for any symbol (so it can be set before the operator enables that
+    // coin), but a coin the policy currently excludes does nothing — rendering
+    // it like a live one would claim a sale that will not happen.
+    final inert = effectiveMode != 'hold' && !state.routableAssetsCover(cur);
+
+    final subtitle = hasOverride
+        ? [
+            _describe(override),
+            if (inert)
+              '${currency.toUpperCase()} is not set up for automatic selling '
+                  'at the moment, so it stays as crypto until that changes.',
+          ].join(' ')
+        : 'Follows your every-coin answer: ${_defaultShort(state)}';
+
+    final cubit = context.read<DepositRoutingCubit>();
     return Padding(
       padding: EdgeInsets.only(bottom: 8.h),
       child: _RoutingCard(
-        title: pref.currency.toUpperCase(),
-        // AN INERT OVERRIDE IS SAID TO BE INERT.
-        //
-        // The server stores a per-coin answer for ANY symbol, deliberately: a
-        // customer may set one up before the operator enables that coin, and
-        // refusing it would lose the instruction. But a stored instruction
-        // that the policy currently excludes does nothing, and rendering it
-        // like a working one tells the customer their coin will be sold when
-        // it will not be. Pre-configuration is legitimate; pretending it is
-        // live is not.
-        subtitle: [
-          _describe(pref),
-          if (pref.mode != 'hold' && !state.routableAssetsCover(pref.currency))
-            '${pref.currency.toUpperCase()} is not set up for automatic '
-                'selling at the moment, so it stays as crypto until that '
-                'changes.',
-        ].join(' '),
+        title: currency.toUpperCase(),
+        subtitle: subtitle,
         saving: state.saving,
-        mode: pref.mode,
-        onKeep: () =>
-            context.read<DepositRoutingCubit>().holdInWallet(pref.currency),
-        onKeepInLazervault: () =>
-            _sellToLazervaultWallet(context, pref.currency),
-        onSendToBank: () => _chooseAndSave(context, state, pref.currency),
-        onFollowDefault: () => context
-            .read<DepositRoutingCubit>()
-            .clearAssetOverride(pref.currency),
+        busy: state.savingFor(cur),
+        mode: effectiveMode,
+        inherited: !hasOverride,
+        onKeep: () => cubit.holdInWallet(cur),
+        onKeepInLazervault: () => _sellToLazervaultWallet(context, cur),
+        onSendToBank: () => _chooseAndSave(context, state, cur),
+        // Only a coin with its OWN answer can be sent back to the default.
+        onFollowDefault:
+            hasOverride ? () => cubit.clearAssetOverride(cur) : null,
       ),
     );
+  }
+}
+
+/// A short phrase for where the every-coin default currently sends a deposit,
+/// for the "follows your every-coin answer: …" line on an inheriting card.
+String _defaultShort(DepositRoutingState state) {
+  switch (state.defaultPref?.mode) {
+    case 'wallet':
+      return 'sold into your Lazervault wallet.';
+    case 'bank':
+      return 'sold and sent to your bank.';
+    default:
+      return 'kept in your crypto wallet.';
   }
 }
 
@@ -81,16 +115,31 @@ class _RoutingCard extends StatelessWidget {
     required this.title,
     required this.subtitle,
     required this.saving,
+    required this.busy,
     required this.mode,
     required this.onKeep,
     required this.onKeepInLazervault,
     required this.onSendToBank,
+    this.inherited = false,
     this.onFollowDefault,
   });
 
   final String title;
   final String subtitle;
+
+  /// A write is in flight ANYWHERE on the screen — every card's options are
+  /// disabled so a second write cannot race the first (the cubit refuses it
+  /// too, but a dead-looking tap is worse than a disabled one).
   final bool saving;
+
+  /// THIS card is the one being written — show the spinner here, so the
+  /// customer sees which choice is saving instead of a still screen.
+  final bool busy;
+
+  /// This card has no answer of its own and is showing the one it inherits from
+  /// the every-coin default. The selected option is the inherited one, so a tap
+  /// that matches it still writes an explicit override (makes it this coin's own).
+  final bool inherited;
   final VoidCallback onKeepInLazervault;
 
   /// 'hold' | 'wallet' | 'bank', or EMPTY when this row has made no choice of
@@ -125,7 +174,16 @@ class _RoutingCard extends StatelessWidget {
                         fontWeight: FontWeight.w600,
                         color: Colors.white)),
               ),
-              if (onFollowDefault != null)
+              // The loader lives on the saving card itself, so the customer can
+              // see the choice they tapped is being written.
+              if (busy)
+                SizedBox(
+                  width: 15.sp,
+                  height: 15.sp,
+                  child: const CircularProgressIndicator(
+                      strokeWidth: 2, color: Colors.white70),
+                )
+              else if (onFollowDefault != null)
                 TextButton(
                   onPressed: saving ? null : onFollowDefault,
                   child: Text('Follow default',
@@ -436,224 +494,52 @@ class _DepositRoutingReceipts extends StatelessWidget {
   }
 }
 
-/// The per-coin section: existing overrides, plus a row for the coin the
-/// customer came here to set if it has none yet.
+/// The per-coin section: one card per coin, each showing the answer in force
+/// for it (its own override, or the inherited every-coin default). The focused
+/// coin — the one whose deposit sheet sent the customer here — is placed FIRST.
 ///
-/// The focused coin is placed FIRST, because it is the reason the screen was
-/// opened — a customer who tapped "when USDT arrives" on a deposit address
-/// should not have to find USDT in a list.
+/// There is no "set one coin differently" link any more: every coin the policy
+/// will sell is already listed as its own card, so a coin is set in place, one
+/// tap, rather than through a picker that duplicated the three-way control.
 List<Widget> _perCoinSection(DepositRoutingState state, String? focus) {
   final focused = (focus ?? '').trim().toLowerCase();
-  final prefs = state.assetPrefs.toList();
-  final hasFocused =
-      focused.isNotEmpty && prefs.any((p) => p.currency == focused);
-
-  // THE SECTION RENDERS EVEN WITH NOTHING IN IT, because it carries the only
-  // way to add one. It used to return early when there were no overrides and
-  // no focused coin — so a customer who opened this screen from Crypto Tools
-  // (rather than from a coin's deposit sheet) had no way to say "keep my BTC
-  // but sell my USDT" at all. The primary surface was a dead end for the
-  // feature's whole point.
-
-  if (focused.isNotEmpty && hasFocused) {
-    prefs.sort((a, b) {
-      if (a.currency == focused) return -1;
-      if (b.currency == focused) return 1;
-      return a.currency.compareTo(b.currency);
-    });
-  }
-
-  // NOTHING TO DIFFERENTIATE, NOTHING TO SHOW.
-  //
-  // Per-coin exists to say "keep my BTC but sell my USDT". When the policy
-  // enumerates FEWER THAN TWO sellable coins there is no such sentence to
-  // write — the one coin is already answered by the default above — so the
-  // section was pure confusion on a screen a customer visits once. Reported
-  // as "what's this per coin doing there?".
-  //
-  // A non-enumerable policy ('all' / 'stablecoins') keeps it: the server knows
-  // of more coins than the app can list, and an override is the only way to
-  // single one out.
   final enumerable = state.policy?.assetMode == 'selected';
-  if (enumerable &&
-      state.routableAssets.length < 2 &&
-      prefs.isEmpty &&
-      !(focused.isNotEmpty && !hasFocused)) {
-    return const [];
-  }
+
+  // Which coins get a card: the operator's sellable coins when the policy
+  // names them, every coin that already has an override, and the coin the
+  // customer arrived to set. A non-enumerable policy ('all'/'stablecoins')
+  // names no finite list, so there it is the overrides plus the focused coin
+  // only — a brand-new coin is given its answer from its own deposit sheet.
+  final coins = <String>{};
+  if (enumerable) coins.addAll(state.routableAssets);
+  coins.addAll(state.assetPrefs.map((p) => p.currency.toLowerCase()));
+  if (focused.isNotEmpty) coins.add(focused);
+
+  final ordered = coins.where((c) => c.isNotEmpty).toList()
+    ..sort((a, b) {
+      if (a == focused) return -1;
+      if (b == focused) return 1;
+      return a.compareTo(b);
+    });
+
+  // Nothing to single out: the policy names no sellable coin and none is set.
+  // The every-coin default below already answers the only case there is.
+  if (ordered.isEmpty) return const [];
 
   return [
     _SectionLabel('Per coin'),
     SizedBox(height: 4.h),
-    // WHY A PERSON WOULD WANT THIS, before the control that does it. The
-    // section used to be a bare label over a purple link, which told a
-    // customer what it was called and nothing about what it was for.
     Padding(
       padding: EdgeInsets.only(bottom: 10.h),
       child: Text(
-        'Optional. Everything follows the answer above unless you give one '
-        'coin its own. For example, sell USDT to your bank but keep USDC as '
-        'crypto.',
+        'Each coin follows your every-coin answer below unless you set it '
+        'here. For example, sell USDT to your bank but keep USDC as crypto.',
         style: GoogleFonts.inter(fontSize: 11.sp, height: 1.45, color: _sub),
       ),
     ),
-    // A coin with no override of its own, shown so it CAN be given one. It
-    // follows the default until then, which is what the row says.
-    if (focused.isNotEmpty && !hasFocused) _NewAssetRow(currency: focused),
-    ...prefs.map((p) => _AssetRow(pref: p)),
-    _AddCoinOverride(alreadySet: prefs.map((p) => p.currency).toSet()),
+    ...ordered.map((c) => _PerCoinRow(currency: c)),
     SizedBox(height: 20.h),
   ];
-}
-
-/// A coin that currently follows the `*` default.
-class _NewAssetRow extends StatelessWidget {
-  const _NewAssetRow({required this.currency});
-  final String currency;
-
-  @override
-  Widget build(BuildContext context) {
-    final state = context.watch<DepositRoutingCubit>().state;
-    return Padding(
-      padding: EdgeInsets.only(bottom: 8.h),
-      child: _RoutingCard(
-        title: currency.toUpperCase(),
-        subtitle: 'Follows your default: '
-            '${state.defaultIsBank ? 'sold and sent to your bank.' : 'stays in your crypto wallet.'}',
-        saving: state.saving,
-        // NO choice selected: this coin has made none of its own. Highlighting
-        // one would misreport an inherited answer as a decision the customer
-        // made for this coin — and with three options it would be wrong two
-        // times out of three.
-        mode: '',
-        onKeep: () =>
-            context.read<DepositRoutingCubit>().holdInWallet(currency),
-        onKeepInLazervault: () => _sellToLazervaultWallet(context, currency),
-        onSendToBank: () => _chooseAndSave(context, state, currency),
-      ),
-    );
-  }
-}
-
-/// The way to give one coin its own answer, from this screen.
-///
-/// WHY IT IS HERE AND NOT ONLY ON THE DEPOSIT SHEET. Setting a rule beside a
-/// coin's deposit address is the natural moment, and that path works — but it
-/// is not the only moment. A customer who has decided "sell my USDT, keep my
-/// BTC" opens this screen to do it, and before this there was nothing to tap:
-/// the per-coin section only ever listed overrides that already existed.
-class _AddCoinOverride extends StatelessWidget {
-  const _AddCoinOverride({required this.alreadySet});
-  final Set<String> alreadySet;
-
-  @override
-  Widget build(BuildContext context) {
-    final state = context.watch<DepositRoutingCubit>().state;
-    // Only coins the operator's policy will actually sell. Offering one it
-    // excludes would let the customer set a rule that silently does nothing —
-    // and they would have no way to tell the difference.
-    // 'selected' enumerates the policy's own coins; a non-enumerable policy
-    // ('all'/'stablecoins') lists the coins the customer can RECEIVE
-    // (state.availableCoins), so any one can be singled out from here instead
-    // of hunting for its deposit sheet. The backend still decides what each
-    // coin actually does — a coin the policy currently excludes shows its
-    // override as inert (see _AssetOverrideRow).
-    final enumerable = state.policy?.assetMode == 'selected';
-    final base = enumerable ? state.routableAssets : state.availableCoins;
-    final choices = base.where((c) => !alreadySet.contains(c)).toList()..sort();
-
-    // Only when there is genuinely nothing to offer — every coin already has
-    // its own answer, or the receivable-coins lookup has not returned yet.
-    if (choices.isEmpty) {
-      final why = enumerable
-          ? 'Every coin set up for automatic selling already has its own answer.'
-          : 'Open a coin and tap “When it arrives” to give it its own answer.';
-      return Padding(
-        padding: EdgeInsets.only(top: 4.h),
-        child: Text(why,
-            style:
-                GoogleFonts.inter(fontSize: 11.sp, height: 1.4, color: _sub)),
-      );
-    }
-
-    return Padding(
-      padding: EdgeInsets.only(top: 4.h),
-      child: TextButton(
-        onPressed: state.saving ? null : () => _pickCoin(context, choices),
-        child: Text('Set one coin differently',
-            style: GoogleFonts.inter(fontSize: 12.sp)),
-      ),
-    );
-  }
-}
-
-/// Asks which coin, then hands straight to the same three-way card by
-/// focusing it — so there is ONE place a per-coin answer is chosen, not two.
-Future<void> _pickCoin(BuildContext context, List<String> choices) async {
-  final picked = await showAppBottomSheet<String>(
-    context: context,
-    backgroundColor: Colors.transparent,
-    builder: (sheetCtx) => Container(
-      padding: EdgeInsets.fromLTRB(20.w, 18.h, 20.w, 24.h),
-      decoration: BoxDecoration(
-        color: _card,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20.r)),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text('Which coin?',
-              style: GoogleFonts.inter(
-                  fontSize: 16.sp,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.white)),
-          SizedBox(height: 4.h),
-          Text(
-              'Only coins set up for automatic selling are listed. Anything '
-              'else always stays as crypto.',
-              style:
-                  GoogleFonts.inter(fontSize: 11.sp, height: 1.4, color: _sub)),
-          SizedBox(height: 14.h),
-          ...choices.map((c) => InkWell(
-                onTap: () => Navigator.of(sheetCtx).pop(c),
-                borderRadius: BorderRadius.circular(10.r),
-                child: Padding(
-                  padding: EdgeInsets.symmetric(vertical: 11.h),
-                  child: Row(children: [
-                    Text(c.toUpperCase(),
-                        style: GoogleFonts.inter(
-                            fontSize: 14.sp,
-                            fontWeight: FontWeight.w600,
-                            color: Colors.white)),
-                    const Spacer(),
-                    Icon(Icons.chevron_right_rounded,
-                        size: 20.sp, color: Colors.white38),
-                  ]),
-                ),
-              )),
-        ],
-      ),
-    ),
-  );
-  if (picked == null || !context.mounted) return;
-  // Re-enter THIS screen focused on the coin, so the three-way card is the
-  // single place a per-coin answer is made. Duplicating the three choices in
-  // this sheet would be a second copy of the control that decides where
-  // somebody's money goes.
-  //
-  // Read the cubit BEFORE the push: this screen is what gets covered, so after
-  // the await its own BuildContext may be the one being disposed.
-  final cubit = context.read<DepositRoutingCubit>();
-  await Get.to(() => DepositRoutingScreen(focusCurrency: picked));
-
-  // RELOAD ON RETURN, or the screen underneath still shows the list from
-  // before. The customer sets an override on the focused screen, pops back,
-  // and the per-coin section they were just looking at does not mention the
-  // coin they just set — which reads as the save having failed, on the one
-  // control that decides where their money goes. The stacked screen has its
-  // own cubit, so nothing tells this one anything changed.
-  if (!cubit.isClosed) await cubit.load();
 }
 
 /// Every account the customer has already added BY NUMBER, de-duplicated.

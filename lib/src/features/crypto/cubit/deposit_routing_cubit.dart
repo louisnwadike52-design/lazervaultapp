@@ -130,6 +130,7 @@ class DepositRoutingCubit extends Cubit<DepositRoutingState> {
   /// crypto wallet. Takes no PIN: it only ever stops money moving.
   Future<void> holdInWallet(String currency) =>
       _write(() => _client.holdDepositsInWallet(currency: currency),
+          currency: currency,
           notice: currency == globalCurrency
               ? 'Deposits will stay in your crypto wallet.'
               : 'Deposits of this coin will stay in your crypto wallet.');
@@ -144,6 +145,7 @@ class DepositRoutingCubit extends Cubit<DepositRoutingState> {
           currency: currency,
           transactionPin: transactionPin,
         ),
+        currency: currency,
         notice: 'Deposits will be sold into your Lazervault wallet.',
       );
 
@@ -161,6 +163,7 @@ class DepositRoutingCubit extends Cubit<DepositRoutingState> {
           accountName: accountName,
           transactionPin: transactionPin,
         ),
+        currency: currency,
         notice: 'Deposits will be sold and sent to your bank.',
       );
 
@@ -181,28 +184,38 @@ class DepositRoutingCubit extends Cubit<DepositRoutingState> {
           accountName: accountName,
           transactionPin: transactionPin,
         ),
+        currency: currency,
         notice: 'Deposits will be sold and sent to your bank.',
       );
 
   /// Removes a per-asset override so the asset follows the `*` default again.
   Future<void> clearAssetOverride(String currency) => _write(
         () => _client.clearDepositRoutingPref(currency: currency),
+        currency: currency,
         notice: 'This coin now follows your default.',
       );
 
-  Future<void> _write(Future<void> Function() call, {String? notice}) async {
+  Future<void> _write(
+    Future<void> Function() call, {
+    required String currency,
+    String? notice,
+  }) async {
     if (isClosed) return;
     if (state.saving) return; // a double-tap must not send two writes
-    _safeEmit(state.copyWith(saving: true));
+    // savingCurrency drives the per-card loader: the spinner lands on the exact
+    // coin ('*' = the every-coin default) the customer tapped, not the screen.
+    _safeEmit(state.copyWith(saving: true, savingCurrency: currency));
     try {
       await call();
       // Re-read BEFORE reporting success, so what the customer is shown is
       // what the server now holds rather than what we asked for.
       await load(withReceipts: false);
-      _safeEmit(state.copyWith(saving: false, notice: notice));
+      _safeEmit(state.copyWith(
+          saving: false, clearSavingCurrency: true, notice: notice));
     } catch (e) {
       _safeEmit(state.copyWith(
         saving: false,
+        clearSavingCurrency: true,
         error: _readable(e, 'We could not save that. Please try again.'),
       ));
     }
