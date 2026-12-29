@@ -1,0 +1,4 @@
+What's new:
+• Airtime and bill receipts from chat and voice now show the phone or account they paid, the right icon, and no confusing extra lines.
+• Deposit routing is clearer: each coin shows the setting in force for it, you set it in place, and there is a loader while it saves.
+• A clear Change/Set action on a coin's deposit screen to pick where arriving crypto goes.
