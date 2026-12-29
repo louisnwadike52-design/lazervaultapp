@@ -1648,7 +1648,11 @@ class _CryptoScreenState extends State<CryptoScreen>
                 Icons.school,
                 Colors.green,
               ),
-              cryptoDepositRoutingCard(context),
+              // Deposit routing is NOT here any more — it moved to the receive
+              // flow (AllAssetsScreen, receive mode), as a full-width CTA above
+              // the asset search, which is the moment a customer is about to
+              // receive crypto. The top-bar gear and each coin's deposit sheet
+              // row remain the other entry points.
             ],
           ),
         ],

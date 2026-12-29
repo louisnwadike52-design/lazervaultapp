@@ -10,6 +10,8 @@ import '../../domain/entities/crypto_entity.dart';
 import '../widgets/asset_wallet_sheet.dart';
 import '../widgets/asset_network_badge.dart';
 import 'buy_crypto_sheet.dart';
+import 'deposit_routing_gate.dart';
+import 'deposit_routing_screen.dart';
 import 'package:lazervault/core/types/app_routes.dart';
 part 'all_assets_screen_widgets.dart';
 
@@ -98,6 +100,12 @@ class _AllAssetsScreenState extends State<AllAssetsScreen> {
         child: Column(
           children: [
             _buildHeader(),
+            // Deposit routing lives HERE, on the receive flow, not in the
+            // Crypto Tools grid: this is the moment a customer is about to
+            // receive crypto, so "where should it go" belongs right in front of
+            // them. Full width, above the asset search. Receive mode only, and
+            // gated like before (hidden when the feature is off for the user).
+            _buildDepositRoutingCta(),
             _buildSearchBar(),
             SizedBox(height: 12.h),
             _buildFilterTabs(),
@@ -204,6 +212,69 @@ class _AllAssetsScreenState extends State<AllAssetsScreen> {
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  /// The deposit-routing entry on the receive flow: a full-width CTA above the
+  /// asset search that opens the routing screen (all coins). Shown only when
+  /// receiving and only when the feature is enabled for this user; absent
+  /// otherwise rather than greyed, since it authorises unattended selling.
+  Widget _buildDepositRoutingCta() {
+    if (widget.mode != AssetSelectionMode.receive) {
+      return const SizedBox.shrink();
+    }
+    if (!cryptoDepositRoutingVisible(context)) {
+      return const SizedBox.shrink();
+    }
+    return Padding(
+      padding: EdgeInsets.fromLTRB(20.w, 4.h, 20.w, 12.h),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(12.r),
+        onTap: () => Get.to(() => const DepositRoutingScreen()),
+        child: Container(
+          width: double.infinity,
+          padding: EdgeInsets.all(14.w),
+          decoration: BoxDecoration(
+            color: const Color(0xFF1F1F1F),
+            borderRadius: BorderRadius.circular(12.r),
+          ),
+          child: Row(
+            children: [
+              Container(
+                padding: EdgeInsets.all(8.w),
+                decoration: BoxDecoration(
+                  color: Colors.teal.withValues(alpha: 0.2),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(Icons.call_split_rounded,
+                    color: Colors.teal, size: 20.sp),
+              ),
+              SizedBox(width: 12.w),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Deposit routing',
+                        style: GoogleFonts.inter(
+                            color: Colors.white,
+                            fontSize: 14.sp,
+                            fontWeight: FontWeight.w600)),
+                    SizedBox(height: 2.h),
+                    Text(
+                      'Choose where arriving crypto goes — keep it, or cash out to your bank',
+                      style: GoogleFonts.inter(
+                          color: Colors.white.withValues(alpha: 0.5),
+                          fontSize: 11.sp),
+                    ),
+                  ],
+                ),
+              ),
+              Icon(Icons.chevron_right_rounded,
+                  color: Colors.white.withValues(alpha: 0.4), size: 20.sp),
+            ],
+          ),
+        ),
       ),
     );
   }
