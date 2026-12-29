@@ -2,8 +2,10 @@ import 'package:lazervault/src/features/crypto_pay/domain/crypto_funding_failure
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lazervault/src/features/crypto_pay/domain/crypto_funding_info.dart';
 import 'package:lazervault/src/features/crypto_pay/domain/fund_payment_with_crypto.dart';
+import 'package:lazervault/core/cache/session_user_id.dart';
 import '../../domain/entities/cable_tv_payment_entity.dart';
 import '../../domain/repositories/cable_tv_repository.dart';
+import 'cable_tv_session_store.dart';
 import 'cable_tv_state.dart';
 
 class CableTVCubit extends Cubit<CableTVState> {
@@ -33,14 +35,28 @@ class CableTVCubit extends Cubit<CableTVState> {
 
   Future<void> getProviders() async {
     if (isClosed) return;
-    emit(CableTVLoading());
+    // SWR: paint the catalogue a previous open stored for this user and refresh
+    // behind it; the spinner is only for a user with nothing stored yet.
+    final userId = SessionUserId.current();
+    final cached = cableProvidersStore.peek(userId: userId);
+    if (cached != null) {
+      emit(CableTVProvidersLoaded(providers: cached));
+    } else {
+      emit(CableTVLoading());
+    }
 
     final result = await repository.getProviders(activeOnly: true);
 
     if (isClosed) return;
     result.fold(
-      (failure) => emit(CableTVError(message: failure.message)),
-      (providers) => emit(CableTVProvidersLoaded(providers: providers)),
+      (failure) {
+        if (cached != null) return; // keep the painted catalogue
+        emit(CableTVError(message: failure.message));
+      },
+      (providers) {
+        cableProvidersStore.put(providers, userId: userId);
+        emit(CableTVProvidersLoaded(providers: providers));
+      },
     );
   }
 
@@ -69,17 +85,31 @@ class CableTVCubit extends Cubit<CableTVState> {
 
   Future<void> getPackages({required String providerId}) async {
     if (isClosed) return;
-    emit(CableTVLoading());
+    // SWR, scoped by provider: this provider's bouquet list, if a previous open
+    // fetched it, paints at once; the fetch still runs and replaces it.
+    final userId = SessionUserId.current();
+    final cached = cablePackagesStore.peek(userId: userId, scope: providerId);
+    if (cached != null) {
+      emit(TVPackagesLoaded(packages: cached, providerId: providerId));
+    } else {
+      emit(CableTVLoading());
+    }
 
     final result = await repository.getPackages(providerId: providerId);
 
     if (isClosed) return;
     result.fold(
-      (failure) => emit(CableTVError(message: failure.message)),
-      (packages) => emit(TVPackagesLoaded(
-        packages: packages,
-        providerId: providerId,
-      )),
+      (failure) {
+        if (cached != null) return; // keep the painted bouquet list
+        emit(CableTVError(message: failure.message));
+      },
+      (packages) {
+        cablePackagesStore.put(packages, userId: userId, scope: providerId);
+        emit(TVPackagesLoaded(
+          packages: packages,
+          providerId: providerId,
+        ));
+      },
     );
   }
 
