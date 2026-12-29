@@ -2428,8 +2428,8 @@ class _CryptoScreenState extends State<CryptoScreen>
     // disclosure (volatility + not financial advice), worded so it informs
     // without pushing people away. Full detail is a tap away.
     const warning =
-        "Crypto prices can go up and down, and can change quickly, so only "
-        "invest what you are comfortable with. This is not financial advice. ";
+        "Crypto is volatile — its value can rise or fall sharply, so invest "
+        "only what you're comfortable with. This isn't financial advice. ";
     return GestureDetector(
       // The whole card carries the tap; "Take 2 mins to learn more" is the
       // visible, link-styled CTA. Opens the disclosure bottom sheet.
