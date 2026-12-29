@@ -1,0 +1,3 @@
+What's new:
+• Transfer receipts from chat and voice again show your balance after the transfer, while bill receipts no longer show a misleading zero balance.
+• Receipts name the right beneficiary for every service, and deposit routing is clearer with a loader while it saves.
