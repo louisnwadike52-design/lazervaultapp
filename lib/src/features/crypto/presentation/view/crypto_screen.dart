@@ -2409,56 +2409,58 @@ class _CryptoScreenState extends State<CryptoScreen>
     );
   }
 
-  /// High-risk investment warning (UK FCA-style). Restored to the landing page.
-  /// When an admin has set `crypto.risk_disclaimer_url` (surfaced on
-  /// GlobalMarketData.learnMoreUrl), the whole card is tappable and "Take 2 mins
-  /// to learn more" renders as a link that opens the URL in the app's in-app
-  /// web-view bottom sheet; with no URL configured it stays plain, static text.
+  /// High-risk investment warning (UK FCA-style). "Take 2 mins to learn more"
+  /// is ALWAYS a live text CTA that opens the Crypto Risk Disclosure in an
+  /// in-app web-view bottom sheet — never dead static text. The disclosure is
+  /// always reachable: prefer the admin learn-more URL, then the disclosure
+  /// URL, then the published default, so the CTA can never point at nothing.
   Widget _buildRiskWarning(CryptosLoaded state) {
-    final url = (state.globalMarketData?.learnMoreUrl ?? '').trim();
+    final learn = (state.globalMarketData?.learnMoreUrl ?? '').trim();
+    final disclosure = (state.globalMarketData?.disclosureUrl ?? '').trim();
+    final url = learn.isNotEmpty
+        ? learn
+        : (disclosure.isNotEmpty
+            ? disclosure
+            : 'https://lazervault.app/legal/crypto');
     final base =
         TextStyle(color: Colors.grey[400], fontSize: 12.sp, height: 1.5);
     const warning =
         "Don't invest unless you're prepared to lose all the money you invest. "
         "This is a high-risk investment and you should not expect to be protected "
         "if something goes wrong. ";
-    final card = Container(
-      margin: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
-      padding: EdgeInsets.all(16.w),
-      decoration: BoxDecoration(
-        color: const Color(0xFF1F1F1F),
-        borderRadius: BorderRadius.circular(12.r),
-      ),
-      child: Text.rich(
-        TextSpan(
-          children: [
-            const TextSpan(text: warning),
-            TextSpan(
-              text: 'Take 2 mins to learn more',
-              // Link styling only when a URL is configured (the whole card
-              // carries the tap — no per-span recognizer to leak).
-              style: url.isEmpty
-                  ? null
-                  : base.copyWith(
-                      color: const Color(0xFF3B82F6),
-                      decoration: TextDecoration.underline,
-                      fontWeight: FontWeight.w600,
-                    ),
-            ),
-          ],
-        ),
-        style: base,
-        textAlign: TextAlign.center,
-      ),
-    );
-    if (url.isEmpty) return card;
     return GestureDetector(
+      // The whole card carries the tap; "Take 2 mins to learn more" is the
+      // visible, link-styled CTA. Opens the disclosure bottom sheet.
       onTap: () => showWebViewBottomSheet(
         context,
         url: url,
-        title: 'Crypto risk warning',
+        title: 'Crypto Risk Disclosure',
       ),
-      child: card,
+      child: Container(
+        margin: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
+        padding: EdgeInsets.all(16.w),
+        decoration: BoxDecoration(
+          color: const Color(0xFF1F1F1F),
+          borderRadius: BorderRadius.circular(12.r),
+        ),
+        child: Text.rich(
+          TextSpan(
+            children: [
+              const TextSpan(text: warning),
+              TextSpan(
+                text: 'Take 2 mins to learn more',
+                style: base.copyWith(
+                  color: const Color(0xFF3B82F6),
+                  decoration: TextDecoration.underline,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+          ),
+          style: base,
+          textAlign: TextAlign.center,
+        ),
+      ),
     );
   }
 
