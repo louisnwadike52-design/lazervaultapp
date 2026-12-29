@@ -1,6 +1,8 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:grpc/grpc.dart';
 
+import 'package:lazervault/core/services/injection_container.dart';
+import 'package:lazervault/src/features/authentication/cubit/authentication_cubit.dart';
 import '../../../core/grpc/crypto_grpc_client.dart';
 import 'deposit_routing_state.dart';
 
@@ -15,9 +17,60 @@ import 'deposit_routing_state.dart';
 class DepositRoutingCubit extends Cubit<DepositRoutingState> {
   DepositRoutingCubit({required CryptoGrpcClient client})
       : _client = client,
-        super(const DepositRoutingState());
+        super(_seed());
 
   final CryptoGrpcClient _client;
+
+  // ── STALE-WHILE-REVALIDATE cache (in memory, per user) ────────────────────
+  //
+  // The screen is rebuilt with a FRESH cubit every time it is opened, so
+  // before this each open showed a spinner and re-fetched. We keep the last
+  // good state, render it INSTANTLY on the next open (no loading state) and
+  // revalidate in the background, swapping the UI silently when the fresh data
+  // lands.
+  //
+  // MEMORY-ONLY AND PER-USER ON PURPOSE. It holds a customer's bank
+  // destinations, so it must never outlive the process or reach another user
+  // on a shared device: the id guard below refuses a cache that belongs to a
+  // different signed-in user, and [forgetCache] drops it on sign-out. Not
+  // persisted to disk for the same reason.
+  static DepositRoutingState? _cachedState;
+  static String? _cachedUserId;
+
+  /// Drop the cache (call on sign-out / account switch). The id guard already
+  /// makes a stale cache unreachable for a different user; this frees it.
+  static void forgetCache() {
+    _cachedState = null;
+    _cachedUserId = null;
+  }
+
+  static String? _currentUserId() {
+    try {
+      return serviceLocator<AuthenticationCubit>().currentProfile?.user.id;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// The initial state: the last good one when it belongs to the current user,
+  /// so the very first frame is already populated and no spinner flashes before
+  /// [load] runs. Otherwise the empty initial state.
+  static DepositRoutingState _seed() {
+    final uid = _currentUserId();
+    if (uid != null && uid == _cachedUserId && _cachedState != null) {
+      // Drop any stale one-shot notice/error from the cached snapshot.
+      return _cachedState!.copyWith(error: null, notice: null);
+    }
+    return const DepositRoutingState();
+  }
+
+  /// Remember the current state for the signed-in user, for the next open.
+  void _cache() {
+    final uid = _currentUserId();
+    if (uid == null) return;
+    _cachedUserId = uid;
+    _cachedState = state.copyWith(error: null, notice: null);
+  }
 
   /// Emits only while this cubit is alive.
   ///
@@ -42,7 +95,14 @@ class DepositRoutingCubit extends Cubit<DepositRoutingState> {
 
   Future<void> load({bool withReceipts = true}) async {
     if (isClosed) return;
-    _safeEmit(state.copyWith(status: DepositRoutingStatus.loading));
+    // SWR: only show the spinner on a truly COLD load (nothing to display yet).
+    // When a populated state is already on screen — from the per-user cache or
+    // a prior load — revalidate SILENTLY in the background and leave it up, so
+    // re-opening the screen never flashes a loading state.
+    final hadData = state.policy != null;
+    if (!hadData) {
+      _safeEmit(state.copyWith(status: DepositRoutingStatus.loading));
+    }
     try {
       final res = await _client.getDepositRouting();
       // The coins the customer can receive, so the per-coin picker can list
@@ -74,8 +134,13 @@ class DepositRoutingCubit extends Cubit<DepositRoutingState> {
         clearDefaultPref: !res.hasDefaultPref(),
       );
       _safeEmit(next);
+      _cache();
       if (withReceipts) await refreshReceipts();
     } catch (e) {
+      // A revalidation that fails must NOT tear down a screen already showing
+      // good data — the customer keeps their last-known settings. Only a cold
+      // load with nothing to show surfaces the failure.
+      if (hadData) return;
       _safeEmit(state.copyWith(
         status: DepositRoutingStatus.failure,
         error: _readable(e, 'We could not load your deposit settings.'),
@@ -105,6 +170,7 @@ class DepositRoutingCubit extends Cubit<DepositRoutingState> {
         moreReceipts: more,
         loadingMoreReceipts: false,
       ));
+      _cache();
     } catch (_) {
       // Left silent on purpose: there is nothing for the customer to do about
       // it and the settings above are unaffected. The spinner is cleared, or

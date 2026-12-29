@@ -17,6 +17,7 @@ import 'package:lazervault/src/features/p2p_chat/presentation/cubit/p2p_conversa
 import 'package:lazervault/src/features/pending_actions/presentation/cubit/pending_actions_cubit.dart';
 import 'package:lazervault/src/features/split_bills/presentation/cubit/split_bill_count_cubit.dart';
 import 'package:lazervault/src/features/statistics/cubit/statistics_cubit.dart';
+import 'package:lazervault/src/features/crypto/cubit/deposit_routing_cubit.dart';
 import 'package:lazervault/src/features/voice_session/cubit/voice_chat_history_cubit.dart';
 import 'package:lazervault/core/utils/kyc_completion.dart';
 
@@ -363,6 +364,13 @@ Future<void> purgeStaleUserCache(FlutterSecureStorage storage) async {
     FeatureFlags.forgetSmsAvailableForUser();
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(FeatureFlags.smsAvailableForUserKey);
+  } catch (_) {/* best-effort */}
+
+  // The deposit-routing SWR cache holds a customer's bank destinations in
+  // memory. Its per-user id guard already makes it unreachable for the next
+  // signed-in user; dropping it here frees it on sign-out all the same.
+  try {
+    DepositRoutingCubit.forgetCache();
   } catch (_) {/* best-effort */}
 
   // 2. SWR API cache (per-user profile/accounts/tier/limits/balances).
