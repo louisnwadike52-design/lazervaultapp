@@ -444,6 +444,16 @@ class _AppServicesBuilderState extends State<AppServicesBuilder> {
     if (!FeatureFlags.bulkSmsVisible) {
       hidden.add(AppServiceName.bulkSms);
     }
+    // CRYPTO ON iOS. Apple restricts crypto, so crypto is HIDDEN on iOS by
+    // default — the tile is withheld from every account grid and the
+    // All-Services search. It returns when an operator turns
+    // feature_cryptoios_available on, or the signed-in user is on the crypto
+    // iOS whitelist (so a whitelisted user sees it on iOS regardless). Android
+    // and any non-iOS target are unaffected. Routes stay compiled in; only the
+    // entry points are withheld, matching Insurance/Bulk SMS above.
+    if (!FeatureFlags.cryptoVisibleOnPlatform()) {
+      hidden.add(AppServiceName.crypto);
+    }
     // VENDOR CAMPAIGNS IS HIDDEN UNLESS THIS USER IS AN ENROLLED VENDOR.
     //
     // Not an admin switch and not an account type — a per-user ROLE, which

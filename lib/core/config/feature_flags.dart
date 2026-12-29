@@ -1795,6 +1795,46 @@ class FeatureFlags {
   }
 
   // ---------------------------------------------------------------------
+  // iOS CRYPTO VISIBILITY — Apple restricts crypto, so crypto is HIDDEN on iOS
+  // by default and shown only when an operator turns it on, or the user is a
+  // whitelisted tester. Android (and any non-iOS target) always shows crypto.
+  //
+  //   feature_cryptoios_available   "true" shows crypto on iOS   (DEFAULT OFF)
+  //   feature_cryptoios_whitelist   sha256 digests of the users who see it on
+  //                                 iOS regardless of the switch
+  //
+  // DIGEST whitelist, like payWithCryptoAvailable: the flag endpoint is polled
+  // WITHOUT auth, so tester emails must never be stored there in the clear.
+  // ---------------------------------------------------------------------
+  static const String cryptoIosPrefix = 'feature_cryptoios';
+
+  /// Whether crypto features (tile, buy/sell/send/swap, holdings) may show on
+  /// THIS device. Android and any non-iOS target: always true. iOS: hidden by
+  /// default, shown only when `feature_cryptoios_available` is on OR the
+  /// signed-in user's email/id digest is on `feature_cryptoios_whitelist` — so
+  /// a whitelisted user sees crypto on iOS even while it is off for everyone.
+  static bool cryptoVisibleOnPlatform({String? email, String? userId}) {
+    // Web-safe iOS check (dart:io Platform would break a web build);
+    // defaultTargetPlatform reflects the device on mobile.
+    final isIos = !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
+    if (!isIos) return true;
+    final digests = (_prefs?.getString('${cryptoIosPrefix}_whitelist') ?? '')
+        .split(RegExp(r'[,\s]+'))
+        .map((e) => e.trim().toLowerCase())
+        .where((e) => e.length == 64 && _isHex(e))
+        .toSet();
+    if (digests.isNotEmpty) {
+      for (final raw in [userId, email ?? currentUserEmail()]) {
+        final v = (raw ?? '').trim().toLowerCase();
+        if (v.isEmpty) continue;
+        final d = sha256.convert(utf8.encode(v)).toString();
+        if (digests.contains(d)) return true;
+      }
+    }
+    return gateAvailable(cryptoIosPrefix, defaultOn: false);
+  }
+
+  // ---------------------------------------------------------------------
   // CRYPTO DEPOSIT ROUTING — "sell an arriving deposit, send the naira to my
   // bank".
   //
