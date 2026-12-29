@@ -1823,7 +1823,14 @@ class FeatureFlags {
         .map((e) => e.trim().toLowerCase())
         .where((e) => e.length == 64 && _isHex(e))
         .toSet();
-    if (digests.isNotEmpty) {
+    // Honour the dashboard's "park the list" toggle (`_whitelist_enabled`), the
+    // same companion the admin exposes beside this whitelist and beside the
+    // cryptopay / deposit-routing ones. Parking only ever HIDES crypto (the
+    // switch below still decides), which is the safe direction for an App Store
+    // gate — so the control is not inert, and an operator who parks a pilot
+    // cohort actually stops it. Default TRUE, so an unparked list behaves
+    // exactly as before.
+    if (digests.isNotEmpty && whitelistActive(cryptoIosPrefix)) {
       for (final raw in [userId, email ?? currentUserEmail()]) {
         final v = (raw ?? '').trim().toLowerCase();
         if (v.isEmpty) continue;

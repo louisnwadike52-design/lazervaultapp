@@ -71,6 +71,19 @@ void main() {
           isFalse);
     });
 
+    test('parking the whitelist (_whitelist_enabled=false) hides it again',
+        () async {
+      const tester = 'tester@example.com';
+      await FeatureFlags.applyRemoteSnapshot({
+        'feature_cryptoios_whitelist': digestOf(tester),
+        // The operator parks the pilot cohort without deleting it.
+        'feature_cryptoios_whitelist_enabled': 'false',
+      });
+      expect(FeatureFlags.cryptoVisibleOnPlatform(email: tester), isFalse,
+          reason: 'a parked list must stop granting access — the admin toggle '
+              'cannot be inert, and parking may only hide, never reveal');
+    });
+
     test('a plaintext email on the whitelist does NOT match (digest only)',
         () async {
       const tester = 'tester@example.com';
