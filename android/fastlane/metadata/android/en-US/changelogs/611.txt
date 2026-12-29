@@ -1,0 +1,6 @@
+What's new:
+• Faster screens: deposit routing, cable TV and data bundles open instantly and refresh quietly in the background.
+• Clearer money-in alerts: an incoming transfer now reads as "Payment from <name>" with the sender and their bank.
+• A fresher look for the crypto deposit-routing card, and a calmer crypto risk notice.
+• The dancing Christmas Santa returns for the season.
+• Stability and performance improvements.
