@@ -201,6 +201,13 @@ Future<PaySource?> _confirm(
           assetFiatValueMinor: refreshed.source.assetFiatValueMinor,
           quote: preview,
         );
+      case CoverageChoice.payFromWallet:
+        // The customer tapped "Pay from wallet" on the too-small-for-crypto
+        // sheet. Return the WALLET source (not null) so the caller switches its
+        // pay source to the wallet and carries on — the amount is validated on
+        // the wallet and the PIN sheet opens — instead of `chosen == null`
+        // aborting the payment, which is what the button used to do.
+        return PaySource.wallet;
       case CoverageChoice.cancel:
         return null;
       case CoverageChoice.changeAmount:

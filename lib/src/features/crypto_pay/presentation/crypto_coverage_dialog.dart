@@ -133,7 +133,17 @@ enum CoverageChoice {
   /// Open the coin picker again.
   pickAnother,
 
-  /// Back out and pay from the wallet instead.
+  /// PAY FROM THE WALLET INSTEAD — a real forward choice, distinct from
+  /// [cancel]. The caller must switch the pay source to the wallet and continue
+  /// (validate on the wallet, then the PIN sheet), NOT abandon the payment.
+  /// Tapping the "Pay from wallet" button used to pop [cancel], which the
+  /// callers treat as "abort" (`chosen == null → return`), so the one thing the
+  /// button names it did not do.
+  payFromWallet,
+
+  /// Dismiss the sheet WITHOUT paying — the barrier tap, "Cancel", and the
+  /// "Go back" shown when neither the coin nor the wallet can cover it. Callers
+  /// read this as null and stop.
   cancel,
 
   /// BACK OUT AND EDIT THE AMOUNT — distinct from [cancel] on purpose.

@@ -314,8 +314,8 @@ class _ConversionSheet extends StatelessWidget {
                 children: [
                   Expanded(
                     child: OutlinedButton(
-                      onPressed: () =>
-                          Navigator.of(context).pop(CoverageChoice.cancel),
+                      onPressed: () => Navigator.of(context)
+                          .pop(CoverageChoice.payFromWallet),
                       style: OutlinedButton.styleFrom(
                         padding: EdgeInsets.symmetric(vertical: 13.h),
                         side: const BorderSide(color: Color(0xFFD1D5DB)),
