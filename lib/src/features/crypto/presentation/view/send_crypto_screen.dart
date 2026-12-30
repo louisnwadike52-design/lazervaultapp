@@ -2133,6 +2133,29 @@ class _SendCryptoScreenState extends State<SendCryptoScreen>
             ],
           ),
         ),
+        // Shown BY DEFAULT (before any over-balance), so the user knows naira is
+        // the safety net: if the crypto runs short we top up the rest from it.
+        // The moment the entered amount goes `over`, the validation line below
+        // replaces this — the `over` flag flips on each keystroke (setState in
+        // the amount field), so no extra listener is needed.
+        if (!over && _sendAutobuyAvailable() && h != null)
+          Padding(
+            padding: EdgeInsets.only(top: 8.h, left: 4.w),
+            child: Row(children: [
+              Icon(Icons.auto_awesome,
+                  size: 13.sp, color: const Color(0xFF8B5CF6)),
+              SizedBox(width: 4.w),
+              Expanded(
+                child: Text(
+                  'If your $sym runs short, the rest is topped up from your '
+                  '${CurrencySymbols.currentCurrency.toUpperCase()} balance.',
+                  style: GoogleFonts.inter(
+                      fontSize: 12.sp,
+                      color: Colors.white.withValues(alpha: 0.5)),
+                ),
+              ),
+            ]),
+          ),
         if (over)
           Padding(
             padding: EdgeInsets.only(top: 8.h, left: 4.w),
@@ -2152,8 +2175,10 @@ class _SendCryptoScreenState extends State<SendCryptoScreen>
               Expanded(
                 child: Text(
                   nairaShort
-                      ? 'You do not have enough naira to top up and send this '
-                          'amount. Add naira, or send a smaller amount.'
+                      // TWO-STEP, so the user sees we checked BOTH: the crypto
+                      // first, then the naira that would cover the rest.
+                      ? "Your $sym isn't enough, and you don't have enough naira "
+                          'to top up the rest. Add naira, or send a smaller amount.'
                       : topUpWillCover
                           ? "You're a little short. We'll top up the difference "
                               'from your ${CurrencySymbols.currentCurrency.toUpperCase()} '
