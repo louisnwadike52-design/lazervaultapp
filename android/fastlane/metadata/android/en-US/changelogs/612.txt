@@ -1,0 +1,5 @@
+What's new:
+• Sending crypto is clearer: we tell you when your coin is short and whether your naira can cover the rest — and by default, that any shortfall is topped up from your naira balance — all before you enter your PIN.
+• "Pay from wallet" now does exactly that: choosing it switches the payment to your wallet and carries straight on to confirmation.
+• Deposit routing opens even faster.
+• Stability and performance improvements.
