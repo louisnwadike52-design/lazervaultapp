@@ -80,9 +80,20 @@ void main() {
     test('the dead-end toast is gone', () {
       // It said what was wrong and nothing about fixing it, while the naira
       // to fix it sat in the wallet.
+      //
+      // The short branch now OFFERS THE PURCHASE TWO WAYS, and both must stay:
+      //   • server one-PIN auto-fund (`autoFund = true`) when the user is
+      //     enabled for crypto-send auto-buy, and
+      //   • the two-PIN `_offerTopUp(amount)` fallback otherwise.
+      // The auto-buy branch legitimately sits BETWEEN the balance check and the
+      // fallback, which is why the window spans the whole branch (to just before
+      // the post-top-up re-check, ~1426 chars in) rather than the old 900. Both
+      // needles are asserted so a regression to a dead-end toast still fails.
       final at = screen.indexOf('if (amount > _selected!.quantity)');
       expect(at, greaterThan(-1), reason: 'the balance check was renamed');
-      final body = screen.substring(at, at + 900);
+      final body = screen.substring(at, at + 1200);
+      expect(has(body, 'autoFund = true'), isTrue,
+          reason: 'short + auto-buy enabled must take the one-PIN path');
       expect(has(body, '_offerTopUp(amount)'), isTrue,
           reason: 'being short must offer the purchase');
     });
