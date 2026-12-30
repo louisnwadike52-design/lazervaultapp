@@ -105,27 +105,16 @@ class DepositRoutingCubit extends Cubit<DepositRoutingState> {
     }
     try {
       final res = await _client.getDepositRouting();
-      // The coins the customer can receive, so the per-coin picker can list
-      // them even under a non-enumerable policy. Non-fatal: a failed lookup
-      // leaves the list empty and the section falls back to the deposit-sheet
-      // path rather than failing the screen.
-      var coins = state.availableCoins;
-      try {
-        final sa = await _client.getSupportedAssets(perPage: 200);
-        coins = sa.assets
-            .map((a) => a.symbol.trim().toLowerCase())
-            .where((x) => x.isNotEmpty)
-            .toSet()
-            .toList()
-          ..sort();
-      } catch (_) {
-        // keep whatever we had; the picker degrades gracefully.
-      }
+      // getSupportedAssets(perPage: 200) used to run here to fill `availableCoins`,
+      // but NO widget reads that field — the per-coin section derives its list
+      // from policy.selectedAssets / assetPrefs — and the call drove two external
+      // provider round-trips (CoinGecko + Quidax) that held the FIRST PAINT
+      // hostage behind getDepositRouting. Dropped: the screen now paints as soon
+      // as the single Postgres read returns, instead of after both calls serially.
       var next = state.copyWith(
         status: DepositRoutingStatus.ready,
         policy: res.policy,
         assetPrefs: res.assetPrefs.toList(),
-        availableCoins: coins,
         // hasDefaultPref, not a null check on the field: a proto message field
         // that was never set reads back as a DEFAULT INSTANCE, not null, so
         // `res.defaultPref` is always non-null and testing it would make every
