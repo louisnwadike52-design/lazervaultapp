@@ -11,6 +11,8 @@ import 'package:lazervault/core/utils/currency_utils.dart';
 import 'package:lazervault/src/core/services/analytics_service.dart';
 import 'package:lazervault/src/features/banking/services/banking_websocket_service.dart';
 import 'package:lazervault/src/features/funds/data/datasources/payments_transfer_data_source.dart';
+import 'package:lazervault/src/features/funds/domain/entities/saved_batch_entity.dart';
+import 'package:lazervault/src/features/funds/domain/repositories/i_saved_batch_repository.dart';
 import 'package:lazervault/src/features/move_money/domain/entities/move_transfer.dart';
 import 'package:lazervault/src/features/tag_pay/services/tag_pay_pdf_service.dart';
 import 'package:lazervault/src/features/funds/services/batch_transfer_pdf_service.dart';
@@ -342,6 +344,40 @@ class _TransferReceiptScreenState extends State<TransferReceiptScreen> {
   final ValueNotifier<int> _itemsRev = ValueNotifier(0);
   bool _batchRefreshing = false;
 
+  // Rich per-leg detail for the drill-in, keyed by reference. The batch SUBMIT
+  // result (BatchTransferResult) carries no narration, provider reference or
+  // item id — so a batch leg's receipt read thinner than the same transfer sent
+  // via SendFunds. GetBatchItemReceipt needs the item UUID, which the submit
+  // result does not have; GetBatchReceipt(batchId) DOES return every item with
+  // its reference AND the rich fields, so it is fetched ONCE and merged into a
+  // leg's own receipt. Best-effort: a leg still opens with what it has if the
+  // fetch is unavailable. No proto change — the backend already exposes this.
+  Map<String, BatchReceiptItemEntity>? _legDetailByRef;
+  bool _legDetailLoading = false;
+
+  Future<void> _ensureLegDetails() async {
+    if (_legDetailByRef != null || _legDetailLoading) return;
+    final batchId = transferDetails['batchId']?.toString() ?? '';
+    if (batchId.isEmpty) return;
+    _legDetailLoading = true;
+    try {
+      final res =
+          await serviceLocator<ISavedBatchRepository>().getBatchReceipt(batchId);
+      res.fold((_) {}, (batch) {
+        final map = <String, BatchReceiptItemEntity>{};
+        for (final it in batch.items) {
+          if (it.reference.isNotEmpty) map[it.reference] = it;
+        }
+        _legDetailByRef = map;
+      });
+    } catch (_) {
+      // Best-effort enrichment: the leg receipt still opens with the submit
+      // data. A failed fetch must never block a drill-in.
+    } finally {
+      _legDetailLoading = false;
+    }
+  }
+
   static const _batchTerminalStatuses = {
     'completed',
     'success',
@@ -359,6 +395,10 @@ class _TransferReceiptScreenState extends State<TransferReceiptScreen> {
       .contains((t['status'] ?? '').toString().toLowerCase());
 
   void _initBatchLiveStatus() {
+    // Warm the per-leg detail cache now, so the first drill-in is instant.
+    // Independent of live status — it is wanted whether or not a leg is still
+    // in flight, so it is fired before the early return below.
+    _ensureLegDetails();
     final items = _transfers;
     if (items.every(_itemTerminal)) return; // nothing in flight
 
@@ -461,8 +501,20 @@ class _TransferReceiptScreenState extends State<TransferReceiptScreen> {
   /// Opens ONE batch item as its own full receipt — the exact single-transfer
   /// TransferReceiptScreen (live status poll + WS included), so a batch leg's
   /// receipt is indistinguishable from the same transfer sent via SendFunds.
-  void _openItemReceipt(Map<String, dynamic> t) {
+  Future<void> _openItemReceipt(Map<String, dynamic> t) async {
     final currency = transferDetails['currency'] as String? ?? 'NGN';
+    // Pull the rich leg detail (narration, provider ref, type) the submit
+    // result never carried, so a batch leg reads like a single send-funds
+    // receipt. Awaited, but normally already warm from _initBatchLiveStatus, so
+    // the drill-in does not stall; on the rare cold path it is one fast fetch.
+    await _ensureLegDetails();
+    if (!mounted) return;
+    final detail = _legDetailByRef?[(t['reference'] ?? '').toString()];
+    final narration = (detail?.narration ?? '').trim();
+    final providerRef = (detail?.providerRef ?? '').trim();
+    final legType = (detail?.transferType ?? '').trim().isNotEmpty
+        ? detail!.transferType.trim()
+        : (t['transferType'] ?? '').toString();
     // The sheet is its own route — dismiss it, or the leg receipt opens
     // underneath it and the user sees nothing happen.
     if (Get.isBottomSheetOpen ?? false) Get.back();
@@ -491,7 +543,15 @@ class _TransferReceiptScreenState extends State<TransferReceiptScreen> {
           // funds receipt and the history row all name one institution.
           'recipientBankName': _legBankName(t),
           'recipientBankCode': (t['destinationBankCode'] ?? '').toString(),
-          'transferType': (t['transferType'] ?? '').toString(),
+          'transferType': legType,
+          // The detail the batch submit result never carried — merged from
+          // GetBatchReceipt so the leg's "Transaction Ref" and "Description"
+          // rows render exactly as a single send-funds receipt's do. Funding is
+          // NOT copied down: a batch is funded collectively, so a per-leg
+          // funding breakdown would misreport the whole batch's debit on one
+          // recipient.
+          if (providerRef.isNotEmpty) 'providerReference': providerRef,
+          if (narration.isNotEmpty) 'narration': narration,
           'timestamp': transferDetails['timestamp'],
           'senderAccountName': transferDetails['senderAccountName'],
           'senderAccountInfo': transferDetails['senderAccountInfo'],
