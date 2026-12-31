@@ -128,6 +128,17 @@ class _ElectricityQuickBuyState extends State<ElectricityQuickBuy>
   bool _fetchingProviders = false;
   ElectricityProviderEntity? _manualDisco;
   MeterType _manualType = MeterType.prepaid;
+
+  // User override of a VERIFIED meter's detected prepaid/postpaid class.
+  //
+  // The provider does NOT reliably return a meter's class — it is an INPUT at
+  // purchase, not an output of validation — so a saved beneficiary can carry
+  // the wrong one. That is exactly what charged a prepaid meter as postpaid and
+  // cost a customer their token: the saved "Pay Now" trusted a stored type with
+  // nothing the payer could correct. This lets them fix it before paying. Null
+  // means "trust the detected/stored type"; it is cleared on every fresh meter
+  // so a correction never leaks onto the next one.
+  MeterType? _savedTypeOverride;
   // True once a manual (provider-scoped) validation ran but the provider
   // couldn't confirm the customer name — we let the user proceed anyway
   // (many prepaid meters accept payment without a name lookup).
@@ -338,6 +349,7 @@ class _ElectricityQuickBuyState extends State<ElectricityQuickBuy>
       _validateError = null;
       _validating = false;
       _manualType = MeterType.prepaid;
+      _savedTypeOverride = null;
     });
     // Re-run the lookup for a number already typed, under the new rules.
     final meter = _meterController.text.trim();
@@ -411,6 +423,8 @@ class _ElectricityQuickBuyState extends State<ElectricityQuickBuy>
         if (!manual) _manualDisco = null;
         _manualUnverified = false;
         _verifyUnavailable = false;
+        // A corrected type belongs to the meter it was set on, not the next one.
+        _savedTypeOverride = null;
       });
     }
     _recomputeExistingBeneficiary();
@@ -479,9 +493,10 @@ class _ElectricityQuickBuyState extends State<ElectricityQuickBuy>
   bool get _ready => _hasTarget && _amountValid && _phoneValid;
 
   MeterType get _meterType => _meter != null
-      ? ((_meter!.meterType.toLowerCase() == 'postpaid')
-          ? MeterType.postpaid
-          : MeterType.prepaid)
+      ? (_savedTypeOverride ??
+          ((_meter!.meterType.toLowerCase() == 'postpaid')
+              ? MeterType.postpaid
+              : MeterType.prepaid))
       : _manualType;
 
   // Effective payment target — resolves from the verified `_meter` when present,
@@ -502,6 +517,25 @@ class _ElectricityQuickBuyState extends State<ElectricityQuickBuy>
       if (p.providerCode == providerCode) return p.id;
     }
     return _manualDisco?.id ?? '';
+  }
+
+  // The disco behind a verified meter, resolved from the loaded list by code —
+  // so the verified card can tell whether this disco runs BOTH meter classes
+  // and, if so, let the payer correct a wrong one.
+  ElectricityProviderEntity? _discoFor(String providerCode) {
+    for (final p in _providers) {
+      if (p.providerCode == providerCode) return p;
+    }
+    return null;
+  }
+
+  // Flip a verified meter's class. Offered only where the disco runs both, so a
+  // flip can never pick a class the disco does not serve. Changes only what is
+  // sent at PURCHASE — the confirmed name does not depend on the class, so there
+  // is nothing to re-verify.
+  void _toggleSavedType() {
+    setState(() => _savedTypeOverride =
+        _meterType == MeterType.prepaid ? MeterType.postpaid : MeterType.prepaid);
   }
 
   void _selectAmount(int v) {
@@ -1067,8 +1101,43 @@ class _ElectricityQuickBuyState extends State<ElectricityQuickBuy>
                     fontSize: 13.sp,
                     fontWeight: FontWeight.w600)),
             SizedBox(height: 2.h),
-            Text('${m.providerName} · ${_meterType.name}',
-                style: GoogleFonts.inter(color: _muted, fontSize: 11.5.sp)),
+            Builder(builder: (_) {
+              final typeLabel =
+                  _meterType == MeterType.postpaid ? 'Postpaid' : 'Prepaid';
+              // Correctable ONLY where the disco runs both classes. The
+              // provider does not return a meter's class, so a saved meter can
+              // carry the wrong one; paying a prepaid meter as postpaid returns
+              // no token. Where the disco runs one class there is nothing to
+              // choose, so the text stays plain.
+              final canChange =
+                  _discoFor(m.providerCode)?.supportsBothMeterTypes ?? false;
+              if (!canChange) {
+                return Text('${m.providerName} · $typeLabel',
+                    style:
+                        GoogleFonts.inter(color: _muted, fontSize: 11.5.sp));
+              }
+              return GestureDetector(
+                onTap: _toggleSavedType,
+                behavior: HitTestBehavior.opaque,
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  Flexible(
+                    child: Text('${m.providerName} · $typeLabel',
+                        overflow: TextOverflow.ellipsis,
+                        style: GoogleFonts.inter(
+                            color: _muted, fontSize: 11.5.sp)),
+                  ),
+                  SizedBox(width: 6.w),
+                  Icon(Icons.swap_horiz_rounded,
+                      size: 13.sp, color: const Color(0xFF10B981)),
+                  SizedBox(width: 2.w),
+                  Text('change',
+                      style: GoogleFonts.inter(
+                          color: const Color(0xFF10B981),
+                          fontSize: 10.5.sp,
+                          fontWeight: FontWeight.w600)),
+                ]),
+              );
+            }),
           ]),
         ),
       ]),
