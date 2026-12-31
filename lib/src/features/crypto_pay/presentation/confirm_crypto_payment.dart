@@ -182,6 +182,16 @@ Future<PaySource?> _confirm(
       // from the callback rather than a second flag, so the button and the
       // thing it does cannot disagree.
       canChangeAmount: onChangeAmount != null,
+      // Whether the naira wallet alone can cover the WHOLE amount. assessCoverage
+      // short-circuits to belowMinimum before it ever checks the wallet (the
+      // crypto is too small to sell), so the sheet cannot infer this from the
+      // coverage enum — yet "Pay from wallet" on the below-min sheet is only a
+      // real move when the wallet can actually cover it. Without this the button
+      // was offered unconditionally and, when the wallet was also short, led to
+      // a PIN-then-refusal dead end. A null balance is NOT "covers": the benefit
+      // of the doubt there goes to letting the server decide, but on THIS sheet
+      // the conservative read is to not promise a wallet payment we can't size.
+      walletCoversAmount: wallet != null && wallet >= totalMinor,
     );
     if (!context.mounted) return null;
 

@@ -48,6 +48,15 @@ Future<CoverageChoice> showCryptoConversionSheet(
   /// missing button, pointing the other way. The copy drops the suggestion
   /// too, rather than telling them to do something impossible.
   bool canChangeAmount = false,
+
+  /// Whether the naira wallet alone covers the WHOLE amount — relevant ONLY on
+  /// the below-minimum sheet, where the crypto is too small to sell and paying
+  /// from the wallet is the fallback. assessCoverage returns belowMinimum
+  /// BEFORE it checks the wallet, so this is the one coverage fact the enum
+  /// cannot carry. When false, "Pay from wallet" is a dead end (PIN then a
+  /// server refusal), so the sheet offers a plain exit and points at the only
+  /// move that can work — raising the amount — instead.
+  bool walletCoversAmount = false,
 }) async {
   final short = coverage == CryptoCoverage.insufficient;
   // The wallet alone is enough. Said BEFORE the PIN, because under the
@@ -74,7 +83,8 @@ Future<CoverageChoice> showCryptoConversionSheet(
         walletCovers: walletCovers,
         belowMin: belowMin,
         minFiatMinor: minFiatMinor,
-        canChangeAmount: canChangeAmount),
+        canChangeAmount: canChangeAmount,
+        walletCoversAmount: walletCoversAmount),
   );
   // A sheet closed by the system back gesture is a cancellation, never a yes.
   return result ?? CoverageChoice.cancel;
@@ -102,6 +112,7 @@ class _ConversionSheet extends StatelessWidget {
     this.belowMin = false,
     this.minFiatMinor = 0,
     this.canChangeAmount = false,
+    this.walletCoversAmount = false,
   });
 
   final CryptoQuotePreview preview;
@@ -119,6 +130,10 @@ class _ConversionSheet extends StatelessWidget {
 
   /// Whether the caller owns an editable amount to send the customer back to.
   final bool canChangeAmount;
+
+  /// Below-min only: whether the naira wallet alone covers the whole amount.
+  /// When false, "Pay from wallet" cannot succeed, so it is not offered.
+  final bool walletCoversAmount;
 
   @override
   Widget build(BuildContext context) {
@@ -218,7 +233,7 @@ class _ConversionSheet extends StatelessWidget {
             ),
 
             SizedBox(height: 12.h),
-            if (belowMin)
+            if (belowMin && walletCoversAmount)
               Text(
                 minFiatMinor > 0
                     ? 'Paying with crypto starts at ${_naira(minFiatMinor)}, '
@@ -229,6 +244,26 @@ class _ConversionSheet extends StatelessWidget {
                     : 'This payment is too small to fund by selling $coin. '
                         'Pay from your wallet instead'
                         '${canChangeAmount ? ', or raise the amount.' : '.'}',
+                style: GoogleFonts.inter(
+                    fontSize: 12.5.sp, height: 1.45, color: _muted),
+              )
+            else if (belowMin)
+              // Below the floor AND the wallet cannot cover it either, so there
+              // is no way to pay this as it stands — do NOT promise "pay from
+              // your wallet", which would dead-end at the PIN with a refusal.
+              // The only move that can work is raising the amount so the crypto
+              // clears the floor; on a fixed-price surface there is none, so say
+              // to add naira.
+              Text(
+                minFiatMinor > 0
+                    ? 'Paying with crypto starts at ${_naira(minFiatMinor)}, '
+                        'and this payment is ${_naira(preview.amountMinor)} — '
+                        'too small to sell $coin, and your wallet does not have '
+                        'enough to cover it either. '
+                        '${canChangeAmount ? 'Raise the amount, or add naira to your wallet.' : 'Add naira to your wallet to continue.'}'
+                    : 'This payment is too small to fund by selling $coin, and '
+                        'your wallet cannot cover it either. '
+                        '${canChangeAmount ? 'Raise the amount, or add naira to your wallet.' : 'Add naira to your wallet to continue.'}',
                 style: GoogleFonts.inter(
                     fontSize: 12.5.sp, height: 1.45, color: _muted),
               )
@@ -313,16 +348,23 @@ class _ConversionSheet extends StatelessWidget {
               Row(
                 children: [
                   Expanded(
+                    // "Pay from wallet" ONLY when the wallet can actually cover
+                    // the whole amount — otherwise it dead-ends at a PIN-then-
+                    // refusal, so the slot becomes a plain "Go back" exit (the
+                    // Row must never collapse to nothing, which it would if this
+                    // button were simply dropped on a fixed-price surface).
                     child: OutlinedButton(
-                      onPressed: () => Navigator.of(context)
-                          .pop(CoverageChoice.payFromWallet),
+                      onPressed: () => Navigator.of(context).pop(
+                          walletCoversAmount
+                              ? CoverageChoice.payFromWallet
+                              : CoverageChoice.cancel),
                       style: OutlinedButton.styleFrom(
                         padding: EdgeInsets.symmetric(vertical: 13.h),
                         side: const BorderSide(color: Color(0xFFD1D5DB)),
                         shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12.r)),
                       ),
-                      child: Text('Pay from wallet',
+                      child: Text(walletCoversAmount ? 'Pay from wallet' : 'Go back',
                           style: GoogleFonts.inter(
                               fontSize: 13.5.sp,
                               fontWeight: FontWeight.w600,
