@@ -1,0 +1,5 @@
+What's new:
+• Electricity: if a saved meter's prepaid/postpaid type is wrong, you can now fix it right on the confirm screen — so a prepaid meter is never charged as postpaid (which returns no token).
+• Clearer crypto payments: when your coin is too small to convert and your wallet can't cover it either, we say so and point you to the fix, instead of failing at your PIN.
+• Batch transfer receipts now show the full detail — description and transaction reference — for each recipient, just like a single transfer.
+• Stability and performance improvements.
