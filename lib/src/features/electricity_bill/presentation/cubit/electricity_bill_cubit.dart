@@ -140,11 +140,22 @@ class ElectricityBillCubit extends Cubit<ElectricityBillState> {
           ));
           return;
         }
+        // USE THE CLASS THE DISCO CONFIRMED, not the one the user guessed.
+        //
+        // The provider's verify names a meter only for its REAL class, so the
+        // backend races both and returns the class that actually matched
+        // (validationResult.meterType). Echoing the request's `meterType` here
+        // is precisely how a PREPAID meter, looked up as postpaid from a saved
+        // beneficiary or a default, sailed through to a confirm screen — and a
+        // receipt — labelled "Postpaid", and was then charged postpaid and
+        // returned no token. Trust the confirmed class; fall back to the request
+        // only when the backend did not determine one.
+        final confirmedType = validationResult.meterType;
         emit(MeterValidated(
           validationResult: validationResult,
           providerCode: providerCode,
           meterNumber: meterNumber,
-          meterType: meterType,
+          meterType: confirmedType,
         ));
       },
     );
