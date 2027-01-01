@@ -1,0 +1,3 @@
+What's new:
+• Electricity: the confirm screen and receipt now show the meter type the disco actually confirmed (prepaid vs postpaid), not the one that was guessed — so a prepaid meter is no longer mislabelled postpaid and charged without a token.
+• Stability and performance improvements.
